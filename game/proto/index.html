@@ -3,13 +3,23 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>NETDRILL — прототип сцены 1</title>
+<title>NETDRILL — тренажёр инцидентов</title>
 <style>
   :root { --bg:#0d1117; --term:#00ff41; --dim:#3a4a3a; --warn:#ffb000; --err:#ff4444; --panel:#161b22; }
   * { box-sizing:border-box; margin:0; padding:0; }
   body { background:var(--bg); color:var(--term); font-family:'Courier New',monospace; height:100vh; display:flex; flex-direction:column; }
-  header { background:var(--panel); border-bottom:1px solid var(--dim); padding:8px 16px; display:flex; justify-content:space-between; font-size:13px; }
+  header { background:var(--panel); border-bottom:1px solid var(--dim); padding:8px 16px; display:flex; justify-content:space-between; align-items:center; font-size:13px; }
   #stats span { margin-right:18px; }
+  .hbtn { background:#21262d; border:1px solid var(--dim); color:var(--term); font-family:inherit; font-size:12px; padding:3px 10px; border-radius:4px; cursor:pointer; }
+  .hbtn:focus, .hbtn:hover { border-color:var(--term); outline:none; }
+  #menu { flex:1; overflow-y:auto; padding:16px; }
+  .mtitle { font-size:16px; margin-bottom:6px; }
+  .msub { color:var(--warn); margin:14px 0 4px; }
+  .mbtn { display:block; width:100%; max-width:680px; text-align:left; background:#21262d; border:1px solid var(--dim); color:var(--term); font-family:inherit; font-size:14px; line-height:1.4; padding:12px 14px; margin:8px 0; border-radius:6px; cursor:pointer; white-space:pre-line; }
+  .mbtn:focus, .mbtn:hover { border-color:var(--term); outline:none; background:#262d36; }
+  .mbtn.back { color:var(--warn); }
+  .mhelp { font-size:12px; color:var(--dim); margin-top:14px; }
+  #game { flex:1; display:flex; flex-direction:column; min-height:0; }
   #terminal { flex:1; overflow-y:auto; padding:12px 16px; font-size:14px; line-height:1.45; white-space:pre-wrap; }
   .out { color:var(--term); }
   .dim { color:var(--dim); }
@@ -22,209 +32,2076 @@
   #hint { font-size:12px; color:var(--dim); padding:4px 16px; }
   #quick { display:flex; flex-wrap:wrap; background:var(--panel); padding:6px 16px; }
   .qbtn { background:#21262d; border:1px solid #3a4a3a; color:#00ff41; padding:6px 10px; border-radius:4px; font-size:12px; margin-right:6px; margin-bottom:4px; cursor:pointer; user-select:none; -webkit-user-select:none; }
-  @media (max-width: 600px) { #cmd { font-size: 16px; } header { font-size: 11px; flex-direction: column; } #stats span { margin-right: 8px; } #hint { font-size: 10px; } #terminal { padding: 8px; font-size: 12px; } }
+  @media (max-width: 600px) { #cmd { font-size: 16px; } header { font-size: 11px; flex-direction: column; align-items:flex-start; } #stats span { margin-right: 8px; } #hint { font-size: 10px; } #terminal { padding: 8px; font-size: 12px; } #menu { padding:10px; } .mbtn { font-size:13px; padding:12px 10px; } }
   @media (min-width: 600px) { #quick { display: none; } }
 </style>
 </head>
 <body>
 <header>
-  <div>NETDRILL v0.1 — СЦЕНА 1: «Тихий пир» (BGP)</div>
-  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span></div>
+  <div id="title">NETDRILL v0.2 — выбор сцены</div>
+  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
 </header>
-<div id="terminal"></div>
-<div id="inputline"><span id="prompt">router#</span><input id="cmd" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="enter" autofocus></div>
-<div id="quick">
-  <div class="qbtn" onclick="quickCmd('show ip bgp summary')">show ip bgp summary</div>
-  <div class="qbtn" onclick="quickCmd('show vlan brief')">show vlan brief</div>
-  <div class="qbtn" onclick="quickCmd('configure terminal')">configure terminal</div>
+<div id="menu">
+  <div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div>
+  <div id="menu-dept">
+    <div class="msub">Шаг 1. Выбери отдел</div>
+    <button class="mbtn" id="dept-0" type="button" onclick="pickDept(0)">1. Транспортная сеть
+MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики</button>
+    <button class="mbtn" id="dept-1" type="button" onclick="pickDept(1)">2. Провайдерская сеть
+BGP-пиринги, route-reflector, prefix-limit, фильтрация, AS-path</button>
+    <button class="mbtn" id="dept-2" type="button" onclick="pickDept(2)">3. Кампусная сеть
+VLAN, STP, HSRP/VRRP, DHCP snooping, port-security</button>
+  </div>
+  <div id="menu-level" style="display:none">
+    <div class="msub" id="menu-dept-title">Шаг 2. Выбери сложность</div>
+    <button class="mbtn" id="lvl-easy" type="button" onclick="pickLevel('easy')">1. Лёгкий</button>
+    <button class="mbtn" id="lvl-medium" type="button" onclick="pickLevel('medium')">2. Средний</button>
+    <button class="mbtn" id="lvl-hard" type="button" onclick="pickLevel('hard')">3. Сложный</button>
+    <button class="mbtn back" id="lvl-back" type="button" onclick="menuBack()">← Назад к отделам</button>
+  </div>
+  <div class="mhelp">Клавиатура: 1–3 — выбор, Esc — назад, Tab/Enter — по кнопкам. На телефоне — просто нажми кнопку.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.</div>
 </div>
-<div id="hint">Команды: show ip bgp summary | show interfaces status | show vlan brief | show ip route | configure terminal | ping &lt;ip&gt;<br>Сокращения поддерживаются: int, sh, conf t, wr</div>
+<div id="game" style="display:none">
+  <div id="terminal"></div>
+  <div id="inputline"><span id="prompt">router#</span><input id="cmd" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="enter" autocapitalize="off"></div>
+  <div id="quick"></div>
+  <div id="hint"><span id="hintcmds">Команды: show … | configure terminal</span><br>Сокращения поддерживаются: int, sh, conf t, wr. В режимах конфигурации — do &lt;команда&gt;. Подсказка: h (вне поля ввода) или hint; menu — к выбору сцены.</div>
+</div>
 <script>
-const term = document.getElementById('terminal');
-const input = document.getElementById('cmd');
-const promptEl = document.getElementById('prompt');
-const stats = { score: 0, hints: 3, start: Date.now(), solved: false };
+'use strict';
+// ===================== NETDRILL v0.2 engine =====================
+// Generic CLI engine: scenes are data objects, the engine handles modes,
+// IOS-style prefix resolution, scoring, hints, timer and the start menu.
+// Output is always written via textContent (never innerHTML).
 
-const state = {
-  hostname: 'CORE-MSK-01', mode: 'exec',
-  interfaces: {
-    'Gi0/0':   { ip:'10.0.0.1', mask:'255.255.255.252', vlan:null, up:true,  desc:'uplink-to-ISP' },
-    'Gi0/1':   { ip:'10.0.0.5', mask:'255.255.255.252', vlan:null, up:true,  desc:'to-EDGE-01' },
-    'Gi0/2':   { ip:null, mask:null, vlan:null, up:true, desc:'unused' },
-    'Te0/1':   { ip:null, mask:null, vlan:10, up:true, desc:'trunk-to-DIST' },
-  },
-  vlans: { 20:'OFFICE', 30:'SERVERS' },
-  bgp: {
-    as: 65001,
-    neighbors: {
-      '10.0.0.2': { remoteAS: 65099, state:'Idle', uptime:'never', desc:'ISP-PEER' },
-      '10.0.0.6': { remoteAS: 65002, state:'Established', uptime:'2d14h', desc:'EDGE-01' }
-    },
-    routes_received: 0
-  },
-  routes: [
-    { net:'0.0.0.0/0', via:'10.0.0.2', proto:'BGP', age:'2d' },
-    { net:'10.0.0.4/30', via:'connected', proto:'direct', age:'-' },
-    { net:'10.0.0.0/30', via:'connected', proto:'direct', age:'-' },
-  ]
-};
+const $ = id => document.getElementById(id);
+const term = $('terminal');
+const input = $('cmd');
+const promptEl = $('prompt');
 
-function line(text, cls='out') {
-  const d = document.createElement('div'); d.className = cls; d.textContent = text;
-  term.appendChild(d); term.scrollTop = term.scrollHeight;
+const DEPTS = ['Транспортная сеть', 'Провайдерская сеть', 'Кампусная сеть'];
+const LEVELS = { easy: 'лёгкий', medium: 'средний', hard: 'сложный' };
+const LEVEL_ORDER = ['easy', 'medium', 'hard'];
+const LEVEL_BONUS = { easy: 100, medium: 200, hard: 300 };
+const SUFFIX = { 'exec': '#', 'config': '(config)#', 'config-if': '(config-if)#', 'config-router': '(config-router)#', 'config-vlan': '(config-vlan)#' };
+const SUBMODES = ['config-if', 'config-router', 'config-vlan'];
+const MODEMAP = { exec: 'exec', config: 'config', if: 'config-if', router: 'config-router', vlan: 'config-vlan' };
+const IFTYPES = { Gi: 'GigabitEthernet', Te: 'TenGigabitEthernet', Hu: 'HundredGigE', Fa: 'FastEthernet', Lo: 'Loopback', Vlan: 'Vlan', Po: 'Port-channel', Tu: 'Tunnel' };
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+const stats = { score: 0, hints: 3, start: 0, solved: false, active: false };
+let scene = null;      // current scene object
+let st = null;         // current scene state
+let table = [];        // compiled command table for the current scene
+let patterns = [];     // regex handlers for the current scene
+let menuDept = null;   // department picked in the menu (null = step 1)
+let touchFocused = false;
+
+// ---------- output helpers ----------
+function line(text, cls) {
+  const d = document.createElement('div');
+  d.className = cls || 'out';
+  d.textContent = text;
+  term.appendChild(d);
+  term.scrollTop = term.scrollHeight;
 }
-function banner() {
-  line('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.0(2)SE4', 'dim');
-  line('Technical Support: http://www.cisco.com/techsupport', 'dim');
-  line('Compiled Tue 26-Feb-13 02:29 by prod_rel_team', 'dim');
-  line('', 'dim');
-  line(state.hostname + ' uptime is 14 weeks, 2 days, 6 hours, 11 minutes', 'dim');
-  line('', 'dim');
+function lines(arr, cls) { arr.forEach(t => line(t, cls || 'dim')); }
+function pad(s, n) { return String(s).padEnd(n); }
+function stamp() {
+  const d = new Date();
+  const p2 = n => String(n).padStart(2, '0');
+  return '*' + MONTHS[d.getMonth()] + ' ' + d.getDate() + ' ' + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds()) + '.' + String(d.getMilliseconds()).padStart(3, '0') + ': ';
 }
+// Syslog message: stored in the scene log buffer and printed to the console
+function log(msg) { const m = stamp() + msg; st.log.push(m); line(m, 'warn'); }
+// Trainer note (not device output)
+function note(msg) { line('NETDRILL: ' + msg, 'dim'); }
+function unk() { line('% Invalid input detected at \'^\' marker.', 'err'); }
+function updStats() {
+  $('score').textContent = 'очки: ' + stats.score;
+  $('hints').textContent = 'подсказки: ' + stats.hints;
+}
+function award(n) { stats.score += n; updStats(); }
+function awardOnce(s, key, n) { s._aw = s._aw || {}; if (!s._aw[key]) { s._aw[key] = 1; award(n); } }
+function elapsed() { return Math.floor((Date.now() - stats.start) / 1000); }
 
-const commands = {
-  'show ip bgp summary'() {
-    line('BGP router identifier 10.0.0.1, local AS number 65001', 'dim');
-    line('Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd', 'dim');
-    for (const [ip, n] of Object.entries(state.bgp.neighbors)) {
-      const st = n.state === 'Established' ? 'Estab' : n.state;
-      line(ip.padEnd(15) + '4 ' + String(n.remoteAS).padEnd(6) + '12'.padEnd(8) + '10'.padEnd(8) + '4'.padEnd(8) + '0'.padEnd(5) + '0'.padEnd(5) + n.uptime.padEnd(9) + st.padEnd(12) + (n.state==='Established'?state.bgp.routes_received:0));
-    }
-  },
-  'show interfaces status'() {
-    line('Port      Name               Status       Vlan       Duplex  Speed Type', 'dim');
-    for (const [name, i] of Object.entries(state.interfaces)) {
-      line(name.padEnd(10) + (i.desc||'').padEnd(19) + (i.up?'connected':'notconnect').padEnd(13) + String(i.vlan||'trunk').padEnd(11) + 'full'.padEnd(8) + '1000'.padEnd(6) + '10/100/1000BaseTX', 'dim');
-    }
-  },
-  'show vlan brief'() {
-    line('VLAN Name                             Status    Ports', 'dim');
-    for (const [id, name] of Object.entries(state.vlans)) {
-      line(String(id).padEnd(5) + name.padEnd(33) + 'active'.padEnd(10) + 'Te0/1', 'dim');
-    }
-    line('10   ????                           active'.padEnd(48) + 'Te0/1', 'warn');
-  },
-  'show ip route'() {
-    line('Codes: C - connected, S - static, B - BGP', 'dim');
-    for (const r of state.routes) {
-      line((r.net + ' ').padEnd(18) + 'is ' + (r.via==='connected'?'directly connected':'variably subnetted'), 'dim');
-      line('                 ' + r.via.padEnd(16) + r.net, 'dim');
-    }
-  },
-  'ping 10.0.0.2'() { line('.....'); line('Success rate is 0 percent (0/5)', 'err'); },
-  'configure terminal'() { state.mode='config'; promptEl.textContent = state.hostname+'(config)#'; line('Enter configuration commands, one per line. End with CNTL/Z.', 'dim'); },
-  'router bgp 65001'() { if(state.mode!=='config') return unk(); line('% BGP: Local AS already 65001', 'dim'); },
-  'neighbor 10.0.0.2 remote-as 65099'() { if(state.mode!=='config') return unk(); line('% Neighbor 10.0.0.2 remote-as 65099', 'dim'); },
-  'exit'() { if(state.mode==='config'){ state.mode='exec'; promptEl.textContent=state.hostname+'#'; } },
-  'end'() { state.mode='exec'; promptEl.textContent=state.hostname+'#'; },
-  'write memory'() { line('[OK]', 'ok'); },
-  'reload'() { line('%SYS-5-RELOAD: Reload requested', 'warn'); setTimeout(()=>{location.href=location.href;},1500); }
-};
-// Resolve abbreviated input against command keys (IOS-style prefix matching):
-// every input token must be a prefix of the corresponding key token
-function resolveCommand(text) {
-  const toks = text.trim().toLowerCase().split(/\s+/);
-  const keys = Object.keys(commands);
-  const exact = keys.find(k => k === toks.join(' '));
-  if (exact) return { fn: commands[exact] };
-  const cands = keys.filter(k => {
-    const kt = k.split(' ');
-    return toks.length <= kt.length && toks.every((t, i) => kt[i].startsWith(t));
+// ---------- interfaces ----------
+function splitIf(n) { const m = /^([A-Za-z-]+)(.*)$/.exec(n); return m ? [m[1], m[2]] : [n, '']; }
+function fullIf(n) { const p = splitIf(n); return (IFTYPES[p[0]] || p[0]) + p[1]; }
+// Resolve an abbreviated interface token (te0/1, gig1/0/12, vlan20, tu10) to the canonical key
+function resolveIf(tok) {
+  if (!st || !st.interfaces) return null;
+  const m = /^([a-z-]+)([\d\/.]+)$/i.exec(tok);
+  if (!m) return null;
+  const p = m[1].toLowerCase(), num = m[2];
+  const hits = Object.keys(st.interfaces).filter(n => {
+    const sp = splitIf(n);
+    return sp[1] === num && ((IFTYPES[sp[0]] || sp[0]).toLowerCase().startsWith(p) || sp[0].toLowerCase().startsWith(p));
   });
-  if (cands.length === 1) return { fn: commands[cands[0]] };
-  if (cands.length > 1) return { ambiguous: cands };
-  return null;
+  return hits.length === 1 ? hits[0] : null;
 }
-function unk(){ line('% Invalid input detected at \'^\' marker.', 'err'); }
+function curIf(s) { return s.interfaces[s.iface]; }
 
-function checkWin() {
-  if (state.vlans[10] && state.interfaces['Te0/1'].vlan===10 && state.bgp.neighbors['10.0.0.2'].state==='Established') {
-    stats.solved = true;
-    const t = Math.floor((Date.now()-stats.start)/1000);
-    line('', 'ok'); line('*** INCIDENT RESOLVED ***', 'ok');
-    line('BGP-сосед 10.0.0.2 (ISP) поднят. VLAN 10 восстановлен на транке Te0/1.', 'ok');
-    line('Время: ' + t + ' сек. Очки: ' + stats.score + '. Подсказок потрачено: ' + (3-stats.hints) + '.', 'ok');
-    line('Root cause: VLAN 10 был в allowed-листе транка, но не существовал в базе VLAN.', 'warn');
+// ---------- misc parsers ----------
+function parseVlanList(txt) {
+  const out = [];
+  for (const part of String(txt).split(',')) {
+    const m = /^(\d{1,4})(?:-(\d{1,4}))?$/.exec(part.trim());
+    if (!m) return null;
+    const a = +m[1], b = m[2] ? +m[2] : a;
+    if (a < 1 || b > 4094 || b < a || b - a > 4094) return null;
+    for (let v = a; v <= b; v++) out.push(v);
   }
+  return out;
+}
+function fmtVlans(arr) { return arr.length ? arr.slice().sort((a, b) => a - b).join(',') : 'none'; }
+function ping(ip, ok, rtt) {
+  line('Type escape sequence to abort.', 'dim');
+  line('Sending 5, 100-byte ICMP Echos to ' + ip + ', timeout is 2 seconds:', 'dim');
+  if (ok) { line('!!!!!'); line('Success rate is 100 percent (5/5), round-trip min/avg/max = ' + (rtt || '1/1/2') + ' ms', 'ok'); }
+  else { line('.....'); line('Success rate is 0 percent (0/5)', 'err'); }
+}
+function ipBrief(rows) {
+  line('Interface              IP-Address      OK? Method Status                Protocol', 'dim');
+  rows.forEach(r => line(pad(fullIf(r[0]), 23) + pad(r[1] || 'unassigned', 16) + 'YES ' + pad(r[1] ? 'manual' : 'unset', 7) + pad(r[2], 22) + r[3], 'dim'));
 }
 
-input.addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
-  const raw = input.value.trim(); input.value = '';
-  if (!raw) return;
-  line((state.mode==='config'?state.hostname+'(config)':state.hostname) + '# ' + raw, 'dim');
+// ---------- prompt / modes ----------
+function updatePrompt() { promptEl.textContent = st.hostname + SUFFIX[st.mode]; }
+function setMode(m) {
+  st.mode = m;
+  if (m !== 'config-if') st.iface = null;
+  if (m !== 'config-vlan') st.vlanCtx = null;
+  if (m !== 'config-router') st.router = null;
+  updatePrompt();
+}
 
-  let m = raw.match(/^vlan\s+(\d+)(?:\s+name\s+(.+))?$/i);
-  if (m) {
-    if (state.mode!=='config') return unk();
-    const id = +m[1], name = m[2] || ('VLAN'+id);
-    state.vlans[id] = name;
-    line('%VLAN ' + id + ' добавлен', 'ok');
-    stats.score += 50;
-    if (id===10) { stats.score += 100; line('VLAN 10 создан — но Te0/1 ещё не в нём', 'warn'); }
-    checkWin(); return;
-  }
-  m = raw.match(/^switchport trunk allowed vlan add (\d+)/i);
-  if (m) {
-    if (state.mode!=='config') return unk();
-    line('% interface context required', 'err'); return;
-  }
-  // "interface <name>" with prefix matching on the keyword (int, inte, ...)
-  m = raw.match(/^(\S+)\s+(\S+)$/);
-  if (m && m[1].length >= 2 && 'interface'.startsWith(m[1].toLowerCase())) {
-    if (state.mode!=='config') return unk();
-    const want = m[2].toLowerCase();
-    const ifName = Object.keys(state.interfaces).find(n => n.toLowerCase() === want) || m[2];
-    state._iface = ifName; promptEl.textContent = state.hostname+'(config-if)#'; line('interface ' + ifName, 'dim'); return;
-  }
-  if (raw.match(/^switchport (mode|trunk)/i)) {
-    if (!state._iface) return unk();
-    line(raw, 'dim'); return;
-  }
-  if (raw === 'exit' && state._iface) { state._iface=null; promptEl.textContent=state.hostname+'(config)#'; return; }
+// ---------- commands shared by all scenes ----------
+// Tuple format: [modes, key, handler(state, args)]; modes: exec|config|if|router|vlan, comma list or '*'.
+// Key tokens: literals (prefix-matched) or placeholders <ip> <num> <word> <if> <rest>.
+const COMMON = [
+  ['exec', 'configure terminal', () => { setMode('config'); line('Enter configuration commands, one per line.  End with CNTL/Z.', 'dim'); }],
+  ['exec', 'exit', () => note('сессия в тренажёре не закрывается. Для выбора другой сцены — menu.')],
+  ['config,if,router,vlan', 'exit', () => setMode(st.mode === 'config' ? 'exec' : 'config')],
+  ['config,if,router,vlan', 'end', () => setMode('exec')],
+  ['exec', 'write memory', () => { line('Building configuration...', 'dim'); line('[OK]', 'ok'); }],
+  ['exec', 'copy running-config startup-config', () => { line('Destination filename [startup-config]?', 'dim'); line('Building configuration...', 'dim'); line('[OK]', 'ok'); }],
+  ['exec', 'show logging', s => { line('Syslog logging: enabled (0 messages dropped, 0 flushes, 0 overruns)', 'dim'); line('Log Buffer (16384 bytes):', 'dim'); s.log.forEach(m => line(m, 'dim')); }],
+  ['exec', 'show version', () => lines(scene.banner)],
+  ['exec', 'reload', () => { line('Proceed with reload? [confirm]', 'dim'); line('%SYS-5-RELOAD: Reload requested — сцена перезапущена.', 'warn'); startScene(scene.id, true); }],
+  ['*', 'menu', () => showMenu()],
+  ['*', 'hint', () => useHint()],
+  ['*', 'help', () => { line('Полезные команды сцены:', 'dim'); scene.help.forEach(c => line('  ' + c, 'dim')); line('  configure terminal | interface <имя> | end | write memory | do <cmd> | hint | menu | reload', 'dim'); }],
+  ['config,if', 'interface <if>', (s, a) => { setMode('config-if'); s.iface = a[0]; }],
+  ['if', 'shutdown', s => { const i = curIf(s); if (!i.shut) { i.shut = true; log('%LINK-5-CHANGED: Interface ' + fullIf(s.iface) + ', changed state to administratively down'); } }],
+  ['if', 'no shutdown', s => { curIf(s).shut = false; }],
+  ['if', 'description <rest>', (s, a) => { curIf(s).desc = a[0]; }],
+  ['vlan', 'name <word>', (s, a) => { s.vlans[s.vlanCtx] = a[0]; }],
+];
+// Regex handlers shared by all scenes
+const COMMON_PATTERNS = [
+  // vlan <id> [name <name>] — creates the VLAN and enters config-vlan
+  { m: 'config', re: /^vlan\s+(\d{1,4})(?:\s+name\s+(\S+))?$/i, fn(s, m) {
+    if (!s.vlans) return unk();
+    const id = +m[1];
+    if (id < 1 || id > 4094) { line('% Bad VLAN list - character #6 is a non-numeric', 'err'); return; }
+    s.vlans[id] = m[2] || s.vlans[id] || ('VLAN' + String(id).padStart(4, '0'));
+    setMode('config-vlan'); s.vlanCtx = id;
+  } },
+];
 
-  const res = resolveCommand(raw);
-  if (res && res.fn) res.fn.call(state);
-  else if (res && res.ambiguous) line('% Ambiguous command: "' + raw + '" (' + res.ambiguous.join(' | ') + ')', 'err');
+function modesOf(spec) { return spec === '*' ? null : spec.split(',').map(x => MODEMAP[x.trim()]); }
+function inModes(modes, mode) { return !modes || modes.indexOf(mode) >= 0; }
+function compileScene(sc) {
+  table = COMMON.concat(sc.commands).map(c => ({ modes: modesOf(c[0]), key: c[1], kt: c[1].split(' '), fn: c[2] }));
+  patterns = COMMON_PATTERNS.concat(sc.patterns || []).map(p => ({ modes: modesOf(p.m), re: p.re, fn: p.fn }));
+}
+
+// ---------- IOS-style prefix resolver ----------
+const PH = {
+  '<ip>': t => /^\d{1,3}(\.\d{1,3}){3}$/.test(t) ? t : null,
+  '<num>': t => /^\d{1,10}$/.test(t) ? t : null,
+  '<word>': t => t,
+  '<if>': t => resolveIf(t),
+};
+// Match input tokens against one key: literal tokens must be prefixed by the input token
+function matchKey(kt, toks) {
+  const args = [];
+  let exact = true;
+  for (let i = 0; i < kt.length; i++) {
+    const k = kt[i];
+    if (i >= toks.length) {
+      // input ended early: accepted (truncated) only if the rest of the key is literal
+      return kt.slice(i).some(x => x[0] === '<') ? { incomplete: true } : { complete: false, exact: false, args };
+    }
+    if (k === '<rest>') { args.push(toks.slice(i).join(' ')); return { complete: true, exact, args }; }
+    if (k[0] === '<') { const v = PH[k](toks[i]); if (v === null) return null; args.push(v); continue; }
+    const t = toks[i].toLowerCase();
+    if (!k.startsWith(t)) return null;
+    if (k !== t) exact = false;
+  }
+  return toks.length === kt.length ? { complete: true, exact, args } : null;
+}
+// Resolve abbreviated input: every input token is a prefix of the key token,
+// an exact match wins, complete keys beat truncated ones, otherwise ambiguous.
+function resolveCommand(text, mode) {
+  const toks = text.trim().split(/\s+/);
+  const full = [], part = [];
+  let incomplete = false;
+  for (const c of table) {
+    if (!inModes(c.modes, mode)) continue;
+    const r = matchKey(c.kt, toks);
+    if (!r) continue;
+    if (r.incomplete) { incomplete = true; continue; }
+    (r.complete ? full : part).push({ c, r });
+  }
+  const pool = full.length ? full : part;
+  const exact = pool.filter(x => x.r.exact);
+  if (exact.length === 1) return { fn: exact[0].c.fn, args: exact[0].r.args };
+  if (pool.length === 1) return { fn: pool[0].c.fn, args: pool[0].r.args };
+  if (pool.length > 1) return { ambiguous: pool.map(x => x.c.key).filter((k, i, a) => a.indexOf(k) === i) };
+  return incomplete ? { incomplete: true } : null;
+}
+function dispatch(text, mode) {
+  for (const p of patterns) {
+    if (!inModes(p.modes, mode)) continue;
+    const m = p.re.exec(text);
+    if (m) return { fn: s => p.fn(s, m), args: [] };
+  }
+  return resolveCommand(text, mode) || {};
+}
+// "int gi 1/0/12" -> "int gi1/0/12"
+function joinIfToken(text) {
+  const m = /^(\S+)\s+([a-z-]+)\s+(\d[\d\/.]*)$/i.exec(text);
+  if (m && m[1].length >= 2 && 'interface'.startsWith(m[1].toLowerCase())) return m[1] + ' ' + m[2] + m[3];
+  return text;
+}
+function execute(raw) {
+  let text = raw.trim(), mode = st.mode;
+  const dm = /^do\s+(.+)$/i.exec(text);
+  if (dm && mode !== 'exec') { text = dm[1]; mode = 'exec'; }
+  text = joinIfToken(text);
+  let hit = dispatch(text, mode);
+  // IOS behaviour: a global command typed in a sub-mode drops back to global config
+  if (!hit.fn && !hit.ambiguous && SUBMODES.indexOf(mode) >= 0) {
+    const h2 = dispatch(text, 'config');
+    if (h2.fn) { setMode('config'); hit = h2; }
+    else if (h2.ambiguous) hit = h2;
+  }
+  if (hit.fn) hit.fn(st, hit.args);
+  else if (hit.ambiguous) line('% Ambiguous command: "' + raw + '" (' + hit.ambiguous.join(' | ') + ')', 'err');
+  else if (hit.incomplete) line('% Incomplete command.', 'err');
   else unk();
+}
+
+// ---------- game flow ----------
+function submit(raw) {
+  raw = String(raw).trim();
+  if (!raw || !stats.active) return;
+  line(promptEl.textContent + raw, 'dim');
+  const sc = scene;
+  execute(raw);
+  if (!stats.active || sc !== scene) return;   // menu / reload switched the scene
+  if (scene.sync) scene.sync(st);
   stats.score = Math.max(0, stats.score - 2);
-  checkWin();
-  document.getElementById('score').textContent = 'очки: ' + stats.score;
-});
-
-setInterval(() => {
-  if (stats.solved) return;
-  const t = Math.floor((Date.now()-stats.start)/1000);
-  const mm = String(Math.floor(t/60)).padStart(2,'0'), ss = String(t%60).padStart(2,'0');
-  document.getElementById('timer').textContent = mm + ':' + ss;
-}, 1000);
-
-document.addEventListener('keydown', e => {
-  if (e.key==='h' && !e.ctrlKey && document.activeElement!==input) {
-    if (stats.hints<=0) { line('Подсказки кончились.', 'err'); return; }
-    stats.hints--; document.getElementById('hints').textContent='подсказки: '+stats.hints;
-    line('ПОДСКАЗКА: посмотри show vlan brief — что-то не так с VLAN 10 на Te0/1.', 'warn');
-    stats.score -= 30; document.getElementById('score').textContent='очки: '+stats.score;
-  }
-});
-
-// Quick-command buttons: put the command into the input and simulate Enter
-function quickCmd(c) {
-  input.value = c;
-  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  if (!stats.solved && scene.checkWin(st)) win();
+  updStats();
+}
+function win() {
+  stats.solved = true;
+  const bonus = LEVEL_BONUS[scene.level];
+  stats.score += bonus;
+  line('', 'ok');
+  line('*** INCIDENT RESOLVED ***', 'ok');
+  lines(scene.win, 'ok');
+  line('Время: ' + elapsed() + ' сек. Очки: ' + stats.score + ' (бонус уровня +' + bonus + '). Подсказок потрачено: ' + (3 - stats.hints) + '.', 'ok');
+  scene.rootCause.forEach((t, i) => line((i ? '            ' : 'Root cause: ') + t, 'warn'));
+  line('Дальше: menu (или кнопка «Меню» вверху) — выбрать другую сцену; reload — пройти эту заново.', 'dim');
+  updStats();
+}
+function useHint() {
+  if (!stats.active) return;
+  if (stats.hints <= 0) { line('Подсказки кончились.', 'err'); return; }
+  const n = 4 - stats.hints;
+  stats.hints--;
+  line('ПОДСКАЗКА ' + n + '/3: ' + scene.hints[n - 1], 'warn');
+  stats.score = Math.max(0, stats.score - 30);
+  updStats();
+}
+function quickCmd(c) { submit(c); input.focus(); }
+function buildQuick() {
+  const q = $('quick');
+  while (q.firstChild) q.removeChild(q.firstChild);
+  scene.quick.concat(['configure terminal', 'end', 'hint', 'menu']).forEach(c => {
+    const b = document.createElement('div');
+    b.className = 'qbtn';
+    b.textContent = c;
+    b.setAttribute('role', 'button');
+    b.addEventListener('click', () => quickCmd(c));
+    q.appendChild(b);
+  });
+}
+function startScene(id, keepTerm) {
+  const sc = SCENES.find(x => x.id === id);
+  if (!sc) return;
+  scene = sc;
+  st = sc.initState();
+  st.mode = 'exec'; st.iface = null; st.vlanCtx = null; st.router = null;
+  st.log = st.log || [];
+  compileScene(sc);
+  if (!keepTerm) while (term.firstChild) term.removeChild(term.firstChild);
+  stats.score = 0; stats.hints = 3; stats.start = Date.now(); stats.solved = false; stats.active = true;
+  touchFocused = false;
+  $('menu').style.display = 'none';
+  $('game').style.display = '';
+  $('menubtn').style.display = '';
+  $('title').textContent = 'NETDRILL v0.2 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
+  $('hintcmds').textContent = 'Команды: ' + sc.help.join(' | ') + ' | configure terminal';
+  $('timer').textContent = '00:00';
+  buildQuick();
+  setMode('exec');
+  lines(sc.banner);
+  line('', 'dim');
+  sc.intro.forEach(t => line(t, 'warn'));
+  line('Подсказки: клавиша h (вне поля ввода) или команда hint — 3 шт. Команда help — список команд, menu — выбор сцены.', 'dim');
+  if (sc.sync) sc.sync(st);
+  updStats();
   input.focus();
 }
 
-// Mobile fallback for autofocus: focus the input on the first tap
-document.addEventListener('touchstart', () => {
-  if (document.activeElement !== input) input.focus();
-}, { once: true });
+// ---------- start menu ----------
+function showMenu() {
+  stats.active = false;
+  $('game').style.display = 'none';
+  $('menu').style.display = '';
+  $('menubtn').style.display = 'none';
+  $('title').textContent = 'NETDRILL v0.2 — выбор сцены';
+  menuBack();
+}
+function pickDept(i) {
+  if (!DEPTS[i]) return;
+  menuDept = i;
+  $('menu-dept').style.display = 'none';
+  $('menu-level').style.display = '';
+  $('menu-dept-title').textContent = 'Шаг 2. ' + DEPTS[i] + ' — выбери сложность';
+  LEVEL_ORDER.forEach((lv, n) => {
+    const sc = SCENES.find(x => x.dept === i && x.level === lv);
+    $('lvl-' + lv).textContent = (n + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb;
+  });
+  $('lvl-easy').focus();
+}
+function pickLevel(lv) {
+  if (menuDept === null) return;
+  const sc = SCENES.find(x => x.dept === menuDept && x.level === lv);
+  if (sc) startScene(sc.id);
+}
+function menuBack() {
+  menuDept = null;
+  $('menu-level').style.display = 'none';
+  $('menu-dept').style.display = '';
+  $('dept-0').focus();
+}
 
-banner();
-line('Инцидент: провайдер (AS 65099) недоступен. BGP-сосед 10.0.0.2 в состоянии Idle.', 'warn');
-line('Ping до 10.0.0.2 — 0%. Соседу EDGE-01 (10.0.0.6) — Established. Ищи root cause.', 'warn');
-line('Нажми h для подсказки (3 шт).', 'dim');
-input.focus();
+// ===================== SCENES =====================
+// Scene: { id, dept, level, title, blurb, banner, intro, help, quick, hints,
+//          initState(), commands, patterns, sync(state), checkWin(state), win, rootCause }
+const SCENES = [];
+
+// ---------- Transport / easy: LDP missing on a core link ----------
+SCENES.push({
+  id: 't-easy', dept: 0, level: 'easy', title: 'Метка потерялась',
+  blurb: 'L3VPN до PE-TVR-01 не работает, хотя IGP в норме.',
+  banner: [
+    'Cisco IOS XE Software, Version 17.09.04a',
+    'Cisco IOS Software [Cupertino], ASR1000 Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)',
+    'P-MSK-01 uptime is 31 weeks, 4 days, 2 hours, 7 minutes',
+  ],
+  intro: [
+    'Инцидент: L3VPN клиента «Север-Агро» до PE-TVR-01 (10.255.1.3) не работает с 21:00.',
+    'OSPF-соседи в FULL, ping loopback-ов проходит. VPN-трафик теряется на P-MSK-01. Ищи root cause.',
+  ],
+  help: ['show mpls ldp neighbor', 'show mpls interfaces', 'show mpls forwarding-table', 'show ip ospf neighbor', 'show ip interface brief', 'ping <ip>', 'ping mpls ipv4 <prefix/len>', 'show running-config', 'show logging'],
+  quick: ['show mpls ldp neighbor', 'show mpls interfaces', 'show ip ospf neighbor'],
+  hints: [
+    'IGP в порядке (show ip ospf neighbor). Проверь транспорт меток: show mpls ldp neighbor — со всеми ли соседями есть LDP-сессия?',
+    'Соседа 10.255.1.3 в LDP нет. show mpls interfaces / show mpls forwarding-table — на каком интерфейсе нет LDP и где «No Label»?',
+    'configure terminal → interface te0/2 → mpls ip (или router ospf 1 → mpls ldp autoconfig).',
+  ],
+  initState() {
+    return {
+      hostname: 'P-MSK-01',
+      interfaces: {
+        'Lo0': { ip: '10.255.1.1', mask: '255.255.255.255', desc: 'router-id', shut: false },
+        'Te0/1': { ip: '10.1.12.1', mask: '255.255.255.252', desc: 'to-P-SPB-01', shut: false, mpls: true, peer: '10.1.12.2', nbr: '10.255.1.2', name: 'P-SPB-01' },
+        'Te0/2': { ip: '10.1.13.1', mask: '255.255.255.252', desc: 'to-PE-TVR-01', shut: false, mpls: false, peer: '10.1.13.2', nbr: '10.255.1.3', name: 'PE-TVR-01' },
+      },
+      autoconfig: false,
+      ldpUp: { 'Te0/1': true, 'Te0/2': false },
+      log: [
+        '*Dec 12 20:58:40.112: %SYS-5-CONFIG_I: Configured from console by noc-orlov on vty0 (10.99.0.31)',
+        '*Dec 12 20:58:41.007: %LDP-5-NBRCHG: LDP Neighbor 10.255.1.3:0 (2) is DOWN (Interface not operational)',
+      ],
+    };
+  },
+  sync(s) {
+    for (const n of ['Te0/1', 'Te0/2']) {
+      const i = s.interfaces[n];
+      const on = !i.shut && (i.mpls || s.autoconfig);
+      if (on !== s.ldpUp[n]) {
+        s.ldpUp[n] = on;
+        log('%LDP-5-NBRCHG: LDP Neighbor ' + i.nbr + ':0 (' + (n === 'Te0/1' ? 1 : 2) + ') is ' + (on ? 'UP' : 'DOWN'));
+        if (on && n === 'Te0/2') awardOnce(s, 'ldp', 100);
+      }
+    }
+  },
+  checkWin(s) { return s.ldpUp['Te0/1'] && s.ldpUp['Te0/2']; },
+  win: ['LDP-сессия с PE-TVR-01 (10.255.1.3) поднята, метка для 10.255.1.3/32 есть, LSP до PE-TVR-01 цел.'],
+  rootCause: [
+    'На Te0/2 (к PE-TVR-01) не был включён LDP (нет mpls ip).',
+    'IGP жил, ping по IP проходил, но транспортной метки для 10.255.1.3/32 не было («No Label»):',
+    'VPN-пакет уходил без транспортной метки и отбрасывался. Альтернатива: mpls ldp autoconfig в OSPF.',
+  ],
+  commands: [
+    ['exec', 'show mpls ldp neighbor', s => {
+      for (const n of ['Te0/1', 'Te0/2']) {
+        if (!s.ldpUp[n]) continue;
+        const i = s.interfaces[n];
+        lines([
+          '    Peer LDP Ident: ' + i.nbr + ':0; Local LDP Ident 10.255.1.1:0',
+          '        TCP connection: ' + i.nbr + '.646 - 10.255.1.1.' + (n === 'Te0/1' ? '36204' : '41877'),
+          '        State: Oper; Msgs sent/rcvd: ' + (n === 'Te0/1' ? '45210/45187' : '12/11') + '; Downstream',
+          '        Up time: ' + (n === 'Te0/1' ? '12w2d' : '00:00:07'),
+          '        LDP discovery sources:',
+          '          ' + fullIf(n) + ', Src IP addr: ' + i.peer,
+          '        Addresses bound to peer LDP Ident:',
+          '          ' + i.peer + '      ' + i.nbr,
+        ]);
+      }
+    }],
+    ['exec', 'show mpls interfaces', s => {
+      line('Interface              IP            Tunnel   BGP Static Operational', 'dim');
+      for (const n of ['Te0/1', 'Te0/2']) {
+        const i = s.interfaces[n];
+        if (!(i.mpls || s.autoconfig)) continue;
+        line(pad(fullIf(n), 23) + pad('Yes (ldp)', 14) + pad('No', 9) + pad('No', 4) + pad('No', 7) + (i.shut ? 'No' : 'Yes'), 'dim');
+      }
+    }],
+    ['exec', 'show mpls forwarding-table', s => {
+      lines([
+        'Local      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop',
+        'Label      Label      or Tunnel Id     Switched      interface',
+        '16         Pop Label  10.255.1.2/32    184467201     Te0/1      10.1.12.2',
+        '17         ' + pad(s.ldpUp['Te0/2'] ? 'Pop Label' : 'No Label', 11) + '10.255.1.3/32    ' + pad(s.ldpUp['Te0/2'] ? '1204' : '0', 14) + 'Te0/2      10.1.13.2',
+        '18         24021      10.255.1.9/32    9934411       Te0/1      10.1.12.2',
+      ]);
+    }],
+    ['exec', 'show ip ospf neighbor', s => {
+      line('Neighbor ID     Pri   State           Dead Time   Address         Interface', 'dim');
+      for (const n of ['Te0/1', 'Te0/2']) {
+        const i = s.interfaces[n];
+        if (!i.shut) line(pad(i.nbr, 16) + pad('0', 6) + pad('FULL/  -', 16) + pad('00:00:3' + (n === 'Te0/1' ? '4' : '7'), 12) + pad(i.peer, 16) + fullIf(n), 'dim');
+      }
+    }],
+    ['exec', 'show ip interface brief', s => ipBrief(Object.keys(s.interfaces).map(n => { const i = s.interfaces[n]; return [n, i.ip, i.shut ? 'administratively down' : 'up', i.shut ? 'down' : 'up']; }))],
+    ['exec', 'ping <ip>', (s, a) => {
+      const map = { '10.255.1.2': 'Te0/1', '10.1.12.2': 'Te0/1', '10.255.1.3': 'Te0/2', '10.1.13.2': 'Te0/2', '10.255.1.9': 'Te0/1' };
+      const via = map[a[0]];
+      ping(a[0], (via && !s.interfaces[via].shut) || a[0] === '10.255.1.1', '1/1/3');
+    }],
+    ['exec', 'ping mpls ipv4 <word>', (s, a) => {
+      const known = { '10.255.1.2/32': 'Te0/1', '10.255.1.3/32': 'Te0/2', '10.255.1.9/32': 'Te0/1' };
+      const via = known[a[0]];
+      if (!via) { line('% Target FEC not found in the forwarding table: ' + a[0], 'err'); return; }
+      const ok = s.ldpUp[via];
+      lines([
+        'Sending 5, 72-byte MPLS Echos to ' + a[0] + ',',
+        '     timeout is 2 seconds, send interval is 0 msec:',
+        '',
+        "Codes: '!' - success, 'Q' - request not sent, '.' - timeout,",
+        "  'L' - labeled output interface, 'B' - unlabeled output interface,",
+        "  'U' - unreachable, 'R' - downstream router but not target",
+        '',
+        'Type escape sequence to abort.',
+      ]);
+      line(ok ? '!!!!!' : 'QQQQQ', ok ? 'out' : 'err');
+      line('Success rate is ' + (ok ? '100 percent (5/5), round-trip min/avg/max = 1/2/4 ms' : '0 percent (0/5)'), ok ? 'ok' : 'err');
+    }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname P-MSK-01', '!', 'mpls label protocol ldp', 'mpls ldp router-id Loopback0 force', '!'];
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + i.desc, ' ip address ' + i.ip + ' ' + i.mask);
+        if (n !== 'Lo0') L.push(' ip ospf network point-to-point');
+        if (i.mpls) L.push(' mpls ip');
+        if (i.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('router ospf 1', ' router-id 10.255.1.1');
+      if (s.autoconfig) L.push(' mpls ldp autoconfig');
+      L.push(' network 10.0.0.0 0.255.255.255 area 0', '!', 'end');
+      lines(L);
+    }],
+    ['config', 'router ospf <num>', (s, a) => {
+      if (a[0] !== '1') { line('% В тренажёре настроен только процесс OSPF 1', 'err'); return; }
+      setMode('config-router'); s.router = 'ospf';
+    }],
+    ['router', 'mpls ldp autoconfig', s => { s.autoconfig = true; }],
+    ['router', 'no mpls ldp autoconfig', s => { s.autoconfig = false; }],
+    ['config', 'mpls label protocol ldp', () => {}],
+    ['config', 'mpls ldp router-id <if>', () => {}],
+    ['config', 'mpls ldp router-id <if> force', () => {}],
+    ['if', 'mpls ip', s => { curIf(s).mpls = true; }],
+    ['if', 'no mpls ip', s => { curIf(s).mpls = false; }],
+  ],
+});
+
+// ---------- Transport / medium: wrong IGP metric (misleading congestion) ----------
+SCENES.push({
+  id: 't-medium', dept: 0, level: 'medium', title: 'Кривая метрика',
+  blurb: 'Задержка МСК → НСК выросла в 5 раз, резервная РРЛ перегружена.',
+  banner: [
+    'Cisco IOS XE Software, Version 17.09.04a',
+    'Cisco IOS Software [Cupertino], ASR1000 Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)',
+    'P-MSK-02 uptime is 18 weeks, 1 day, 9 hours, 40 minutes',
+  ],
+  intro: [
+    'Инцидент: задержка МСК → НСК (PE-NSK-01, 10.255.2.9) выросла с 25 до 120 мс. Сеть на SR-MPLS поверх OSPF.',
+    'Мониторинг кричит: Gi0/3 (резервная РРЛ 1G) загружена на 98%, растут дропы. Руководство уже спрашивает про апгрейд РРЛ.',
+    '100G-линк Hu0/0 к P-EKB-01 поднят и без ошибок. Ищи root cause.',
+  ],
+  help: ['show ip route <ip>', 'show ip ospf interface brief', 'show ip ospf neighbor', 'show interfaces <if>', 'show mpls forwarding-table', 'traceroute <ip>', 'ping <ip>', 'show running-config', 'show logging'],
+  quick: ['show ip route 10.255.2.9', 'show ip ospf interface brief', 'show interfaces gi0/3'],
+  hints: [
+    'Перегрузка Gi0/3 — следствие. Почему трафик на НСК вообще идёт через резерв? show ip route 10.255.2.9.',
+    'Сравни стоимости OSPF: show ip ospf interface brief. Может ли 100G стоить дороже 1G?',
+    'interface hu0/0 → ip ospf cost 10 (или no ip ospf cost — авто-стоимость от reference-bandwidth 100000 даст 1).',
+  ],
+  initState() {
+    return {
+      hostname: 'P-MSK-02',
+      ref: 100000,
+      interfaces: {
+        'Lo0': { ip: '10.255.2.1', mask: '255.255.255.255', desc: 'router-id prefix-sid index 1', shut: false, bw: 8000000, cost: 1 },
+        'Hu0/0': { ip: '10.2.1.1', mask: '255.255.255.252', desc: 'to-P-EKB-01 100G', shut: false, bw: 100000000, cost: 1000, nbr: '10.255.2.5', peer: '10.2.1.2' },
+        'Gi0/3': { ip: '10.2.9.1', mask: '255.255.255.252', desc: 'to-P-KZN-01 RRL-1G backup', shut: false, bw: 1000000, cost: null, nbr: '10.255.2.7', peer: '10.2.9.2' },
+      },
+      log: [
+        '*Dec 9 02:14:51.330: %SYS-5-CONFIG_I: Configured from console by noc-sidorov on vty1 (10.99.0.15)',
+        '*Dec 12 20:40:02.901: %MONITOR-4-UTIL: GigabitEthernet0/3 output utilization 98% (threshold 80%)',
+      ],
+    };
+  },
+  cost(s, n) { const i = s.interfaces[n]; return i.cost !== null ? i.cost : Math.max(1, Math.floor(s.ref * 1000 / i.bw)); },
+  paths(s) {
+    const sc = SCENES.find(x => x.id === 't-medium');
+    const hu = s.interfaces['Hu0/0'].shut ? Infinity : sc.cost(s, 'Hu0/0') + 10;
+    const gi = s.interfaces['Gi0/3'].shut ? Infinity : sc.cost(s, 'Gi0/3') + 40;
+    return { hu, gi, best: hu < gi ? 'hu' : gi < hu ? 'gi' : 'ecmp' };
+  },
+  sync(s) {
+    const sc = SCENES.find(x => x.id === 't-medium');
+    const p = sc.paths(s);
+    if (p.best === 'hu' && sc.cost(s, 'Hu0/0') >= 100 && !s._noted) { s._noted = true; note('трафик ушёл на Hu0/0, но стоимость 100G-линка всё ещё ' + sc.cost(s, 'Hu0/0') + '. Причина исправлена?'); }
+    if (p.best === 'hu' && sc.cost(s, 'Hu0/0') < 100) awardOnce(s, 'metric', 150);
+  },
+  checkWin(s) {
+    const sc = SCENES.find(x => x.id === 't-medium');
+    const p = sc.paths(s);
+    return !s.interfaces['Hu0/0'].shut && !s.interfaces['Gi0/3'].shut && p.best === 'hu' && sc.cost(s, 'Hu0/0') < 100;
+  },
+  win: ['Трафик на PE-NSK-01 снова идёт по 100G через P-EKB-01, задержка ~25 мс, РРЛ разгружена и осталась в резерве.'],
+  rootCause: [
+    'На Hu0/0 (100G к P-EKB-01) вручную стоял ip ospf cost 1000 вместо 10 (опечатка на плановых работах 9 декабря).',
+    'Путь через РРЛ (Gi0/3: 100 + 40 = 140) стал дешевле 100G-пути (1000 + 10 = 1010): весь трафик ушёл в узкий канал.',
+    'Перегрузка Gi0/3 и рост задержки — следствие, апгрейд РРЛ не нужен. Выключать резерв (shutdown Gi0/3) — не решение.',
+  ],
+  commands: [
+    ['exec', 'show ip route <ip>', (s, a) => {
+      if (a[0] !== '10.255.2.9') { line('% Network not in table', 'err'); return; }
+      const p = SCENES.find(x => x.id === 't-medium').paths(s);
+      const blocks = [];
+      if (p.best !== 'gi' && p.hu !== Infinity) blocks.push(['10.2.1.2', 'HundredGigE0/0', p.hu]);
+      if (p.best !== 'hu' && p.gi !== Infinity) blocks.push(['10.2.9.2', 'GigabitEthernet0/3', p.gi]);
+      if (!blocks.length) { line('% Network not in table', 'err'); return; }
+      lines([
+        'Routing entry for 10.255.2.9/32',
+        '  Known via "ospf 1", distance 110, metric ' + blocks[0][2] + ', type intra area',
+        '  Last update from ' + blocks[0][0] + ' on ' + blocks[0][1] + ', 3d18h ago',
+        '  SR Incoming Label: 16009',
+        '  Routing Descriptor Blocks:',
+      ]);
+      blocks.forEach((b, i) => lines([
+        '  ' + (i === 0 ? '* ' : '  ') + b[0] + ', from 10.255.2.9, 3d18h ago, via ' + b[1] + ', prefer-non-rib-labels, merge-labels',
+        '      Route metric is ' + b[2] + ', traffic share count is 1',
+        '      MPLS label: 16009',
+      ]));
+    }],
+    ['exec', 'show ip route', s => {
+      const p = SCENES.find(x => x.id === 't-medium').paths(s);
+      const via = p.best === 'gi' ? '10.2.9.2, 3d18h, GigabitEthernet0/3' : '10.2.1.2, 00:00:12, HundredGigE0/0';
+      lines([
+        'Codes: L - local, C - connected, S - static, O - OSPF, IA - OSPF inter area',
+        'Gateway of last resort is not set',
+        '      10.0.0.0/8 is variably subnetted, 7 subnets, 3 masks',
+        'C        10.2.1.0/30 is directly connected, HundredGigE0/0',
+        'C        10.2.9.0/30 is directly connected, GigabitEthernet0/3',
+        'O        10.255.2.5/32 [110/' + (SCENES.find(x => x.id === 't-medium').cost(s, 'Hu0/0') + 1) + '] via 10.2.1.2, 3d18h, HundredGigE0/0',
+        'O        10.255.2.7/32 [110/' + (SCENES.find(x => x.id === 't-medium').cost(s, 'Gi0/3') + 1) + '] via 10.2.9.2, 3d18h, GigabitEthernet0/3',
+        'O        10.255.2.9/32 [110/' + Math.min(p.hu, p.gi) + '] via ' + via,
+      ]);
+    }],
+    ['exec', 'show ip ospf interface brief', s => {
+      line('Interface    PID   Area            IP Address/Mask    Cost  State Nbrs F/C', 'dim');
+      const sc = SCENES.find(x => x.id === 't-medium');
+      line(pad('Lo0', 13) + pad('1', 6) + pad('0', 16) + pad('10.255.2.1/32', 19) + pad('1', 6) + pad('LOOP', 6) + '0/0', 'dim');
+      for (const n of ['Hu0/0', 'Gi0/3']) {
+        const i = s.interfaces[n];
+        line(pad(n, 13) + pad('1', 6) + pad('0', 16) + pad(i.ip + '/30', 19) + pad(sc.cost(s, n), 6) + pad(i.shut ? 'DOWN' : 'P2P', 6) + (i.shut ? '0/0' : '1/1'), 'dim');
+      }
+    }],
+    ['exec', 'show ip ospf neighbor', s => {
+      line('Neighbor ID     Pri   State           Dead Time   Address         Interface', 'dim');
+      for (const n of ['Hu0/0', 'Gi0/3']) {
+        const i = s.interfaces[n];
+        if (!i.shut) line(pad(i.nbr, 16) + pad('0', 6) + pad('FULL/  -', 16) + pad('00:00:35', 12) + pad(i.peer, 16) + fullIf(n), 'dim');
+      }
+    }],
+    ['exec', 'show interfaces <if>', (s, a) => {
+      const n = a[0], i = s.interfaces[n];
+      const p = SCENES.find(x => x.id === 't-medium').paths(s);
+      const busy = (n === 'Gi0/3' && p.best !== 'hu') || (n === 'Hu0/0' && p.best !== 'gi');
+      const rate = n === 'Lo0' ? 0 : busy ? (n === 'Gi0/3' ? 985000000 : 1960000000) : 120000;
+      const load = n === 'Gi0/3' && busy ? 251 : n === 'Hu0/0' && busy ? 5 : 1;
+      lines([
+        fullIf(n) + ' is ' + (i.shut ? 'administratively down' : 'up') + ', line protocol is ' + (i.shut ? 'down' : 'up'),
+        '  Description: ' + i.desc,
+        '  Internet address is ' + i.ip + '/' + (n === 'Lo0' ? 32 : 30),
+        '  MTU 9216 bytes, BW ' + i.bw + ' Kbit/sec, DLY 10 usec,',
+        '     reliability 255/255, txload ' + load + '/255, rxload ' + Math.max(1, load - 3) + '/255',
+        '  5 minute output rate ' + rate + ' bits/sec',
+        '     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored',
+        '  Total output drops: ' + (n === 'Gi0/3' && busy ? '1842231' : '0'),
+      ]);
+    }],
+    ['exec', 'show mpls forwarding-table', s => {
+      const p = SCENES.find(x => x.id === 't-medium').paths(s);
+      const out = p.best === 'gi' ? 'Gi0/3      10.2.9.2' : 'Hu0/0      10.2.1.2';
+      lines([
+        'Local      Outgoing   Prefix           Bytes Label   Outgoing   Next Hop',
+        'Label      Label      or Tunnel Id     Switched      interface',
+        '16005      Pop Label  SR Pfx (idx 5)   2207811       Hu0/0      10.2.1.2',
+        '16007      Pop Label  SR Pfx (idx 7)   118223        Gi0/3      10.2.9.2',
+        '16009      16009      SR Pfx (idx 9)   99812734411   ' + out,
+      ]);
+    }],
+    ['exec', 'traceroute <ip>', (s, a) => {
+      const p = SCENES.find(x => x.id === 't-medium').paths(s);
+      if (a[0] !== '10.255.2.9') { line('Type escape sequence to abort.', 'dim'); line('Tracing the route to ' + a[0], 'dim'); line('  1  *  *  *', 'err'); return; }
+      line('Type escape sequence to abort.', 'dim');
+      line('Tracing the route to 10.255.2.9', 'dim');
+      if (p.best === 'gi') lines(['  1 10.2.9.2 [MPLS: Label 16009 Exp 0] 52 msec', '  2 10.9.40.2 [MPLS: Label 16009 Exp 0] 97 msec', '  3 10.255.2.9 121 msec']);
+      else lines(['  1 10.2.1.2 [MPLS: Label 16009 Exp 0] 9 msec', '  2 10.5.40.2 [MPLS: Label 16009 Exp 0] 18 msec', '  3 10.255.2.9 25 msec']);
+    }],
+    ['exec', 'ping <ip>', (s, a) => {
+      const p = SCENES.find(x => x.id === 't-medium').paths(s);
+      const known = ['10.255.2.9', '10.255.2.5', '10.255.2.7', '10.2.1.2', '10.2.9.2', '10.255.2.1'];
+      ping(a[0], known.indexOf(a[0]) >= 0, a[0] === '10.255.2.9' ? (p.best === 'gi' ? '118/121/127' : '24/25/27') : '1/2/4');
+    }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname P-MSK-02', '!', 'segment-routing mpls', ' global-block 16000 23999', '!'];
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + i.desc, ' ip address ' + i.ip + ' ' + i.mask);
+        if (n !== 'Lo0') { if (i.bw !== (n === 'Hu0/0' ? 100000000 : 1000000)) L.push(' bandwidth ' + i.bw); L.push(' ip ospf network point-to-point'); if (i.cost !== null) L.push(' ip ospf cost ' + i.cost); }
+        if (i.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('router ospf 1', ' router-id 10.255.2.1', ' segment-routing mpls', ' auto-cost reference-bandwidth ' + s.ref, ' network 10.0.0.0 0.255.255.255 area 0', '!', 'end');
+      lines(L);
+    }],
+    ['config', 'router ospf <num>', (s, a) => {
+      if (a[0] !== '1') { line('% В тренажёре настроен только процесс OSPF 1', 'err'); return; }
+      setMode('config-router'); s.router = 'ospf';
+    }],
+    ['router', 'auto-cost reference-bandwidth <num>', (s, a) => { s.ref = Math.max(1, +a[0]); line('% OSPF: Reference bandwidth is changed.', 'dim'); line('        Please ensure reference bandwidth is consistent across all routers.', 'dim'); }],
+    ['if', 'ip ospf cost <num>', (s, a) => { const c = +a[0]; if (c < 1 || c > 65535) { unk(); return; } curIf(s).cost = c; }],
+    ['if', 'no ip ospf cost', s => { curIf(s).cost = s.iface === 'Lo0' ? 1 : null; }],
+    ['if', 'bandwidth <num>', (s, a) => { curIf(s).bw = Math.max(1, +a[0]); }],
+    ['if', 'no bandwidth', s => { curIf(s).bw = s.iface === 'Hu0/0' ? 100000000 : s.iface === 'Gi0/3' ? 1000000 : 8000000; }],
+  ],
+});
+
+// ---------- Transport / hard: RSVP-TE tunnel down, root cause = MTU (L2) + RSVP bandwidth ----------
+SCENES.push({
+  id: 't-hard', dept: 0, level: 'hard', title: 'Туннель без пути',
+  blurb: 'TE-туннель до PE-SPB-01 лежит, а ping до него проходит.',
+  banner: [
+    'Cisco IOS XE Software, Version 17.09.04a',
+    'Cisco IOS Software [Cupertino], ASR1000 Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)',
+    'PE-MSK-01 uptime is 41 weeks, 6 days, 1 hour, 2 minutes',
+  ],
+  intro: [
+    'Инцидент: RSVP-TE туннель Tunnel10 (PE-MSK-01 → PE-SPB-01, 10.255.3.2, 2 Гбит/с под видеотрансляции) в down.',
+    'Ночью на Te0/1 (к P-TVR-01) меняли SFP и пересобрали конфиг интерфейса по шаблону. Ping до 10.255.3.2 проходит.',
+    'Трафик ушёл на LDP по резервному пути через P-NN-01. Ищи root cause — их может быть больше одной.',
+  ],
+  help: ['show mpls traffic-eng tunnels [brief]', 'show ip ospf neighbor', 'show interfaces <if>', 'show ip rsvp interface', 'debug ip ospf adj', 'undebug all', 'ping <ip>', 'show running-config', 'show logging'],
+  quick: ['show mpls traffic-eng tunnels brief', 'show ip ospf neighbor', 'show ip rsvp interface'],
+  hints: [
+    'CSPF пишет «No path»: head-end не видит TE-топологию через Te0/1. Проверь OSPF-соседство: show ip ospf neighbor.',
+    'Сосед на Te0/1 застрял в EXSTART — классика MTU mismatch: show interfaces te0/1, debug ip ospf adj. У P-TVR-01 MTU 9216.',
+    'Если CSPF пишет «(bw)»: show ip rsvp interface — туннелю нужно 2G, а на Te0/1 разрешено меньше: interface te0/1 → ip rsvp bandwidth 10000000.',
+  ],
+  initState() {
+    return {
+      hostname: 'PE-MSK-01',
+      interfaces: {
+        'Lo0': { ip: '10.255.3.1', mask: '255.255.255.255', desc: 'router-id', shut: false, mtu: 1514 },
+        'Te0/1': { ip: '10.3.12.1', mask: '255.255.255.252', desc: 'to-P-TVR-01', shut: false, mtu: 1500, peerMtu: 9216, mtuIgnore: false, te: true, rsvp: 100000, nbr: '10.255.3.5', peer: '10.3.12.2' },
+        'Te0/2': { ip: '10.3.13.1', mask: '255.255.255.252', desc: 'to-P-NN-01 (no TE)', shut: false, mtu: 9216, peerMtu: 9216, mtuIgnore: false, te: false, rsvp: null, nbr: '10.255.3.6', peer: '10.3.13.2' },
+        'Tu10': { ip: null, desc: 'TE-to-PE-SPB-01-video', shut: false, bw: 2000000, dest: '10.255.3.2' },
+      },
+      prev: { ospf: 'EXSTART', tun: false },
+      log: [
+        '*Dec 12 03:11:04.551: %LINK-3-UPDOWN: Interface TenGigabitEthernet0/1, changed state to down',
+        '*Dec 12 03:11:04.560: %OSPF-5-ADJCHG: Process 1, Nbr 10.255.3.5 on TenGigabitEthernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached',
+        '*Dec 12 03:11:04.602: %LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel10, changed state to down',
+        '*Dec 12 03:24:37.118: %SYS-5-CONFIG_I: Configured from console by noc-volkov on vty0 (10.99.0.44)',
+        '*Dec 12 03:24:52.730: %LINK-3-UPDOWN: Interface TenGigabitEthernet0/1, changed state to up',
+      ],
+    };
+  },
+  ospfState(s, n) {
+    const i = s.interfaces[n];
+    if (i.shut) return 'DOWN';
+    return (i.mtu === i.peerMtu || i.mtuIgnore) ? 'FULL' : 'EXSTART';
+  },
+  tunnel(s) {
+    const sc = SCENES.find(x => x.id === 't-hard');
+    const t = s.interfaces['Tu10'], te1 = s.interfaces['Te0/1'];
+    if (t.shut) return { up: false, admin: false, err: 'Tunnel administratively down' };
+    if (sc.ospfState(s, 'Te0/1') !== 'FULL' || !te1.te) return { up: false, admin: true, err: 'PCALC:: No path to destination, 10.255.3.2' };
+    if ((te1.rsvp || 0) < t.bw) return { up: false, admin: true, err: 'PCALC:: No path to destination, 10.255.3.2 (bw)' };
+    return { up: true, admin: true, err: 'None' };
+  },
+  sync(s) {
+    const sc = SCENES.find(x => x.id === 't-hard');
+    const o = sc.ospfState(s, 'Te0/1');
+    if (o !== s.prev.ospf) {
+      if (o === 'FULL') log('%OSPF-5-ADJCHG: Process 1, Nbr 10.255.3.5 on TenGigabitEthernet0/1 from LOADING to FULL, Loading Done');
+      else if (s.prev.ospf === 'FULL') log('%OSPF-5-ADJCHG: Process 1, Nbr 10.255.3.5 on TenGigabitEthernet0/1 from FULL to DOWN, Neighbor Down: Interface down or detached');
+      s.prev.ospf = o;
+      if (o === 'FULL' && s.interfaces['Te0/1'].mtu === 9216) awardOnce(s, 'mtu', 100);
+    }
+    const t = sc.tunnel(s);
+    if (t.up !== s.prev.tun) {
+      log('%LINEPROTO-5-UPDOWN: Line protocol on Interface Tunnel10, changed state to ' + (t.up ? 'up' : 'down'));
+      s.prev.tun = t.up;
+    }
+    if (o === 'FULL' && s.interfaces['Te0/1'].mtuIgnore && s.interfaces['Te0/1'].mtu !== 9216 && !s._noted) {
+      s._noted = true;
+      note('mtu-ignore поднял OSPF, но MTU на линке по-прежнему ' + s.interfaces['Te0/1'].mtu + ' против 9216 у соседа — крупные MPLS-пакеты будут теряться.');
+    }
+    if (t.up && s.interfaces['Tu10'].bw < 2000000 && !s._noted2) { s._noted2 = true; note('туннель поднялся, но резервирует меньше 2 Гбит/с — видеотрансляциям этого мало.'); }
+    if (t.up) awardOnce(s, 'tun', 100);
+  },
+  checkWin(s) {
+    const sc = SCENES.find(x => x.id === 't-hard');
+    return sc.tunnel(s).up && s.interfaces['Te0/1'].mtu === 9216 && s.interfaces['Tu10'].bw >= 2000000;
+  },
+  win: ['Tunnel10 поднят: OSPF с P-TVR-01 в FULL, CSPF нашёл путь через Te0/1, RSVP зарезервировал 2 Гбит/с.'],
+  rootCause: [
+    'Два слоя. (1) L2/L3: после замены SFP Te0/1 собрали по шаблону с mtu 1500, у P-TVR-01 — 9216.',
+    'OSPF застрял в EXSTART (DBD с большим MTU отбрасывается) → нет TE-топологии через Te0/1 → CSPF: No path.',
+    '(2) RSVP: в том же шаблоне ip rsvp bandwidth 100000 (100M), а туннель просит 2G → после починки OSPF CSPF отказывал (bw).',
+    'Ping шёл по IGP через Te0/2 — ложный след. mtu-ignore маскирует проблему, не лечит её.',
+  ],
+  commands: [
+    ['exec', 'show mpls traffic-eng tunnels brief', s => {
+      const t = SCENES.find(x => x.id === 't-hard').tunnel(s);
+      lines([
+        'Signalling Summary:',
+        '    LSP Tunnels Process:            running',
+        '    Passive LSP Listener:           running',
+        '    RSVP Process:                   running',
+        '    Forwarding:                     enabled',
+        'TUNNEL NAME                      DESTINATION      UP IF      DOWN IF    STATE/PROT',
+        'PE-MSK-01_t10                    10.255.3.2       -          ' + pad(t.up ? 'Te0/1' : 'unknown', 11) + (t.admin ? 'up' : 'admin-down') + '/' + (t.up ? 'up' : 'down'),
+        'Displayed 1 (of 1) heads, 0 (of 0) midpoints, 0 (of 0) tails',
+      ]);
+    }],
+    ['exec', 'show mpls traffic-eng tunnels', s => {
+      const t = SCENES.find(x => x.id === 't-hard').tunnel(s);
+      const tu = s.interfaces['Tu10'];
+      lines([
+        'Name: PE-MSK-01_t10                      (Tunnel10) Destination: 10.255.3.2',
+        '  Status:',
+        '    Admin: ' + (t.admin ? 'up' : 'down') + '         Oper: ' + (t.up ? 'up' : 'down') + '     Path: ' + (t.up ? 'valid' : 'not valid') + '       Signalling: ' + (t.up ? 'connected' : 'Down'),
+        '    path option 1, type dynamic',
+        '  Config Parameters:',
+        '    Bandwidth: ' + tu.bw + '  kbps (Global)  Priority: 7  7   Affinity: 0x0/0xFFFF',
+        '    Metric Type: TE (default)',
+        '    AutoRoute announce: enabled  LockDown: disabled Loadshare: ' + tu.bw + '  [0] bw-based',
+        t.up ? '  InLabel  :  -' : '  History:',
+        t.up ? '  OutLabel : TenGigabitEthernet0/1, 24117' : '    Tunnel:',
+        t.up ? '  RSVP Signalling Info:' : '      Time since created: 214 days, 3 hours',
+        t.up ? '       Src 10.255.3.1, Dst 10.255.3.2, Tun_Id 10, Tun_Instance 1288' : '      Time since path change: 19 hours, 49 minutes',
+        '    Path Option 1:',
+        '      Last Error: ' + t.err,
+      ]);
+    }],
+    ['exec', 'mpls traffic-eng reoptimize', s => { const t = SCENES.find(x => x.id === 't-hard').tunnel(s); if (!t.up) line('% Reoptimization of Tunnel10: ' + t.err, 'err'); }],
+    ['exec', 'show ip ospf neighbor', s => {
+      const sc = SCENES.find(x => x.id === 't-hard');
+      line('Neighbor ID     Pri   State           Dead Time   Address         Interface', 'dim');
+      for (const n of ['Te0/1', 'Te0/2']) {
+        const o = sc.ospfState(s, n), i = s.interfaces[n];
+        if (o !== 'DOWN') line(pad(i.nbr, 16) + pad('0', 6) + pad(o + '/  -', 16) + pad('00:00:3' + (n === 'Te0/1' ? '6' : '3'), 12) + pad(i.peer, 16) + fullIf(n), 'dim');
+      }
+    }],
+    ['exec', 'show interfaces <if>', (s, a) => {
+      const n = a[0], i = s.interfaces[n];
+      if (n === 'Tu10') { lines(['Tunnel10 is up, line protocol is ' + (SCENES.find(x => x.id === 't-hard').tunnel(s).up ? 'up' : 'down'), '  Description: ' + i.desc, '  Tunnel source 10.255.3.1 (Loopback0), destination 10.255.3.2', '  Tunnel protocol/transport Label Switching']); return; }
+      lines([
+        fullIf(n) + ' is ' + (i.shut ? 'administratively down' : 'up') + ', line protocol is ' + (i.shut ? 'down' : 'up'),
+        '  Description: ' + i.desc,
+        '  Internet address is ' + i.ip + '/' + (n === 'Lo0' ? 32 : 30),
+        '  MTU ' + i.mtu + ' bytes, BW 10000000 Kbit/sec, DLY 10 usec,',
+        '     reliability 255/255, txload 1/255, rxload 1/255',
+        '     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored',
+        '     ' + (n === 'Te0/1' && i.mtu < i.peerMtu ? '18244 giants' : '0 giants') + ', 0 throttles',
+      ]);
+    }],
+    ['exec', 'show ip rsvp interface', s => {
+      const fmt = v => v >= 1000000 ? (v / 1000000) + 'G' : (v / 1000) + 'M';
+      line('interface    rsvp       allocated  i/f max  flow max sub max  VRF', 'dim');
+      const t = SCENES.find(x => x.id === 't-hard').tunnel(s);
+      for (const n of ['Te0/1', 'Te0/2']) {
+        const i = s.interfaces[n];
+        if (i.rsvp === null) continue;
+        line(pad(n, 13) + pad('ena', 11) + pad(t.up && n === 'Te0/1' ? fmt(s.interfaces['Tu10'].bw) : '0', 11) + pad(fmt(i.rsvp), 9) + pad(fmt(i.rsvp), 9) + '0', 'dim');
+      }
+    }],
+    ['exec', 'debug ip ospf adj', s => {
+      const sc = SCENES.find(x => x.id === 't-hard');
+      line('OSPF adjacency debugging is on', 'dim');
+      for (const n of ['Te0/1', 'Te0/2']) {
+        const i = s.interfaces[n];
+        if (sc.ospfState(s, n) !== 'EXSTART') continue;
+        log('OSPF-1 ADJ   ' + n + ': Rcv DBD from ' + i.nbr + ' seq 0x1F4A opt 0x52 flag 0x7 len 32  mtu ' + i.peerMtu + ' state EXSTART');
+        log('OSPF-1 ADJ   ' + n + ': Nbr ' + i.nbr + ' has ' + (i.peerMtu > i.mtu ? 'larger' : 'smaller') + ' interface MTU');
+      }
+    }],
+    ['exec', 'undebug all', () => line('All possible debugging has been turned off', 'dim')],
+    ['exec', 'show ip interface brief', s => ipBrief(Object.keys(s.interfaces).map(n => { const i = s.interfaces[n]; const up = n === 'Tu10' ? SCENES.find(x => x.id === 't-hard').tunnel(s).up : !i.shut; return [n, i.ip, i.shut ? 'administratively down' : 'up', up ? 'up' : 'down']; }))],
+    ['exec', 'ping <ip>', (s, a) => {
+      const ok = ['10.255.3.2', '10.255.3.6', '10.3.13.2', '10.255.3.1'].indexOf(a[0]) >= 0 || (a[0] === '10.3.12.2' && !s.interfaces['Te0/1'].shut) || (a[0] === '10.255.3.5' && SCENES.find(x => x.id === 't-hard').ospfState(s, 'Te0/1') === 'FULL');
+      ping(a[0], ok, '3/4/6');
+    }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname PE-MSK-01', '!', 'mpls traffic-eng tunnels', '!'];
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + i.desc);
+        if (n === 'Tu10') {
+          L.push(' ip unnumbered Loopback0', ' tunnel mode mpls traffic-eng', ' tunnel destination 10.255.3.2', ' tunnel mpls traffic-eng autoroute announce', ' tunnel mpls traffic-eng priority 7 7', ' tunnel mpls traffic-eng bandwidth ' + i.bw, ' tunnel mpls traffic-eng path-option 1 dynamic');
+        } else {
+          if (n !== 'Lo0' && i.mtu !== 1500) L.push(' mtu ' + i.mtu);
+          if (n === 'Te0/1' && i.mtu === 1500) L.push(' mtu 1500');
+          L.push(' ip address ' + i.ip + ' ' + i.mask);
+          if (n !== 'Lo0') L.push(' ip ospf network point-to-point', ' mpls ip');
+          if (i.mtuIgnore) L.push(' ip ospf mtu-ignore');
+          if (i.te) L.push(' mpls traffic-eng tunnels');
+          if (i.rsvp !== null && n !== 'Lo0') L.push(' ip rsvp bandwidth ' + i.rsvp);
+        }
+        if (i.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('router ospf 1', ' router-id 10.255.3.1', ' mpls traffic-eng router-id Loopback0', ' mpls traffic-eng area 0', ' network 10.0.0.0 0.255.255.255 area 0', '!', 'end');
+      lines(L);
+    }],
+    ['if', 'mtu <num>', (s, a) => {
+      const v = +a[0];
+      if (s.iface === 'Tu10' || s.iface === 'Lo0') { unk(); return; }
+      if (v < 1500 || v > 9216) { line('% Invalid input: MTU range 1500-9216', 'err'); return; }
+      curIf(s).mtu = v;
+    }],
+    ['if', 'no mtu', s => { if (s.iface !== 'Tu10' && s.iface !== 'Lo0') curIf(s).mtu = 1500; }],
+    ['if', 'ip ospf mtu-ignore', s => { if (curIf(s).peerMtu) curIf(s).mtuIgnore = true; }],
+    ['if', 'no ip ospf mtu-ignore', s => { curIf(s).mtuIgnore = false; }],
+    ['if', 'ip rsvp bandwidth <num>', (s, a) => { if (s.iface === 'Tu10' || s.iface === 'Lo0') { unk(); return; } curIf(s).rsvp = +a[0]; }],
+    ['if', 'ip rsvp bandwidth', s => { if (s.iface === 'Tu10' || s.iface === 'Lo0') { unk(); return; } curIf(s).rsvp = 7500000; }],
+    ['if', 'no ip rsvp bandwidth', s => { if (s.iface !== 'Tu10' && s.iface !== 'Lo0') curIf(s).rsvp = null; }],
+    ['if', 'mpls traffic-eng tunnels', s => { if (s.iface === 'Tu10' || s.iface === 'Lo0') { unk(); return; } curIf(s).te = true; }],
+    ['if', 'no mpls traffic-eng tunnels', s => { if (s.iface !== 'Tu10' && s.iface !== 'Lo0') curIf(s).te = false; }],
+    ['if', 'tunnel mpls traffic-eng bandwidth <num>', (s, a) => { if (s.iface !== 'Tu10') { unk(); return; } curIf(s).bw = +a[0]; }],
+  ],
+});
+
+// ---------- Provider / easy: «Тихий пир» (kept from v0.1, now winnable) ----------
+SCENES.push({
+  id: 'p-easy', dept: 1, level: 'easy', title: 'Тихий пир',
+  blurb: 'BGP-сосед провайдера 10.0.0.2 в Idle, ping до него не проходит.',
+  banner: [
+    'Cisco IOS XE Software, Version 16.12.10a',
+    'Cisco IOS Software [Gibraltar], Catalyst L3 Switch Software (CAT3K_CAA-UNIVERSALK9-M), Version 16.12.10a, RELEASE SOFTWARE (fc1)',
+    'CORE-MSK-01 uptime is 14 weeks, 2 days, 6 hours, 11 minutes',
+  ],
+  intro: [
+    'Инцидент: провайдер (AS 65099) недоступен. BGP-сосед 10.0.0.2 в состоянии Idle.',
+    'Ping до 10.0.0.2 — 0%. Соседу EDGE-01 (10.0.0.6) — Established. Стык с провайдером идёт через SVI Vlan10 по транку Te0/1.',
+    'Ищи root cause.',
+  ],
+  help: ['show ip bgp summary', 'show ip bgp neighbors <ip>', 'show ip interface brief', 'show interfaces status', 'show interfaces trunk', 'show vlan brief', 'show ip route', 'ping <ip>', 'show running-config', 'show logging'],
+  quick: ['show ip bgp summary', 'show ip interface brief', 'show vlan brief'],
+  hints: [
+    'Сосед в Idle — сначала проверь, есть ли L3 до него: show ip interface brief. В каком состоянии Vlan10?',
+    'SVI поднимается, только если VLAN существует в базе и активен на каком-нибудь порту: show vlan brief, show interfaces trunk.',
+    'configure terminal → vlan 10 → name ISP-HANDOFF → end.',
+  ],
+  initState() {
+    return {
+      hostname: 'CORE-MSK-01',
+      interfaces: {
+        'Gi0/1': { ip: '10.0.0.5', mask: '255.255.255.252', desc: 'to-EDGE-01', shut: false, routed: true },
+        'Gi0/2': { ip: null, desc: 'unused', shut: true, access: 1 },
+        'Te0/1': { ip: null, desc: 'trunk-ISP-handoff', shut: false, trunk: [10, 20, 30] },
+        'Vlan10': { ip: '10.0.0.1', mask: '255.255.255.252', desc: 'ISP-PEER-SVI', shut: false, svi: 10 },
+      },
+      vlans: { 1: 'default', 20: 'OFFICE', 30: 'SERVERS' },
+      nb: {
+        '10.0.0.2': { as: 65099, state: 'Idle', up: 'never', desc: 'ISP-PEER', pfx: 0, adm: false },
+        '10.0.0.6': { as: 65002, state: 'Established', up: '2d14h', desc: 'EDGE-01', pfx: 12, adm: false },
+      },
+      sviUp: false,
+      log: [
+        '*Dec 12 21:02:11.403: %SYS-5-CONFIG_I: Configured from console by noc-ivanov on vty0 (10.99.0.21)',
+        '*Dec 12 21:02:12.019: %LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to down',
+        '*Dec 12 21:02:12.027: %BGP-5-ADJCHANGE: neighbor 10.0.0.2 Down Interface flap',
+        '*Dec 12 21:02:12.027: %BGP_SESSION-5-ADJCHANGE: neighbor 10.0.0.2 IPv4 Unicast topology base removed from session  Interface flap',
+      ],
+    };
+  },
+  sviOk(s) { const t = s.interfaces['Te0/1']; return !!s.vlans[10] && !s.interfaces['Vlan10'].shut && !t.shut && t.trunk.indexOf(10) >= 0; },
+  sync(s) {
+    const sc = SCENES.find(x => x.id === 'p-easy');
+    const up = sc.sviOk(s);
+    if (up !== s.sviUp) { s.sviUp = up; log('%LINEPROTO-5-UPDOWN: Line protocol on Interface Vlan10, changed state to ' + (up ? 'up' : 'down')); }
+    const n = s.nb['10.0.0.2'];
+    const can = up && !n.adm && n.as === 65099;
+    if (can && n.state !== 'Established') {
+      n.state = 'Established'; n.up = '00:00:04'; n.pfx = 1;
+      log('%BGP-5-ADJCHANGE: neighbor 10.0.0.2 Up');
+      awardOnce(s, 'bgp', 100);
+    } else if (!can && n.state === 'Established') {
+      n.state = n.adm ? 'Idle (Admin)' : 'Idle'; n.up = '00:00:00'; n.pfx = 0;
+      log('%BGP-5-ADJCHANGE: neighbor 10.0.0.2 Down ' + (n.adm ? 'Admin. shutdown' : 'Interface flap'));
+    } else if (!can) n.state = n.adm ? 'Idle (Admin)' : (up ? 'Active' : 'Idle');
+  },
+  checkWin(s) { return !!s.vlans[10] && s.interfaces['Te0/1'].trunk.indexOf(10) >= 0 && s.nb['10.0.0.2'].state === 'Established'; },
+  win: ['BGP-сосед 10.0.0.2 (ISP) поднят, default получен. VLAN 10 восстановлен и активен на транке Te0/1.'],
+  rootCause: [
+    'VLAN 10 был в allowed-листе транка Te0/1, но не существовал в базе VLAN (его удалили при чистке «лишних» VLAN).',
+    'Нет VLAN → SVI Vlan10 down/down → нет L3 до 10.0.0.2 → BGP Idle. Пересоздание VLAN 10 поднимает SVI и сессию.',
+  ],
+  commands: [
+    ['exec', 'show ip bgp summary', s => {
+      line('BGP router identifier 10.0.0.1, local AS number 65001', 'dim');
+      line('BGP table version is 41, main routing table version 41', 'dim');
+      line('Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd', 'dim');
+      for (const ip of Object.keys(s.nb)) {
+        const n = s.nb[ip];
+        const stt = n.state === 'Established' ? String(n.pfx) : n.state;
+        line(pad(ip, 16) + '4 ' + String(n.as).padStart(12) + ' ' + pad('  4521', 8) + pad('  4519', 8) + pad('     41', 9) + pad('0', 5) + pad('0', 5) + pad(n.up, 9) + stt, n.state === 'Established' ? 'dim' : 'warn');
+      }
+    }],
+    ['exec', 'show ip bgp neighbors <ip>', (s, a) => {
+      const n = s.nb[a[0]];
+      if (!n || !Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor or address family', 'err'); return; }
+      const est = n.state === 'Established';
+      lines([
+        'BGP neighbor is ' + a[0] + ',  remote AS ' + n.as + ', external link',
+        ' Description: ' + n.desc,
+        '  BGP version 4, remote router ID ' + (est ? (a[0] === '10.0.0.2' ? '203.0.113.254' : '10.255.0.6') : '0.0.0.0'),
+        '  BGP state = ' + n.state + (est ? ', up for ' + n.up : ''),
+        '  Last read ' + (est ? '00:00:12' : 'never') + ', last write ' + (est ? '00:00:09' : 'never') + ', hold time is 180, keepalive interval is 60 seconds',
+        est ? '  Connection established 1; dropped 0' : '  Connections established 1; dropped 1',
+        est ? '  Last reset never' : '  Last reset 00:41:07, due to Interface flap of session 1',
+        '  External BGP neighbor may be up to 1 hop away.',
+        est ? '  Local host: ' + (a[0] === '10.0.0.2' ? '10.0.0.1' : '10.0.0.5') + ', Local port: 179' : '  No active TCP connection',
+      ]);
+    }],
+    ['exec', 'show ip interface brief', s => ipBrief(Object.keys(s.interfaces).map(n => {
+      const i = s.interfaces[n];
+      if (n === 'Vlan10') return [n, i.ip, i.shut ? 'administratively down' : (s.sviUp ? 'up' : 'down'), s.sviUp ? 'up' : 'down'];
+      return [n, i.ip, i.shut ? 'administratively down' : 'up', i.shut ? 'down' : 'up'];
+    }))],
+    ['exec', 'show interfaces status', s => {
+      line('Port      Name               Status       Vlan       Duplex  Speed Type', 'dim');
+      for (const n of ['Gi0/1', 'Gi0/2', 'Te0/1']) {
+        const i = s.interfaces[n];
+        line(pad(n, 10) + pad(i.desc, 19) + pad(i.shut ? 'disabled' : 'connected', 13) + pad(i.routed ? 'routed' : i.trunk ? 'trunk' : i.access, 11) + pad('full', 8) + pad(n === 'Te0/1' ? '10G' : '1000', 6) + (n === 'Te0/1' ? 'SFP-10GBase-LR' : '10/100/1000BaseTX'), 'dim');
+      }
+    }],
+    ['exec', 'show interfaces trunk', s => {
+      const t = s.interfaces['Te0/1'];
+      const active = t.trunk.filter(v => s.vlans[v]);
+      lines([
+        'Port        Mode             Encapsulation  Status        Native vlan',
+        'Te0/1       on               802.1q         ' + pad(t.shut ? 'not-trunking' : 'trunking', 14) + '1',
+        '',
+        'Port        Vlans allowed on trunk',
+        'Te0/1       ' + fmtVlans(t.trunk),
+        '',
+        'Port        Vlans allowed and active in management domain',
+        'Te0/1       ' + fmtVlans(active),
+        '',
+        'Port        Vlans in spanning tree forwarding state and not pruned',
+        'Te0/1       ' + fmtVlans(t.shut ? [] : active),
+      ]);
+    }],
+    ['exec', 'show vlan brief', s => {
+      line('VLAN Name                             Status    Ports', 'dim');
+      line('---- -------------------------------- --------- -------------------------------', 'dim');
+      Object.keys(s.vlans).map(Number).sort((a, b) => a - b).forEach(id => line(pad(id, 5) + pad(s.vlans[id], 33) + pad('active', 10) + (id === 1 ? 'Gi0/2' : ''), 'dim'));
+      ['1002 fddi-default                     act/unsup', '1003 token-ring-default               act/unsup'].forEach(t => line(t, 'dim'));
+    }],
+    ['exec', 'show ip route', s => {
+      const up = s.nb['10.0.0.2'].state === 'Established';
+      lines([
+        'Codes: L - local, C - connected, S - static, B - BGP, O - OSPF',
+        up ? 'Gateway of last resort is 10.0.0.2 to network 0.0.0.0' : 'Gateway of last resort is not set',
+        '',
+      ]);
+      if (up) line('B*    0.0.0.0/0 [20/0] via 10.0.0.2, ' + s.nb['10.0.0.2'].up, 'dim');
+      line('      10.0.0.0/8 is variably subnetted, ' + (s.sviUp ? 4 : 2) + ' subnets, 2 masks', 'dim');
+      if (s.sviUp) { line('C        10.0.0.0/30 is directly connected, Vlan10', 'dim'); line('L        10.0.0.1/32 is directly connected, Vlan10', 'dim'); }
+      line('C        10.0.0.4/30 is directly connected, GigabitEthernet0/1', 'dim');
+      line('L        10.0.0.5/32 is directly connected, GigabitEthernet0/1', 'dim');
+      line('B     172.16.0.0/16 [20/0] via 10.0.0.6, 2d14h', 'dim');
+    }],
+    ['exec', 'ping <ip>', (s, a) => {
+      const ok = { '10.0.0.2': s.sviUp, '10.0.0.1': s.sviUp, '10.0.0.6': true, '10.0.0.5': true }[a[0]];
+      ping(a[0], !!ok, '1/1/2');
+    }],
+    ['exec', 'clear ip bgp *', s => { for (const ip of Object.keys(s.nb)) if (s.nb[ip].state === 'Established') { log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Down User reset'); log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Up'); } }],
+    ['exec', 'clear ip bgp <ip>', (s, a) => { const n = s.nb[a[0]]; if (!n || !Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor', 'err'); return; } if (n.state === 'Established') { log('%BGP-5-ADJCHANGE: neighbor ' + a[0] + ' Down User reset'); log('%BGP-5-ADJCHANGE: neighbor ' + a[0] + ' Up'); } }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname CORE-MSK-01', '!'];
+      Object.keys(s.vlans).map(Number).filter(v => v !== 1).sort((a, b) => a - b).forEach(v => L.push('vlan ' + v, ' name ' + s.vlans[v], '!'));
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + i.desc);
+        if (i.routed) L.push(' no switchport');
+        if (i.trunk) L.push(' switchport trunk allowed vlan ' + fmtVlans(i.trunk), ' switchport mode trunk');
+        if (i.ip) L.push(' ip address ' + i.ip + ' ' + i.mask);
+        if (i.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('router bgp 65001', ' bgp log-neighbor-changes');
+      for (const ip of Object.keys(s.nb)) { L.push(' neighbor ' + ip + ' remote-as ' + s.nb[ip].as, ' neighbor ' + ip + ' description ' + s.nb[ip].desc); if (s.nb[ip].adm) L.push(' neighbor ' + ip + ' shutdown'); }
+      L.push('!', 'end');
+      lines(L);
+    }],
+    ['config', 'router bgp <num>', (s, a) => {
+      if (a[0] !== '65001') { line('% BGP is already running; AS is 65001', 'err'); return; }
+      setMode('config-router'); s.router = 'bgp';
+    }],
+    ['router', 'neighbor <ip> remote-as <num>', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) { s.nb[a[0]] = { as: +a[1], state: 'Idle', up: 'never', desc: '', pfx: 0, adm: false }; return; }
+      s.nb[a[0]].as = +a[1];
+    }],
+    ['router', 'neighbor <ip> shutdown', (s, a) => { if (Object.prototype.hasOwnProperty.call(s.nb, a[0])) s.nb[a[0]].adm = true; }],
+    ['router', 'no neighbor <ip> shutdown', (s, a) => { if (Object.prototype.hasOwnProperty.call(s.nb, a[0])) s.nb[a[0]].adm = false; }],
+    ['if', 'switchport mode trunk', () => {}],
+    ['if', 'switchport trunk allowed vlan <word>', (s, a) => { const l = parseVlanList(a[0]); if (!l || !curIf(s).trunk) { unk(); return; } curIf(s).trunk = l; }],
+    ['if', 'switchport trunk allowed vlan add <word>', (s, a) => { const l = parseVlanList(a[0]); const t = curIf(s).trunk; if (!l || !t) { unk(); return; } l.forEach(v => { if (t.indexOf(v) < 0) t.push(v); }); }],
+  ],
+});
+
+// ---------- Provider / medium: maximum-prefix teardown (misleading "link flaps") ----------
+SCENES.push({
+  id: 'p-medium', dept: 1, level: 'medium', title: 'Потолок префиксов',
+  blurb: 'Клиент жалуется на «флапы канала», BGP-сессия с ним лежит.',
+  banner: [
+    'Cisco IOS XE Software, Version 17.09.04a',
+    'Cisco IOS Software [Cupertino], ASR1000 Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)',
+    'PE-SPB-02 uptime is 22 weeks, 3 days, 4 hours, 51 minutes',
+  ],
+  intro: [
+    'Инцидент: клиент «Рога и Копыта» (AS 64512, сосед 203.0.113.2) без связи 20 минут.',
+    'Клиент уверен, что «опять флапает канал» и требует выезд монтажников. Из его тикета: «вчера подключили филиал,',
+    'теперь анонсируем около 150 сетей». Апстрим 198.51.100.1 в норме. Ищи root cause.',
+  ],
+  help: ['show ip bgp summary', 'show ip bgp neighbors <ip>', 'show interfaces <if>', 'show ip interface brief', 'ping <ip>', 'clear ip bgp <ip>', 'show running-config', 'show logging'],
+  quick: ['show ip bgp summary', 'show ip bgp neighbors 203.0.113.2', 'show logging'],
+  hints: [
+    'Линк чистый? show interfaces gi0/0/1 и ping 203.0.113.2. Если да — смотри состояние BGP: что значит «Idle (PfxCt)»?',
+    'show ip bgp neighbors 203.0.113.2 и show logging: сессию снёс лимит префиксов. Сколько разрешено и сколько клиент анонсирует?',
+    'router bgp 64500 → neighbor 203.0.113.2 maximum-prefix 500 80 → end → clear ip bgp 203.0.113.2 (сама сессия не поднимется).',
+  ],
+  initState() {
+    return {
+      hostname: 'PE-SPB-02',
+      interfaces: {
+        'Gi0/0/1': { ip: '203.0.113.1', mask: '255.255.255.252', desc: 'CUST-ROGA-KOPYTA', shut: false },
+        'Te0/0/0': { ip: '198.51.100.2', mask: '255.255.255.252', desc: 'UPSTREAM-T1', shut: false },
+        'Lo0': { ip: '10.255.4.2', mask: '255.255.255.255', desc: 'router-id', shut: false },
+      },
+      nb: {
+        '198.51.100.1': { as: 64496, desc: 'UPSTREAM-T1', state: 'Established', up: '9w2d', pfx: 945120, max: null, thr: 75, warnOnly: false, announce: 945120, reason: '' },
+        '203.0.113.2': { as: 64512, desc: 'CUST-ROGA-KOPYTA', state: 'Idle', up: '00:19:42', pfx: 0, max: 100, thr: 75, warnOnly: false, announce: 150, reason: 'PfxCt' },
+      },
+      log: [
+        '*Dec 12 22:49:01.207: %BGP-4-MAXPFX: Number of prefixes received from 203.0.113.2 (afi 0) reaches 76, max 100',
+        '*Dec 12 22:49:01.311: %BGP-3-MAXPFXEXCEED: Number of prefixes received from 203.0.113.2 (afi 0): 101 exceeds limit 100',
+        '*Dec 12 22:49:01.312: %BGP-3-NOTIFICATION: sent to neighbor 203.0.113.2 6/1 (Maximum Number of Prefixes Reached) 7 bytes 00010100 000064',
+        '*Dec 12 22:49:01.315: %BGP-5-ADJCHANGE: neighbor 203.0.113.2 Down BGP Notification sent',
+        '*Dec 12 22:49:01.315: %BGP_SESSION-5-ADJCHANGE: neighbor 203.0.113.2 IPv4 Unicast topology base removed from session  BGP Notification sent',
+      ],
+    };
+  },
+  // Try to (re)establish a session: it comes up and is torn down again if the limit is exceeded
+  bringUp(s, ip) {
+    const n = s.nb[ip];
+    if (n.adm) return;
+    log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Up');
+    if (n.max !== null && !n.warnOnly && n.announce > n.max) {
+      log('%BGP-4-MAXPFX: Number of prefixes received from ' + ip + ' (afi 0) reaches ' + (Math.floor(n.max * n.thr / 100) + 1) + ', max ' + n.max);
+      log('%BGP-3-MAXPFXEXCEED: Number of prefixes received from ' + ip + ' (afi 0): ' + (n.max + 1) + ' exceeds limit ' + n.max);
+      log('%BGP-3-NOTIFICATION: sent to neighbor ' + ip + ' 6/1 (Maximum Number of Prefixes Reached) 7 bytes');
+      log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Down BGP Notification sent');
+      n.state = 'Idle'; n.reason = 'PfxCt'; n.pfx = 0; n.up = '00:00:01';
+      return;
+    }
+    if (n.max !== null && n.announce > n.max * n.thr / 100) log('%BGP-4-MAXPFX: Number of prefixes received from ' + ip + ' (afi 0) reaches ' + n.announce + ', max ' + n.max);
+    n.state = 'Established'; n.reason = ''; n.pfx = n.announce; n.up = '00:00:03';
+  },
+  hardClear(s, ip) {
+    const n = s.nb[ip];
+    if (n.state === 'Established') log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Down User reset');
+    SCENES.find(x => x.id === 'p-medium').bringUp(s, ip);
+  },
+  sync(s) { const n = s.nb['203.0.113.2']; if (n.state === 'Established') awardOnce(s, 'up', 150); },
+  checkWin(s) { const n = s.nb['203.0.113.2']; return n.state === 'Established' && (n.max === null || n.warnOnly || n.max >= n.announce); },
+  win: ['Сессия с 203.0.113.2 (AS 64512) Established, принято 150 префиксов. Выезд монтажников отменён.'],
+  rootCause: [
+    'Клиент после подключения филиала стал анонсировать 150 префиксов, а на PE стоял neighbor maximum-prefix 100 без restart.',
+    'Превышение → NOTIFICATION 6/1 → сессия Idle (PfxCt) и сама не поднимается: нужно поднять лимит и сделать clear ip bgp.',
+    'Только clear без поднятия лимита — сессия снова упадёт. «Флапы канала» — ложный след: интерфейс чистый, ping проходит.',
+  ],
+  commands: [
+    ['exec', 'show ip bgp summary', s => {
+      line('BGP router identifier 10.255.4.2, local AS number 64500', 'dim');
+      line('BGP table version is 2210388, main routing table version 2210388', 'dim');
+      line('Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd', 'dim');
+      for (const ip of Object.keys(s.nb)) {
+        const n = s.nb[ip];
+        const stt = n.state === 'Established' ? String(n.pfx) : n.state + (n.reason ? ' (' + n.reason + ')' : '');
+        line(pad(ip, 16) + '4 ' + String(n.as).padStart(12) + ' ' + pad('  88211', 8) + pad('  41203', 8) + pad(' 2210388', 9) + pad('0', 5) + pad('0', 5) + pad(n.up, 9) + stt, n.state === 'Established' ? 'dim' : 'warn');
+      }
+    }],
+    ['exec', 'show ip bgp neighbors <ip>', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor or address family', 'err'); return; }
+      const n = s.nb[a[0]], est = n.state === 'Established';
+      const L = [
+        'BGP neighbor is ' + a[0] + ',  remote AS ' + n.as + ', external link',
+        ' Description: ' + n.desc,
+        '  BGP version 4, remote router ID ' + (est ? (a[0] === '203.0.113.2' ? '192.0.2.250' : '198.51.100.250') : '0.0.0.0'),
+        '  BGP state = ' + (est ? 'Established, up for ' + n.up : 'Idle'),
+        ' For address family: IPv4 Unicast',
+        '  Session: ' + a[0],
+        '                                 Sent       Rcvd',
+        '  Prefix activity:               ----       ----',
+        '    Prefixes Current:               3   ' + String(n.pfx).padStart(8) + ' (Consumes ' + (n.pfx * 160) + ' bytes)',
+      ];
+      if (n.max !== null) L.push('  Maximum prefixes allowed ' + n.max + (n.warnOnly ? ' (warning-only)' : ''), '  Threshold for warning message ' + n.thr + '%');
+      if (!est && n.reason === 'PfxCt') {
+        L.push('  Last reset 00:19:42, due to BGP Notification sent, maximum number of prefixes reached',
+          '  Peer had exceeded the max. no. of prefixes configured.',
+          '  Reduce the no. of prefix and clear ip bgp ' + a[0] + ' to restore peering',
+          '  No active TCP connection');
+      } else if (!est) L.push('  No active TCP connection');
+      lines(L);
+    }],
+    ['exec', 'show interfaces <if>', (s, a) => {
+      const i = s.interfaces[a[0]];
+      lines([
+        fullIf(a[0]) + ' is ' + (i.shut ? 'administratively down' : 'up') + ', line protocol is ' + (i.shut ? 'down' : 'up'),
+        '  Description: ' + i.desc,
+        '  Internet address is ' + i.ip + '/' + (a[0] === 'Lo0' ? 32 : 30),
+        '  Last input 00:00:00, output 00:00:00, output hang never',
+        '  Last clearing of "show interface" counters 9w2d',
+        '     0 input errors, 0 CRC, 0 frame, 0 overrun, 0 ignored',
+        '     0 output errors, 0 collisions, 0 interface resets',
+        '     0 carrier transitions',
+      ]);
+    }],
+    ['exec', 'show ip interface brief', s => ipBrief(Object.keys(s.interfaces).map(n => { const i = s.interfaces[n]; return [n, i.ip, i.shut ? 'administratively down' : 'up', i.shut ? 'down' : 'up']; }))],
+    ['exec', 'ping <ip>', (s, a) => ping(a[0], ['203.0.113.2', '198.51.100.1', '203.0.113.1', '10.255.4.2'].indexOf(a[0]) >= 0, '1/1/2')],
+    ['exec', 'clear ip bgp <ip>', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor', 'err'); return; }
+      SCENES.find(x => x.id === 'p-medium').hardClear(s, a[0]);
+    }],
+    ['exec', 'clear ip bgp *', s => { const sc = SCENES.find(x => x.id === 'p-medium'); Object.keys(s.nb).forEach(ip => sc.hardClear(s, ip)); }],
+    ['exec', 'clear ip bgp <ip> soft', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor', 'err'); return; }
+      if (s.nb[a[0]].state !== 'Established') line('% Soft reset ignored: neighbor ' + a[0] + ' is not established', 'err');
+    }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname PE-SPB-02', '!'];
+      for (const n of Object.keys(s.interfaces)) { const i = s.interfaces[n]; L.push('interface ' + fullIf(n), ' description ' + i.desc, ' ip address ' + i.ip + ' ' + i.mask); if (i.shut) L.push(' shutdown'); L.push('!'); }
+      L.push('router bgp 64500', ' bgp router-id 10.255.4.2', ' bgp log-neighbor-changes');
+      for (const ip of Object.keys(s.nb)) {
+        const n = s.nb[ip];
+        L.push(' neighbor ' + ip + ' remote-as ' + n.as, ' neighbor ' + ip + ' description ' + n.desc);
+        if (n.adm) L.push(' neighbor ' + ip + ' shutdown');
+      }
+      L.push(' !', ' address-family ipv4');
+      for (const ip of Object.keys(s.nb)) {
+        const n = s.nb[ip];
+        L.push('  neighbor ' + ip + ' activate');
+        if (n.max !== null) L.push('  neighbor ' + ip + ' maximum-prefix ' + n.max + (n.thr !== 75 ? ' ' + n.thr : '') + (n.warnOnly ? ' warning-only' : ''));
+      }
+      L.push(' exit-address-family', '!', 'end');
+      lines(L);
+    }],
+    ['config', 'router bgp <num>', (s, a) => {
+      if (a[0] !== '64500') { line('% BGP is already running; AS is 64500', 'err'); return; }
+      setMode('config-router'); s.router = 'bgp';
+    }],
+    ['router', 'neighbor <ip> maximum-prefix <num>', (s, a) => SCENES.find(x => x.id === 'p-medium').setMax(s, a[0], +a[1], 75, false)],
+    ['router', 'neighbor <ip> maximum-prefix <num> <num>', (s, a) => SCENES.find(x => x.id === 'p-medium').setMax(s, a[0], +a[1], +a[2], false)],
+    ['router', 'neighbor <ip> maximum-prefix <num> warning-only', (s, a) => SCENES.find(x => x.id === 'p-medium').setMax(s, a[0], +a[1], 75, true)],
+    ['router', 'neighbor <ip> maximum-prefix <num> <num> warning-only', (s, a) => SCENES.find(x => x.id === 'p-medium').setMax(s, a[0], +a[1], +a[2], true)],
+    ['router', 'no neighbor <ip> maximum-prefix', (s, a) => { if (Object.prototype.hasOwnProperty.call(s.nb, a[0])) { s.nb[a[0]].max = null; s.nb[a[0]].warnOnly = false; } }],
+    ['router', 'neighbor <ip> remote-as <num>', (s, a) => { if (Object.prototype.hasOwnProperty.call(s.nb, a[0]) && s.nb[a[0]].as !== +a[1]) line('% Remote AS change for an existing neighbor is not allowed in this trainer', 'err'); }],
+    ['router', 'neighbor <ip> shutdown', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) return;
+      const n = s.nb[a[0]]; n.adm = true;
+      if (n.state === 'Established') log('%BGP-5-ADJCHANGE: neighbor ' + a[0] + ' Down Admin. shutdown');
+      n.state = 'Idle'; n.reason = 'Admin'; n.pfx = 0;
+    }],
+    ['router', 'no neighbor <ip> shutdown', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) return;
+      const n = s.nb[a[0]];
+      if (n.adm) { n.adm = false; SCENES.find(x => x.id === 'p-medium').bringUp(s, a[0]); }
+    }],
+  ],
+  setMax(s, ip, max, thr, warnOnly) {
+    if (!Object.prototype.hasOwnProperty.call(s.nb, ip)) { line('% Specify remote-as or peer-group commands first', 'err'); return; }
+    if (max < 1 || thr < 1 || thr > 100) { unk(); return; }
+    const n = s.nb[ip];
+    n.max = max; n.thr = thr; n.warnOnly = warnOnly;
+    // lowering the limit below the current count tears the session down
+    if (n.state === 'Established' && !warnOnly && n.pfx > max) {
+      log('%BGP-3-MAXPFXEXCEED: Number of prefixes received from ' + ip + ' (afi 0): ' + n.pfx + ' exceeds limit ' + max);
+      log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Down BGP Notification sent');
+      n.state = 'Idle'; n.reason = 'PfxCt'; n.pfx = 0;
+    }
+  },
+});
+
+// ---------- Provider / hard: route-reflector + AS-path filter (multi-fault) ----------
+SCENES.push({
+  id: 'p-hard', dept: 1, level: 'hard', title: 'Невидимый маршрут',
+  blurb: 'Префикс нового клиента виден на PE1, но не доходит до PE2.',
+  banner: [
+    'Cisco IOS XE Software, Version 17.09.04a',
+    'Cisco IOS Software [Cupertino], CSR1000V Software (X86_64_LINUX_IOSD-UNIVERSALK9-M), Version 17.9.4a, RELEASE SOFTWARE (fc3)',
+    'RR-MSK-01 uptime is 2 days, 3 hours, 17 minutes',
+  ],
+  intro: [
+    'Инцидент: новый клиент AS 64512 подключён к PE1-MSK (10.255.0.2), его сеть 203.0.113.0/24 есть в BGP на PE1.',
+    'Но офисы за PE2-SPB (10.255.0.3) до неё не достают — на PE2 маршрута нет. Позавчера iBGP перевели на новый RR — этот.',
+    'Ты на RR-MSK-01 (AS 64500). Ищи root cause — их может быть больше одной.',
+  ],
+  help: ['show ip bgp', 'show ip bgp <prefix>', 'show ip bgp summary', 'show ip bgp neighbors <ip>', 'show ip bgp neighbors <ip> advertised-routes', 'show ip as-path-access-list', 'clear ip bgp <ip> soft in', 'show running-config', 'show logging'],
+  quick: ['show ip bgp', 'show ip bgp 203.0.113.0', 'show ip bgp neighbors 10.255.0.3'],
+  hints: [
+    'Начни с RR: есть ли префикс в его таблице? show ip bgp 203.0.113.0. Если нет — что режет его на входе от PE1?',
+    'show ip bgp neighbors 10.255.0.2 и show ip as-path-access-list: «^$» пропускает только пустой AS-path. Исправь список (например permit ^64512$) и сделай clear ip bgp 10.255.0.2 soft in.',
+    'Маршрут на RR есть, но PE2 его не получает? Сравни show ip bgp neighbors 10.255.0.3 и 10.255.0.4: кто из них Route-Reflector Client?',
+  ],
+  initState() {
+    return {
+      hostname: 'RR-MSK-01',
+      interfaces: { 'Lo0': { ip: '10.255.0.1', mask: '255.255.255.255', desc: 'router-id', shut: false }, 'Gi1': { ip: '10.0.10.1', mask: '255.255.255.0', desc: 'to-core', shut: false } },
+      nb: {
+        '10.255.0.2': { desc: 'PE1-MSK', rr: false, filterIn: '10' },
+        '10.255.0.3': { desc: 'PE2-SPB', rr: false, filterIn: null },
+        '10.255.0.4': { desc: 'PE3-KZN', rr: true, filterIn: null },
+      },
+      aspath: { '10': [{ act: 'permit', re: '^$' }] },
+      // Adj-RIB-In per peer (what peers send) and Loc-RIB acceptance (evaluated at last session reset / refresh)
+      adjIn: {
+        '10.255.0.2': [{ net: '10.20.0.0/16', path: '' }, { net: '203.0.113.0/24', path: '64512' }],
+        '10.255.0.3': [{ net: '10.30.0.0/16', path: '' }],
+        '10.255.0.4': [{ net: '10.40.0.0/16', path: '' }],
+      },
+      accepted: {},
+      log: [
+        '*Dec 10 20:05:44.019: %SYS-5-CONFIG_I: Configured from console by noc-petrov on vty0 (10.99.0.12)',
+        '*Dec 10 20:06:12.401: %BGP-5-ADJCHANGE: neighbor 10.255.0.2 Up',
+        '*Dec 10 20:06:13.077: %BGP-5-ADJCHANGE: neighbor 10.255.0.3 Up',
+        '*Dec 10 20:06:13.310: %BGP-5-ADJCHANGE: neighbor 10.255.0.4 Up',
+      ],
+      _init: true,
+    };
+  },
+  // Cisco AS-path regex: '_' matches a delimiter; compiled with RegExp (no eval), length-limited
+  asPathMatch(re, path) {
+    if (re.length > 64) return false;
+    try { return new RegExp(re.replace(/_/g, '(?:^|$|[ ,{}()])')).test(path); } catch (e) { return false; }
+  },
+  permitted(s, ip, path) {
+    const f = s.nb[ip].filterIn;
+    if (!f) return true;
+    const list = s.aspath[f] || [];
+    for (const e of list) if (SCENES.find(x => x.id === 'p-hard').asPathMatch(e.re, path)) return e.act === 'permit';
+    return false; // implicit deny
+  },
+  refreshIn(s, ip) {
+    const sc = SCENES.find(x => x.id === 'p-hard');
+    s.accepted[ip] = s.adjIn[ip].filter(r => sc.permitted(s, ip, r.path)).map(r => r.net);
+  },
+  rib(s) {
+    const out = [];
+    for (const ip of Object.keys(s.adjIn)) for (const r of s.adjIn[ip]) if ((s.accepted[ip] || []).indexOf(r.net) >= 0) out.push({ net: r.net, path: r.path, from: ip });
+    return out;
+  },
+  // iBGP reflection rule: client->anyone, non-client->clients only
+  reflects(s, from, to) { return from !== to && (s.nb[from].rr || s.nb[to].rr); },
+  sync(s) {
+    const sc = SCENES.find(x => x.id === 'p-hard');
+    if (s._init) { Object.keys(s.adjIn).forEach(ip => sc.refreshIn(s, ip)); s._init = false; }
+    const has = (s.accepted['10.255.0.2'] || []).indexOf('203.0.113.0/24') >= 0;
+    if (has) awardOnce(s, 'filter', 100);
+    if (has && sc.reflects(s, '10.255.0.2', '10.255.0.3')) awardOnce(s, 'rr', 100);
+  },
+  checkWin(s) {
+    const sc = SCENES.find(x => x.id === 'p-hard');
+    return (s.accepted['10.255.0.2'] || []).indexOf('203.0.113.0/24') >= 0 && sc.reflects(s, '10.255.0.2', '10.255.0.3');
+  },
+  win: ['203.0.113.0/24 принят RR от PE1 и отражён на PE2-SPB (и PE3-KZN). Офисы за PE2 достают до клиента AS 64512.'],
+  rootCause: [
+    'Две ошибки переезда на новый RR. (1) Входящий filter-list 10 от PE1: ip as-path access-list 10 permit ^$ пропускает',
+    'только маршруты с пустым AS-path (свои) — клиентский 203.0.113.0/24 с путём «64512» отбрасывался. Фильтр применяется после clear soft in.',
+    '(2) PE1 и PE2 не помечены route-reflector-client: iBGP-маршрут от non-client к non-client не отражается.',
+    'PE3 был client — поэтому после починки фильтра маршрут появился на PE3, но не на PE2 (ложный след «PE2 сломан»).',
+  ],
+  commands: [
+    ['exec', 'show ip bgp summary', s => {
+      line('BGP router identifier 10.255.0.1, local AS number 64500', 'dim');
+      line('Neighbor        V           AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd', 'dim');
+      for (const ip of Object.keys(s.nb)) line(pad(ip, 16) + '4 ' + '64500'.padStart(12) + ' ' + pad('   3121', 8) + pad('   3098', 8) + pad('     57', 9) + pad('0', 5) + pad('0', 5) + pad('2d03h', 9) + (s.accepted[ip] || []).length, 'dim');
+    }],
+    ['exec', 'show ip bgp', s => {
+      lines([
+        'BGP table version is 57, local router ID is 10.255.0.1',
+        'Status codes: s suppressed, d damped, h history, * valid, > best, i - internal,',
+        '              r RIB-failure, S Stale, m multipath, b backup-path',
+        'Origin codes: i - IGP, e - EGP, ? - incomplete',
+        '',
+        '     Network          Next Hop            Metric LocPrf Weight Path',
+      ]);
+      SCENES.find(x => x.id === 'p-hard').rib(s).forEach(r => line(' *>i ' + pad(r.net, 17) + pad(r.from, 20) + pad('0', 7) + pad('100', 7) + pad('0', 7) + (r.path ? r.path + ' ' : '') + 'i', 'dim'));
+    }],
+    ['exec', 'show ip bgp <ip>', (s, a) => {
+      const sc = SCENES.find(x => x.id === 'p-hard');
+      const r = sc.rib(s).find(x => x.net.split('/')[0] === a[0]);
+      if (!r) { line('% Network not in table', 'err'); return; }
+      const to = Object.keys(s.nb).filter(ip => sc.reflects(s, r.from, ip));
+      lines([
+        'BGP routing table entry for ' + r.net + ', version 57',
+        'Paths: (1 available, best #1, table default)',
+        to.length ? '  Advertised to update-groups / peers: ' + to.join(' ') : '  Not advertised to any peer',
+        '  Refresh Epoch 2',
+        '  ' + (r.path || 'Local') + (s.nb[r.from].rr ? ', (Received from a RR-client)' : ''),
+        '    ' + r.from + ' (metric 20) from ' + r.from + ' (' + r.from + ')',
+        '      Origin IGP, metric 0, localpref 100, valid, internal, best',
+      ]);
+    }],
+    ['exec', 'show ip bgp neighbors <ip>', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor or address family', 'err'); return; }
+      const n = s.nb[a[0]];
+      const L = [
+        'BGP neighbor is ' + a[0] + ',  remote AS 64500, internal link',
+        ' Description: ' + n.desc,
+        '  BGP version 4, remote router ID ' + a[0],
+        '  BGP state = Established, up for 2d03h',
+        ' For address family: IPv4 Unicast',
+        '  Session: ' + a[0],
+        '  BGP table version 57, neighbor version 57/0',
+      ];
+      if (n.rr) L.push('  Route-Reflector Client');
+      if (n.filterIn) L.push('  Incoming update AS path filter list is ' + n.filterIn);
+      L.push('  Inbound soft reconfiguration not enabled (route refresh supported)',
+        '                                 Sent       Rcvd',
+        '  Prefix activity:               ----       ----',
+        '    Prefixes Current:      ' + String(Object.keys(s.nb).length).padStart(9) + String((s.accepted[a[0]] || []).length).padStart(11),
+        '    Prefixes Total:        ' + String(Object.keys(s.nb).length).padStart(9) + String(s.adjIn[a[0]].length).padStart(11));
+      const denied = s.adjIn[a[0]].length - (s.accepted[a[0]] || []).length;
+      if (denied) L.push('  Inbound path policy:                       ' + denied);
+      lines(L);
+    }],
+    ['exec', 'show ip bgp neighbors <ip> advertised-routes', (s, a) => {
+      if (!Object.prototype.hasOwnProperty.call(s.nb, a[0])) { line('% No such neighbor or address family', 'err'); return; }
+      const sc = SCENES.find(x => x.id === 'p-hard');
+      const rows = sc.rib(s).filter(r => sc.reflects(s, r.from, a[0]));
+      line('     Network          Next Hop            Metric LocPrf Weight Path', 'dim');
+      rows.forEach(r => line(' *>i ' + pad(r.net, 17) + pad(r.from, 20) + pad('0', 7) + pad('100', 7) + pad('0', 7) + (r.path ? r.path + ' ' : '') + 'i', 'dim'));
+      line('', 'dim');
+      line('Total number of prefixes ' + rows.length, 'dim');
+    }],
+    ['exec', 'show ip as-path-access-list', s => {
+      for (const id of Object.keys(s.aspath)) { line('AS path access list ' + id, 'dim'); s.aspath[id].forEach(e => line('    ' + e.act + ' ' + e.re, 'dim')); }
+    }],
+    ['exec', 'clear ip bgp <ip> soft in', (s, a) => SCENES.find(x => x.id === 'p-hard').doClear(s, a[0], 'in')],
+    ['exec', 'clear ip bgp <ip> in', (s, a) => SCENES.find(x => x.id === 'p-hard').doClear(s, a[0], 'in')],
+    ['exec', 'clear ip bgp <ip> soft out', (s, a) => SCENES.find(x => x.id === 'p-hard').doClear(s, a[0], 'out')],
+    ['exec', 'clear ip bgp <ip> soft', (s, a) => SCENES.find(x => x.id === 'p-hard').doClear(s, a[0], 'in')],
+    ['exec', 'clear ip bgp <ip>', (s, a) => SCENES.find(x => x.id === 'p-hard').doClear(s, a[0], 'hard')],
+    ['exec', 'clear ip bgp *', s => { const sc = SCENES.find(x => x.id === 'p-hard'); Object.keys(s.nb).forEach(ip => sc.doClear(s, ip, 'hard')); }],
+    ['exec', 'clear ip bgp * soft', s => { const sc = SCENES.find(x => x.id === 'p-hard'); Object.keys(s.nb).forEach(ip => sc.doClear(s, ip, 'in')); }],
+    ['exec', 'show ip interface brief', s => ipBrief(Object.keys(s.interfaces).map(n => { const i = s.interfaces[n]; return [n, i.ip, i.shut ? 'administratively down' : 'up', i.shut ? 'down' : 'up']; }))],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname RR-MSK-01', '!', 'router bgp 64500', ' bgp router-id 10.255.0.1', ' bgp log-neighbor-changes', ' no bgp default ipv4-unicast'];
+      for (const ip of Object.keys(s.nb)) L.push(' neighbor ' + ip + ' remote-as 64500', ' neighbor ' + ip + ' description ' + s.nb[ip].desc, ' neighbor ' + ip + ' update-source Loopback0');
+      L.push(' !', ' address-family ipv4');
+      for (const ip of Object.keys(s.nb)) {
+        L.push('  neighbor ' + ip + ' activate');
+        if (s.nb[ip].rr) L.push('  neighbor ' + ip + ' route-reflector-client');
+        if (s.nb[ip].filterIn) L.push('  neighbor ' + ip + ' filter-list ' + s.nb[ip].filterIn + ' in');
+      }
+      L.push(' exit-address-family', '!');
+      for (const id of Object.keys(s.aspath)) s.aspath[id].forEach(e => L.push('ip as-path access-list ' + id + ' ' + e.act + ' ' + e.re));
+      L.push('!', 'end');
+      lines(L);
+    }],
+    ['config', 'router bgp <num>', (s, a) => {
+      if (a[0] !== '64500') { line('% BGP is already running; AS is 64500', 'err'); return; }
+      setMode('config-router'); s.router = 'bgp';
+    }],
+    ['config', 'ip as-path access-list <num> permit <word>', (s, a) => { (s.aspath[a[0]] = s.aspath[a[0]] || []).push({ act: 'permit', re: a[1] }); }],
+    ['config', 'ip as-path access-list <num> deny <word>', (s, a) => { (s.aspath[a[0]] = s.aspath[a[0]] || []).push({ act: 'deny', re: a[1] }); }],
+    ['config', 'no ip as-path access-list <num>', (s, a) => { delete s.aspath[a[0]]; }],
+    ['router', 'neighbor <ip> route-reflector-client', (s, a) => SCENES.find(x => x.id === 'p-hard').setRR(s, a[0], true)],
+    ['router', 'no neighbor <ip> route-reflector-client', (s, a) => SCENES.find(x => x.id === 'p-hard').setRR(s, a[0], false)],
+    ['router', 'neighbor <ip> filter-list <num> in', (s, a) => { if (Object.prototype.hasOwnProperty.call(s.nb, a[0])) s.nb[a[0]].filterIn = a[1]; }],
+    ['router', 'no neighbor <ip> filter-list <num> in', (s, a) => { if (Object.prototype.hasOwnProperty.call(s.nb, a[0])) s.nb[a[0]].filterIn = null; }],
+    ['router', 'neighbor <ip> remote-as <num>', () => {}],
+    ['router', 'address-family ipv4', () => {}],
+  ],
+  doClear(s, ip, kind) {
+    if (!Object.prototype.hasOwnProperty.call(s.nb, ip)) { line('% No such neighbor', 'err'); return; }
+    if (kind === 'hard') { log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Down User reset'); log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Up'); }
+    if (kind !== 'out') SCENES.find(x => x.id === 'p-hard').refreshIn(s, ip);
+  },
+  setRR(s, ip, on) {
+    if (!Object.prototype.hasOwnProperty.call(s.nb, ip)) { line('% Specify remote-as or peer-group commands first', 'err'); return; }
+    if (s.nb[ip].rr === on) return;
+    s.nb[ip].rr = on;
+    // IOS resets the session when the RR-client role changes
+    log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Down RR client config change');
+    log('%BGP-5-ADJCHANGE: neighbor ' + ip + ' Up');
+    SCENES.find(x => x.id === 'p-hard').refreshIn(s, ip);
+  },
+});
+
+// ---------- Campus / easy: port-security maximum too low (phone + PC) ----------
+SCENES.push({
+  id: 'c-easy', dept: 2, level: 'easy', title: 'Телефон с хвостом',
+  blurb: 'В бухгалтерии поставили IP-телефон — и пропала сеть на ПК.',
+  banner: [
+    'Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc1)',
+    'Technical Support: http://www.cisco.com/techsupport',
+    'ACC-2F-01 uptime is 40 weeks, 3 days, 22 hours, 5 minutes',
+  ],
+  intro: [
+    'Инцидент: бухгалтерия, место 2-12. Утром поставили IP-телефон, ПК теперь подключён через его встроенный свитч.',
+    'Не работают ни телефон, ни ПК. Порт коммутатора — Gi1/0/12. На соседнем месте 2-11 такая же схема работает.',
+  ],
+  help: ['show interfaces status', 'show port-security', 'show port-security interface <if>', 'show mac address-table interface <if>', 'show cdp neighbors', 'show running-config', 'show logging'],
+  quick: ['show interfaces status', 'show port-security interface gi1/0/12', 'show logging'],
+  hints: [
+    'show interfaces status — в каком состоянии порт Gi1/0/12?',
+    'show port-security interface gi1/0/12 и show logging: сколько MAC разрешено, а сколько устройств теперь за портом (телефон + ПК)?',
+    'interface gi1/0/12 → switchport port-security maximum 2 → shutdown → no shutdown.',
+  ],
+  initState() {
+    return {
+      hostname: 'ACC-2F-01',
+      interfaces: {
+        'Gi1/0/11': { desc: 'wp-2-11', shut: false, access: 20, voice: 120, ps: true, max: 3, viol: 'shutdown', errdis: false, macs: ['a4b1.3c22.0f10', '00e0.4c68.1a11'] },
+        'Gi1/0/12': { desc: 'wp-2-12', shut: false, access: 20, voice: 120, ps: true, max: 1, viol: 'shutdown', errdis: true, macs: ['a4b1.3c22.0f11', '00e0.4c68.1a2b'] },
+        'Gi1/0/48': { desc: 'uplink-DIST-01', shut: false, trunk: true },
+      },
+      vlans: { 1: 'default', 20: 'ACCOUNTING', 120: 'VOICE' },
+      violations: 1,
+      log: [
+        '*Dec 12 09:12:40.118: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/12, changed state to up',
+        '*Dec 12 09:12:44.902: %PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address 00e0.4c68.1a2b on port GigabitEthernet1/0/12.',
+        '*Dec 12 09:12:44.906: %PM-4-ERR_DISABLE: psecure-violation error detected on Gi1/0/12, putting Gi1/0/12 in err-disable state',
+        '*Dec 12 09:12:45.911: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/12, changed state to down',
+      ],
+    };
+  },
+  sync(s) {
+    for (const n of ['Gi1/0/11', 'Gi1/0/12']) {
+      const p = s.interfaces[n];
+      if (p.shut) { if (p.errdis) p.errdis = false; p.wasDown = true; continue; }
+      if (p.errdis) continue;
+      if (p.wasDown) {
+        p.wasDown = false;
+        log('%LINK-3-UPDOWN: Interface ' + fullIf(n) + ', changed state to up');
+        if (p.ps && p.macs.length > p.max) {
+          s.violations++;
+          if (p.viol === 'shutdown') {
+            log('%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address ' + p.macs[p.max] + ' on port ' + fullIf(n) + '.');
+            log('%PM-4-ERR_DISABLE: psecure-violation error detected on ' + n + ', putting ' + n + ' in err-disable state');
+            log('%LINK-3-UPDOWN: Interface ' + fullIf(n) + ', changed state to down');
+            p.errdis = true;
+          } else if (p.viol === 'restrict') {
+            log('%PORT_SECURITY-2-PSECURE_VIOLATION: Security violation occurred, caused by MAC address ' + p.macs[p.max] + ' on port ' + fullIf(n) + '.');
+          }
+        } else log('%LINEPROTO-5-UPDOWN: Line protocol on Interface ' + fullIf(n) + ', changed state to up');
+      }
+    }
+    if (SCENES.find(x => x.id === 'c-easy').working(s) && s.interfaces['Gi1/0/12'].ps) awardOnce(s, 'port', 100);
+  },
+  working(s) { const p = s.interfaces['Gi1/0/12']; return !p.shut && !p.errdis && (!p.ps || p.macs.length <= p.max); },
+  checkWin(s) { const p = s.interfaces['Gi1/0/12']; return p.ps && SCENES.find(x => x.id === 'c-easy').working(s); },
+  win: ['Gi1/0/12 в connected, оба MAC (телефон в VLAN 120, ПК в VLAN 20) изучены как secure. Бухгалтерия на связи.'],
+  rootCause: [
+    'На Gi1/0/12 стоял switchport port-security maximum 1, а за портом теперь два устройства: IP-телефон и ПК через него.',
+    'Второй MAC → violation → err-disabled. Лечение: maximum 2 (как на Gi1/0/11, там 3) и shutdown / no shutdown для выхода из err-disabled.',
+    'Отключать port-security целиком — не решение.',
+  ],
+  commands: [
+    ['exec', 'show interfaces status', s => {
+      line('Port      Name               Status       Vlan       Duplex  Speed Type', 'dim');
+      for (const n of Object.keys(s.interfaces)) {
+        const p = s.interfaces[n];
+        const stt = p.shut ? 'disabled' : p.errdis ? 'err-disabled' : 'connected';
+        line(pad(n, 10) + pad(p.desc, 19) + pad(stt, 13) + pad(p.trunk ? 'trunk' : p.access, 11) + pad(stt === 'connected' ? 'a-full' : 'auto', 8) + pad(stt === 'connected' ? 'a-1000' : 'auto', 7) + '10/100/1000BaseTX', stt === 'err-disabled' ? 'warn' : 'dim');
+      }
+    }],
+    ['exec', 'show port-security', s => {
+      lines(['Secure Port  MaxSecureAddr  CurrentAddr  SecurityViolation  Security Action', '                (Count)       (Count)          (Count)', '---------------------------------------------------------------------------']);
+      for (const n of ['Gi1/0/11', 'Gi1/0/12']) {
+        const p = s.interfaces[n];
+        if (!p.ps) continue;
+        const cur = p.errdis || p.shut ? 0 : Math.min(p.macs.length, p.max);
+        line(pad('   ' + n, 16) + pad(p.max, 15) + pad(cur, 13) + pad(n === 'Gi1/0/12' ? s.violations : 0, 19) + p.viol[0].toUpperCase() + p.viol.slice(1), 'dim');
+      }
+    }],
+    ['exec', 'show port-security interface <if>', (s, a) => {
+      const p = s.interfaces[a[0]];
+      if (!p.ps && !p.trunk) { line('Port Security              : Disabled', 'dim'); return; }
+      if (p.trunk) { line('Port Security              : Disabled', 'dim'); return; }
+      const status = p.shut ? 'Secure-down' : p.errdis ? 'Secure-shutdown' : 'Secure-up';
+      const cur = p.errdis || p.shut ? 0 : Math.min(p.macs.length, p.max);
+      lines([
+        'Port Security              : Enabled',
+        'Port Status                : ' + status,
+        'Violation Mode             : ' + p.viol[0].toUpperCase() + p.viol.slice(1),
+        'Aging Time                 : 0 mins',
+        'Aging Type                 : Absolute',
+        'SecureStatic Address Aging : Disabled',
+        'Maximum MAC Addresses      : ' + p.max,
+        'Total MAC Addresses        : ' + cur,
+        'Configured MAC Addresses   : 0',
+        'Sticky MAC Addresses       : 0',
+        'Last Source Address:Vlan   : ' + (a[0] === 'Gi1/0/12' ? '00e0.4c68.1a2b:20' : '00e0.4c68.1a11:20'),
+        'Security Violation Count   : ' + (a[0] === 'Gi1/0/12' ? s.violations : 0),
+      ]);
+    }],
+    ['exec', 'show mac address-table interface <if>', (s, a) => {
+      const p = s.interfaces[a[0]];
+      lines(['          Mac Address Table', '-------------------------------------------', '', 'Vlan    Mac Address       Type        Ports', '----    -----------       --------    -----']);
+      if (p.trunk) { line(' 20     00a7.42c1.0001    DYNAMIC     ' + a[0], 'dim'); return; }
+      if (p.shut || p.errdis) { line('Total Mac Addresses for this criterion: 0', 'dim'); return; }
+      const learned = p.ps ? p.macs.slice(0, p.max) : p.macs;
+      learned.forEach((m, i) => line((i === 0 ? ' 120    ' : '  20    ') + pad(m, 18) + pad('STATIC', 12) + a[0], 'dim'));
+      line('Total Mac Addresses for this criterion: ' + learned.length, 'dim');
+    }],
+    ['exec', 'show cdp neighbors', s => {
+      lines(['Capability Codes: R - Router, T - Trans Bridge, B - Source Route Bridge', '                  S - Switch, H - Host, I - IGMP, r - Repeater, P - Phone', '', 'Device ID        Local Intrfce     Holdtme    Capability  Platform  Port ID']);
+      line('DIST-01          Gig 1/0/48        151              R S I  C9500-48Y Hun 1/0/12', 'dim');
+      line('SEPA4B13C220F10  Gig 1/0/11        162              H P M  CP-8841   Port 1', 'dim');
+      if (SCENES.find(x => x.id === 'c-easy').working(s)) line('SEPA4B13C220F11  Gig 1/0/12        178              H P M  CP-8841   Port 1', 'dim');
+    }],
+    ['exec', 'clear errdisable interface <if>', (s, a) => { const p = s.interfaces[a[0]]; if (p.errdis) { p.errdis = false; p.wasDown = true; } }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname ACC-2F-01', '!'];
+      for (const n of Object.keys(s.interfaces)) {
+        const p = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + p.desc);
+        if (p.trunk) L.push(' switchport mode trunk');
+        else {
+          L.push(' switchport access vlan ' + p.access, ' switchport mode access', ' switchport voice vlan ' + p.voice);
+          if (p.ps) { if (p.max !== 1) L.push(' switchport port-security maximum ' + p.max); if (p.viol !== 'shutdown') L.push(' switchport port-security violation ' + p.viol); L.push(' switchport port-security'); }
+          L.push(' spanning-tree portfast');
+        }
+        if (p.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('end');
+      lines(L);
+    }],
+    ['if', 'switchport port-security maximum <num>', (s, a) => { const p = curIf(s); const v = +a[0]; if (p.trunk || v < 1 || v > 132) { unk(); return; } p.max = v; }],
+    ['if', 'switchport port-security violation <word>', (s, a) => {
+      const p = curIf(s), v = a[0].toLowerCase();
+      const m = ['protect', 'restrict', 'shutdown'].filter(x => x.startsWith(v));
+      if (p.trunk || m.length !== 1) { unk(); return; }
+      p.viol = m[0];
+    }],
+    ['if', 'switchport port-security', s => { if (curIf(s).trunk) { line('Command rejected: ' + fullIf(s.iface) + ' is a dynamic port.', 'err'); return; } curIf(s).ps = true; }],
+    ['if', 'no switchport port-security', s => { curIf(s).ps = false; }],
+    ['if', 'switchport access vlan <num>', (s, a) => { if (!curIf(s).trunk) curIf(s).access = +a[0]; }],
+  ],
+});
+
+// ---------- Campus / medium: HSRP without uplink tracking (misleading: gateway pings) ----------
+SCENES.push({
+  id: 'c-medium', dept: 2, level: 'medium', title: 'Живой мёртвый шлюз',
+  blurb: 'VLAN 20 без интернета, а шлюз 10.20.0.1 при этом пингуется.',
+  banner: [
+    'Cisco IOS XE Software, Version 17.09.04a',
+    'Cisco IOS Software [Cupertino], Catalyst L3 Switch Software (CAT9K_IOSXE), Version 17.9.4a, RELEASE SOFTWARE (fc3)',
+    'DIST-01 uptime is 26 weeks, 0 days, 13 hours, 2 minutes',
+  ],
+  intro: [
+    'Инцидент: пользователи VLAN 20 (3 этаж) без интернета ~40 минут. Шлюз 10.20.0.1 при этом пингуется!',
+    'Пара DIST-01 / DIST-02 держит шлюз по HSRP. DIST-02 (10.20.0.3, priority 100, preempt) исправен, его аплинк работает.',
+    'Ты на DIST-01. Ищи root cause.',
+  ],
+  help: ['show standby brief', 'show standby', 'show track', 'show ip route', 'show ip interface brief', 'show interfaces status', 'ping <ip>', 'show running-config', 'show logging'],
+  quick: ['show standby brief', 'show ip route', 'show ip interface brief'],
+  hints: [
+    'Шлюз отвечает, но дальше пакеты не идут. show ip route на DIST-01 — есть ли default? show ip interface brief — что с аплинком?',
+    'show standby brief: DIST-01 всё ещё Active при мёртвом аплинке. HSRP не знает об аплинке — чего не хватает?',
+    'track 1 interface gi1/0/1 line-protocol → interface vlan20 → standby 20 track 1 decrement 20 (декремент 10 не хватит: 100 = 100).',
+  ],
+  initState() {
+    return {
+      hostname: 'DIST-01',
+      interfaces: {
+        'Gi1/0/1': { ip: '10.0.1.2', mask: '255.255.255.252', desc: 'uplink-CORE-01', shut: false, link: false, routed: true },
+        'Gi1/0/2': { ip: null, desc: 'trunk-DIST-02', shut: false, link: true },
+        'Vlan20': { ip: '10.20.0.2', mask: '255.255.255.0', desc: 'USERS-3F', shut: false, link: true },
+      },
+      hsrp: { grp: 20, vip: '10.20.0.1', prio: 110, preempt: true, tracks: [] },
+      tracks: {},
+      role: 'Active',
+      log: [
+        '*Dec 12 22:31:07.448: %LINK-3-UPDOWN: Interface GigabitEthernet1/0/1, changed state to down',
+        '*Dec 12 22:31:07.452: %LINEPROTO-5-UPDOWN: Line protocol on Interface GigabitEthernet1/0/1, changed state to down',
+        '*Dec 12 22:31:07.460: %OSPF-5-ADJCHG: Process 1, Nbr 10.255.0.1 on GigabitEthernet1/0/1 from FULL to DOWN, Neighbor Down: Interface down or detached',
+      ],
+    };
+  },
+  ifUp(s, n) { const i = s.interfaces[n]; return !!i && !i.shut && i.link; },
+  trackUp(s, id) { const t = s.tracks[id]; return t ? SCENES.find(x => x.id === 'c-medium').ifUp(s, t.iface) : true; },
+  effPrio(s) {
+    const sc = SCENES.find(x => x.id === 'c-medium');
+    let p = s.hsrp.prio;
+    for (const t of s.hsrp.tracks) {
+      const up = t.obj ? sc.trackUp(s, t.obj) : sc.ifUp(s, t.iface);
+      if (!up) p -= t.dec;
+    }
+    return Math.max(0, p);
+  },
+  sync(s) {
+    const sc = SCENES.find(x => x.id === 'c-medium');
+    const peer = 100, me = sc.effPrio(s);
+    let role = s.role;
+    if (s.interfaces['Vlan20'].shut) role = 'Init';
+    else if (s.role === 'Active') role = me < peer ? 'Standby' : 'Active';  // peer preempts only if strictly higher
+    else role = (me > peer && s.hsrp.preempt) ? 'Active' : 'Standby';
+    if (role !== s.role) {
+      if (role === 'Standby' && s.role === 'Active') { log('%HSRP-5-STATECHANGE: Vlan20 Grp 20 state Active -> Speak'); log('%HSRP-5-STATECHANGE: Vlan20 Grp 20 state Speak -> Standby'); }
+      else log('%HSRP-5-STATECHANGE: Vlan20 Grp 20 state ' + s.role + ' -> ' + role);
+      s.role = role;
+    }
+    if (role === 'Standby' && !sc.tracked(s) && !s._noted) { s._noted = true; note('DIST-01 стал Standby, но HSRP по-прежнему не следит за аплинком: после восстановления Gi1/0/1 роль сама не вернётся, а при следующем обрыве всё повторится.'); }
+    if (role === 'Standby' && sc.tracked(s)) awardOnce(s, 'track', 150);
+  },
+  // tracking is correct when the base priority stays > peer and the uplink loss alone moves the role
+  tracked(s) {
+    const sc = SCENES.find(x => x.id === 'c-medium');
+    return s.hsrp.prio > 100 && s.hsrp.preempt && sc.effPrio(s) < 100;
+  },
+  checkWin(s) { return s.role === 'Standby' && !s.interfaces['Vlan20'].shut && SCENES.find(x => x.id === 'c-medium').tracked(s); },
+  win: ['DIST-02 стал Active для 10.20.0.1, пользователи VLAN 20 вышли в интернет. При восстановлении аплинка DIST-01 вернёт роль (preempt).'],
+  rootCause: [
+    'Аплинк Gi1/0/1 DIST-01 → CORE-01 упал (обрыв оптики), но HSRP на Vlan20 не отслеживал аплинк:',
+    'DIST-01 с приоритетом 110 остался Active и принимал трафик пользователей в никуда (default-маршрута нет).',
+    'Шлюз пинговался — ложный след. Решение: track 1 interface Gi1/0/1 line-protocol + standby 20 track 1 decrement 20',
+    '(декремент > 10: при 110 − 10 = 100 приоритеты равны, и роль не сменится). Ручное снижение priority — обходной путь.',
+  ],
+  commands: [
+    ['exec', 'show standby brief', s => {
+      const sc = SCENES.find(x => x.id === 'c-medium');
+      const act = s.role === 'Active';
+      lines(['                     P indicates configured to preempt.', '                     |', 'Interface   Grp  Pri P State   Active          Standby         Virtual IP']);
+      line(pad('Vl20', 12) + pad('20', 5) + pad(sc.effPrio(s), 4) + pad(s.hsrp.preempt ? 'P' : ' ', 2) + pad(s.role, 8) + pad(act ? 'local' : '10.20.0.3', 16) + pad(act ? '10.20.0.3' : 'local', 16) + '10.20.0.1', 'dim');
+    }],
+    ['exec', 'show standby', s => {
+      const sc = SCENES.find(x => x.id === 'c-medium');
+      const act = s.role === 'Active';
+      const L = [
+        'Vlan20 - Group 20',
+        '  State is ' + s.role,
+        '    ' + (act ? '8 state changes, last state change 26w0d' : '10 state changes, last state change 00:00:04'),
+        '  Virtual IP address is 10.20.0.1',
+        '  Active virtual MAC address is 0000.0c07.ac14 (MAC ' + (act ? 'In Use' : 'Not In Use') + ')',
+        '  Hello time 3 sec, hold time 10 sec',
+        '  Preemption ' + (s.hsrp.preempt ? 'enabled' : 'disabled'),
+        '  Active router is ' + (act ? 'local' : '10.20.0.3, priority 100 (expires in 9.312 sec)'),
+        '  Standby router is ' + (act ? '10.20.0.3, priority 100 (expires in 8.880 sec)' : 'local'),
+        '  Priority ' + sc.effPrio(s) + ' (configured ' + s.hsrp.prio + ')',
+      ];
+      s.hsrp.tracks.forEach(t => {
+        if (t.obj) L.push('    Track object ' + t.obj + ' state ' + (sc.trackUp(s, t.obj) ? 'Up' : 'Down') + ' decrement ' + t.dec);
+        else L.push('    Track interface ' + fullIf(t.iface) + ' state ' + (sc.ifUp(s, t.iface) ? 'Up' : 'Down') + ' decrement ' + t.dec);
+      });
+      L.push('  Group name is "hsrp-Vl20-20" (default)');
+      lines(L);
+    }],
+    ['exec', 'show track', s => {
+      const sc = SCENES.find(x => x.id === 'c-medium');
+      const ids = Object.keys(s.tracks);
+      if (!ids.length) { note('объектов track нет.'); return; }
+      ids.forEach(id => {
+        const t = s.tracks[id], up = sc.trackUp(s, id);
+        const users = s.hsrp.tracks.filter(x => x.obj === id).length;
+        lines(['Track ' + id, '  Interface ' + fullIf(t.iface) + ' line-protocol', '  Line protocol is ' + (up ? 'Up' : 'Down'), '    1 change, last change 00:00:02', users ? '  Tracked by:' : '', users ? '    HSRP Vlan20 20' : '']);
+      });
+    }],
+    ['exec', 'show ip route', s => {
+      const up = SCENES.find(x => x.id === 'c-medium').ifUp(s, 'Gi1/0/1');
+      lines(['Codes: L - local, C - connected, S - static, O - OSPF', up ? 'Gateway of last resort is 10.0.1.1 to network 0.0.0.0' : 'Gateway of last resort is not set', '']);
+      if (up) line('O*E2  0.0.0.0/0 [110/1] via 10.0.1.1, 26w0d, GigabitEthernet1/0/1', 'dim');
+      line('      10.0.0.0/8 is variably subnetted, 2 subnets, 2 masks', 'dim');
+      line('C        10.20.0.0/24 is directly connected, Vlan20', 'dim');
+      line('L        10.20.0.2/32 is directly connected, Vlan20', 'dim');
+    }],
+    ['exec', 'show ip interface brief', s => {
+      const sc = SCENES.find(x => x.id === 'c-medium');
+      ipBrief(Object.keys(s.interfaces).map(n => { const i = s.interfaces[n]; return [n, i.ip, i.shut ? 'administratively down' : (sc.ifUp(s, n) ? 'up' : 'down'), sc.ifUp(s, n) ? 'up' : 'down']; }));
+    }],
+    ['exec', 'show interfaces status', s => {
+      line('Port         Name               Status       Vlan       Duplex  Speed Type', 'dim');
+      line(pad('Gi1/0/1', 13) + pad('uplink-CORE-01', 19) + pad(s.interfaces['Gi1/0/1'].shut ? 'disabled' : 'notconnect', 13) + pad('routed', 11) + pad('auto', 8) + pad('auto', 6) + '1000BaseLX SFP', 'warn');
+      line(pad('Gi1/0/2', 13) + pad('trunk-DIST-02', 19) + pad('connected', 13) + pad('trunk', 11) + pad('full', 8) + pad('1000', 6) + '10/100/1000BaseTX', 'dim');
+    }],
+    ['exec', 'ping <ip>', (s, a) => {
+      const up = SCENES.find(x => x.id === 'c-medium').ifUp(s, 'Gi1/0/1');
+      const local = ['10.20.0.1', '10.20.0.2', '10.20.0.3', '10.20.0.15'].indexOf(a[0]) >= 0;
+      ping(a[0], local || up, '1/1/3');
+    }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname DIST-01', '!'];
+      Object.keys(s.tracks).forEach(id => L.push('track ' + id + ' interface ' + fullIf(s.tracks[id].iface) + ' line-protocol', '!'));
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + i.desc);
+        if (i.routed) L.push(' no switchport');
+        if (n === 'Gi1/0/2') L.push(' switchport mode trunk');
+        if (i.ip) L.push(' ip address ' + i.ip + ' ' + i.mask);
+        if (n === 'Vlan20') {
+          L.push(' standby version 2', ' standby 20 ip 10.20.0.1', ' standby 20 priority ' + s.hsrp.prio);
+          if (s.hsrp.preempt) L.push(' standby 20 preempt');
+          s.hsrp.tracks.forEach(t => L.push(' standby 20 track ' + (t.obj || fullIf(t.iface)) + ' decrement ' + t.dec));
+        }
+        if (i.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('end');
+      lines(L);
+    }],
+    ['config', 'track <num> interface <if> line-protocol', (s, a) => { s.tracks[a[0]] = { iface: a[1] }; }],
+    ['config', 'no track <num>', (s, a) => { delete s.tracks[a[0]]; s.hsrp.tracks = s.hsrp.tracks.filter(t => t.obj !== a[0]); }],
+    ['if', 'standby <num> track <num> decrement <num>', (s, a) => SCENES.find(x => x.id === 'c-medium').addTrack(s, a[0], { obj: a[1], dec: +a[2] })],
+    ['if', 'standby <num> track <num>', (s, a) => SCENES.find(x => x.id === 'c-medium').addTrack(s, a[0], { obj: a[1], dec: 10 })],
+    ['if', 'standby <num> track <if> <num>', (s, a) => SCENES.find(x => x.id === 'c-medium').addTrack(s, a[0], { iface: a[1], dec: +a[2] })],
+    ['if', 'standby <num> track <if>', (s, a) => SCENES.find(x => x.id === 'c-medium').addTrack(s, a[0], { iface: a[1], dec: 10 })],
+    ['if', 'no standby <num> track <num>', (s, a) => { s.hsrp.tracks = s.hsrp.tracks.filter(t => t.obj !== a[1]); }],
+    ['if', 'standby <num> priority <num>', (s, a) => {
+      if (!SCENES.find(x => x.id === 'c-medium').grpOk(s, a[0])) return;
+      s.hsrp.prio = Math.min(255, +a[1]);
+      if (s.hsrp.prio <= 100 && !s._notedPrio) { s._notedPrio = true; note('ручное снижение приоритета — обходной путь: при восстановлении аплинка DIST-01 сам роль не вернёт.'); }
+    }],
+    ['if', 'standby <num> preempt', (s, a) => { if (SCENES.find(x => x.id === 'c-medium').grpOk(s, a[0])) s.hsrp.preempt = true; }],
+    ['if', 'no standby <num> preempt', (s, a) => { if (SCENES.find(x => x.id === 'c-medium').grpOk(s, a[0])) s.hsrp.preempt = false; }],
+  ],
+  grpOk(s, g) {
+    if (s.iface !== 'Vlan20') { line('% HSRP is configured on interface Vlan20 only in this scene', 'err'); return false; }
+    if (g !== '20') { line('% Group ' + g + ' is not configured on Vlan20 (configured: 20)', 'err'); return false; }
+    return true;
+  },
+  addTrack(s, g, t) {
+    const sc = SCENES.find(x => x.id === 'c-medium');
+    if (!sc.grpOk(s, g)) return;
+    if (t.dec < 1 || t.dec > 255) { unk(); return; }
+    s.hsrp.tracks = s.hsrp.tracks.filter(x => !(t.obj ? x.obj === t.obj : x.iface === t.iface));
+    s.hsrp.tracks.push(t);
+  },
+});
+
+// ---------- Campus / hard: DHCP fails — trunk (L2) + STP root guard + DHCP snooping trust ----------
+SCENES.push({
+  id: 'c-hard', dept: 2, level: 'hard', title: 'Тихий DHCP',
+  blurb: 'Новый этаж (VLAN 30) не получает адреса, сервер DHCP жив.',
+  banner: [
+    'Cisco IOS Software, C2960X Software (C2960X-UNIVERSALK9-M), Version 15.2(7)E8, RELEASE SOFTWARE (fc1)',
+    'Technical Support: http://www.cisco.com/techsupport',
+    'ACC-5F-01 uptime is 6 weeks, 1 day, 3 hours, 48 minutes',
+  ],
+  intro: [
+    'Инцидент: новый 5 этаж (VLAN 30, порты Gi1/0/5–6) — ПК получают 169.254.x.x, DHCP не работает.',
+    'DHCP-сервер за DIST-01 (DHCP relay) жив, пул свободен, VLAN 20 на 4 этаже работает. Вчера VLAN 30 добавляли по шаблону.',
+    'Ты на ACC-5F-01, аплинк к DIST-01 — Gi1/0/48. Ищи root cause — их может быть больше одной. DHCP snooping не выключай.',
+  ],
+  help: ['show vlan brief', 'show interfaces trunk', 'show spanning-tree vlan <id>', 'show spanning-tree inconsistentports', 'show ip dhcp snooping', 'show ip dhcp snooping statistics', 'show ip dhcp snooping binding', 'show interfaces status', 'show running-config', 'show logging'],
+  quick: ['show interfaces trunk', 'show spanning-tree vlan 30', 'show ip dhcp snooping'],
+  hints: [
+    'Пройди путь DISCOVER от порта к серверу: есть ли VLAN 30 на транке Gi1/0/48? show interfaces trunk. Добавляй через allowed vlan add — не затирай список!',
+    'После появления VLAN 30 на транке смотри STP: show spanning-tree vlan 30, show spanning-tree inconsistentports. Root guard на аплинке к корню — ошибка шаблона.',
+    'STP в порядке, а адресов нет? show ip dhcp snooping: аплинк к серверу должен быть trusted — interface gi1/0/48 → ip dhcp snooping trust.',
+  ],
+  initState() {
+    return {
+      hostname: 'ACC-5F-01',
+      interfaces: {
+        'Gi1/0/5': { desc: 'wp-5-05', shut: false, access: 30 },
+        'Gi1/0/6': { desc: 'wp-5-06', shut: false, access: 30 },
+        'Gi1/0/48': { desc: 'uplink-DIST-01', shut: false, trunk: [10, 20], rootGuard: true, trust: false },
+      },
+      vlans: { 1: 'default', 10: 'MGMT', 20: 'USERS-4F', 30: 'USERS-5F' },
+      snoop: { on: true, vlans: [30] },
+      prev: { block: false, dhcp: false, stage: 0 },
+      dropped: 0,
+      log: [
+        '*Dec 11 18:40:12.330: %SYS-5-CONFIG_I: Configured from console by noc-kuznetsov on vty0 (10.99.0.27)',
+        '*Dec 11 18:40:15.002: %DHCP_SNOOPING-6-INFO: DHCP snooping enabled on VLAN 30',
+      ],
+    };
+  },
+  // Path state for VLAN 30 from access ports to the DHCP server behind Gi1/0/48
+  path(s) {
+    const u = s.interfaces['Gi1/0/48'];
+    const allowed = !u.shut && u.trunk.indexOf(30) >= 0 && !!s.vlans[30];
+    const blocked = allowed && u.rootGuard;
+    const forwarding = allowed && !blocked;
+    const snoopOn = s.snoop.on && s.snoop.vlans.indexOf(30) >= 0;
+    const dhcp = forwarding && (u.trust || !snoopOn);
+    return { allowed, blocked, forwarding, snoopOn, dhcp };
+  },
+  sync(s) {
+    const p = SCENES.find(x => x.id === 'c-hard').path(s);
+    if (p.blocked !== s.prev.block) {
+      log(p.blocked ? '%SPANTREE-2-ROOTGUARD_BLOCK: Root guard blocking port GigabitEthernet1/0/48 on VLAN0030.' : '%SPANTREE-2-ROOTGUARD_UNBLOCK: Root guard unblocking port GigabitEthernet1/0/48 on VLAN0030.');
+      s.prev.block = p.blocked;
+    }
+    if (p.forwarding && !p.dhcp) {
+      s.dropped += 37;
+      if (!s.prev.dropLogged) { s.prev.dropLogged = true; log('%DHCP_SNOOPING-5-DHCP_SNOOPING_UNTRUSTED_PORT: DHCP_SNOOPING drop message on untrusted port, message type: DHCPOFFER, MAC sa: 00a7.42c1.0001'); }
+    }
+    if (p.dhcp !== s.prev.dhcp) { s.prev.dhcp = p.dhcp; if (p.dhcp) log('%DHCP_SNOOPING-6-BINDING: new binding 0050.56a1.5f05 10.30.0.21 VLAN 30 Gi1/0/5'); }
+    if (p.allowed) awardOnce(s, 'trunk', 50);
+    if (p.forwarding) awardOnce(s, 'stp', 75);
+    if (p.dhcp && p.snoopOn) awardOnce(s, 'dhcp', 100);
+  },
+  checkWin(s) {
+    const u = s.interfaces['Gi1/0/48'];
+    const p = SCENES.find(x => x.id === 'c-hard').path(s);
+    return p.dhcp && p.snoopOn && u.trust && [10, 20, 30].every(v => u.trunk.indexOf(v) >= 0);
+  },
+  win: ['ПК 5 этажа получают адреса 10.30.0.x: VLAN 30 на транке, Gi1/0/48 в forwarding, OFFER проходят через trusted-аплинк. VLAN 10/20 не пострадали.'],
+  rootCause: [
+    'Три неисправности на разных уровнях. (1) L2: VLAN 30 не добавили в allowed-лист транка Gi1/0/48 — DISCOVER не уходил дальше коммутатора.',
+    '(2) STP: шаблон повесил spanning-tree guard root на аплинк к корню (DIST-01) — после добавления VLAN 30 порт ушёл в ROOT_Inc (BKN).',
+    '(3) DHCP snooping включён для VLAN 30, но аплинк к серверу не trusted — OFFER/ACK отбрасывались как от «чужого» сервера.',
+    'Перезапись allowed-листа (allowed vlan 30 без add) или выключение snooping «чинят» одно и ломают другое.',
+  ],
+  commands: [
+    ['exec', 'show vlan brief', s => {
+      line('VLAN Name                             Status    Ports', 'dim');
+      line('---- -------------------------------- --------- -------------------------------', 'dim');
+      Object.keys(s.vlans).map(Number).sort((a, b) => a - b).forEach(id => {
+        const ports = Object.keys(s.interfaces).filter(n => s.interfaces[n].access === id).join(', ');
+        line(pad(id, 5) + pad(s.vlans[id], 33) + pad('active', 10) + ports, 'dim');
+      });
+    }],
+    ['exec', 'show interfaces trunk', s => {
+      const u = s.interfaces['Gi1/0/48'];
+      const p = SCENES.find(x => x.id === 'c-hard').path(s);
+      const active = u.trunk.filter(v => s.vlans[v]);
+      const fwd = active.filter(v => v !== 30 || p.forwarding);
+      lines([
+        'Port        Mode             Encapsulation  Status        Native vlan',
+        'Gi1/0/48    on               802.1q         ' + pad(u.shut ? 'not-trunking' : 'trunking', 14) + '1',
+        '',
+        'Port        Vlans allowed on trunk',
+        'Gi1/0/48    ' + fmtVlans(u.trunk),
+        '',
+        'Port        Vlans allowed and active in management domain',
+        'Gi1/0/48    ' + fmtVlans(active),
+        '',
+        'Port        Vlans in spanning tree forwarding state and not pruned',
+        'Gi1/0/48    ' + fmtVlans(u.shut ? [] : fwd),
+      ]);
+    }],
+    ['exec', 'show spanning-tree vlan <num>', (s, a) => {
+      const id = +a[0];
+      if (!s.vlans[id]) { line('Spanning tree instance(s) for vlan ' + id + ' does not exist.', 'err'); return; }
+      const p = SCENES.find(x => x.id === 'c-hard').path(s);
+      const u = s.interfaces['Gi1/0/48'];
+      const viaUp = id !== 30 ? !u.shut && u.trunk.indexOf(id) >= 0 : p.allowed;
+      const isRoot = !viaUp || (id === 30 && p.blocked);  // root guard ignores the superior BPDUs
+      const L = [
+        'VLAN' + String(id).padStart(4, '0'),
+        '  Spanning tree enabled protocol rstp',
+        '  Root ID    Priority    ' + (isRoot ? 32768 + id : 24576 + id),
+        '             Address     ' + (isRoot ? '70e4.2211.5f01' : '00a7.42c1.0001'),
+        isRoot ? '             This bridge is the root' : '             Cost        4',
+        isRoot ? '' : '             Port        48 (GigabitEthernet1/0/48)',
+        '  Bridge ID  Priority    ' + (32768 + id) + '  (priority 32768 sys-id-ext ' + id + ')',
+        '             Address     70e4.2211.5f01',
+        '',
+        'Interface           Role Sts Cost      Prio.Nbr Type',
+        '------------------- ---- --- --------- -------- --------------------------------',
+      ];
+      Object.keys(s.interfaces).filter(n => s.interfaces[n].access === id && !s.interfaces[n].shut).forEach(n => L.push(pad(n, 20) + 'Desg FWD 4         128.' + n.split('/')[2] + '    P2p Edge'));
+      if (viaUp) {
+        if (id === 30 && p.blocked) L.push(pad('Gi1/0/48', 20) + 'Desg BKN*4         128.48   P2p *ROOT_Inc');
+        else L.push(pad('Gi1/0/48', 20) + 'Root FWD 4         128.48   P2p');
+      }
+      lines(L);
+    }],
+    ['exec', 'show spanning-tree inconsistentports', s => {
+      const p = SCENES.find(x => x.id === 'c-hard').path(s);
+      lines(['Name                 Interface                Inconsistency', '-------------------- ------------------------ ------------------']);
+      if (p.blocked) line('VLAN0030             GigabitEthernet1/0/48    Root Inconsistent', 'warn');
+      line('', 'dim');
+      line('Number of inconsistent ports (segments) in the system : ' + (p.blocked ? 1 : 0), 'dim');
+    }],
+    ['exec', 'show ip dhcp snooping', s => {
+      const L = [
+        'Switch DHCP snooping is ' + (s.snoop.on ? 'enabled' : 'disabled'),
+        'Switch DHCP gleaning is disabled',
+        'DHCP snooping is configured on following VLANs:',
+        fmtVlans(s.snoop.vlans),
+        'DHCP snooping is operational on following VLANs:',
+        s.snoop.on ? fmtVlans(s.snoop.vlans) : 'none',
+        'Insertion of option 82 is enabled',
+        'Verification of hwaddr field is enabled',
+        '',
+        'Interface                  Trusted    Allow option    Rate limit (pps)',
+        '-----------------------    -------    ------------    ----------------',
+      ];
+      Object.keys(s.interfaces).filter(n => s.interfaces[n].trust).forEach(n => L.push(pad(fullIf(n), 27) + pad('yes', 11) + pad('yes', 16) + 'unlimited'));
+      lines(L);
+    }],
+    ['exec', 'show ip dhcp snooping statistics', s => {
+      lines([
+        ' Packets Forwarded                                     = ' + (SCENES.find(x => x.id === 'c-hard').path(s).dhcp ? 412 : 0),
+        ' Packets Dropped                                       = ' + s.dropped,
+        ' Packets Dropped From untrusted ports                  = ' + s.dropped,
+      ]);
+    }],
+    ['exec', 'show ip dhcp snooping binding', s => {
+      lines(['MacAddress          IpAddress        Lease(sec)  Type           VLAN  Interface', '------------------  ---------------  ----------  -------------  ----  --------------------']);
+      if (SCENES.find(x => x.id === 'c-hard').path(s).dhcp) {
+        line('00:50:56:A1:5F:05   10.30.0.21       86393       dhcp-snooping   30    GigabitEthernet1/0/5', 'dim');
+        line('00:50:56:A1:5F:06   10.30.0.22       86395       dhcp-snooping   30    GigabitEthernet1/0/6', 'dim');
+      }
+      line('Total number of bindings: ' + (SCENES.find(x => x.id === 'c-hard').path(s).dhcp ? 2 : 0), 'dim');
+    }],
+    ['exec', 'show interfaces status', s => {
+      line('Port      Name               Status       Vlan       Duplex  Speed Type', 'dim');
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        line(pad(n, 10) + pad(i.desc, 19) + pad(i.shut ? 'disabled' : 'connected', 13) + pad(i.trunk ? 'trunk' : i.access, 11) + pad('a-full', 8) + pad('a-1000', 7) + '10/100/1000BaseTX', 'dim');
+      }
+    }],
+    ['exec', 'show running-config', s => {
+      const L = ['Building configuration...', '!', 'hostname ACC-5F-01', '!'];
+      if (s.snoop.on) L.push('ip dhcp snooping');
+      if (s.snoop.vlans.length) L.push('ip dhcp snooping vlan ' + fmtVlans(s.snoop.vlans));
+      L.push('spanning-tree mode rapid-pvst', '!');
+      Object.keys(s.vlans).map(Number).filter(v => v !== 1).sort((a, b) => a - b).forEach(v => L.push('vlan ' + v, ' name ' + s.vlans[v], '!'));
+      for (const n of Object.keys(s.interfaces)) {
+        const i = s.interfaces[n];
+        L.push('interface ' + fullIf(n), ' description ' + i.desc);
+        if (i.trunk) { L.push(' switchport trunk allowed vlan ' + fmtVlans(i.trunk), ' switchport mode trunk'); if (i.rootGuard) L.push(' spanning-tree guard root'); if (i.trust) L.push(' ip dhcp snooping trust'); }
+        else L.push(' switchport access vlan ' + i.access, ' switchport mode access', ' spanning-tree portfast');
+        if (i.shut) L.push(' shutdown');
+        L.push('!');
+      }
+      L.push('end');
+      lines(L);
+    }],
+    ['config', 'ip dhcp snooping', s => { s.snoop.on = true; }],
+    ['config', 'no ip dhcp snooping', s => { s.snoop.on = false; note('snooping выключен глобально — защита от чужих DHCP-серверов снята.'); }],
+    ['config', 'ip dhcp snooping vlan <word>', (s, a) => { const l = parseVlanList(a[0]); if (!l) { unk(); return; } l.forEach(v => { if (s.snoop.vlans.indexOf(v) < 0) s.snoop.vlans.push(v); }); }],
+    ['config', 'no ip dhcp snooping vlan <word>', (s, a) => { const l = parseVlanList(a[0]); if (!l) { unk(); return; } s.snoop.vlans = s.snoop.vlans.filter(v => l.indexOf(v) < 0); }],
+    ['config', 'no ip dhcp snooping information option', () => {}],
+    ['if', 'switchport trunk allowed vlan <word>', (s, a) => {
+      const i = curIf(s), l = parseVlanList(a[0]);
+      if (!i.trunk || !l) { unk(); return; }
+      i.trunk = l;
+      if ([10, 20].some(v => l.indexOf(v) < 0)) note('allowed-лист перезаписан: VLAN ' + [10, 20].filter(v => l.indexOf(v) < 0).join(', ') + ' пропали с аплинка.');
+    }],
+    ['if', 'switchport trunk allowed vlan add <word>', (s, a) => { const i = curIf(s), l = parseVlanList(a[0]); if (!i.trunk || !l) { unk(); return; } l.forEach(v => { if (i.trunk.indexOf(v) < 0) i.trunk.push(v); }); }],
+    ['if', 'switchport trunk allowed vlan remove <word>', (s, a) => { const i = curIf(s), l = parseVlanList(a[0]); if (!i.trunk || !l) { unk(); return; } i.trunk = i.trunk.filter(v => l.indexOf(v) < 0); }],
+    ['if', 'switchport mode trunk', () => {}],
+    ['if', 'spanning-tree guard root', s => { if (curIf(s).trunk) curIf(s).rootGuard = true; }],
+    ['if', 'spanning-tree guard none', s => { curIf(s).rootGuard = false; }],
+    ['if', 'no spanning-tree guard root', s => { curIf(s).rootGuard = false; }],
+    ['if', 'no spanning-tree guard', s => { curIf(s).rootGuard = false; }],
+    ['if', 'ip dhcp snooping trust', s => { curIf(s).trust = true; }],
+    ['if', 'no ip dhcp snooping trust', s => { curIf(s).trust = false; }],
+    ['if', 'switchport access vlan <num>', (s, a) => { if (!curIf(s).trunk) curIf(s).access = +a[0]; }],
+  ],
+});
+
+// ===================== wiring =====================
+input.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const raw = input.value;
+  input.value = '';
+  submit(raw);
+});
+
+// Global keys: menu shortcuts (1-3, Esc) and the hint key 'h' outside the input
+document.addEventListener('keydown', e => {
+  if (!stats.active) {
+    if (/^[1-3]$/.test(e.key)) {
+      if (e.preventDefault) e.preventDefault();
+      const i = +e.key - 1;
+      if (menuDept === null) pickDept(i); else pickLevel(LEVEL_ORDER[i]);
+    } else if (e.key === 'Escape') menuBack();
+    return;
+  }
+  if (e.key === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement !== input) useHint();
+});
+
+setInterval(() => {
+  if (!stats.active || stats.solved) return;
+  const t = elapsed();
+  $('timer').textContent = String(Math.floor(t / 60)).padStart(2, '0') + ':' + String(t % 60).padStart(2, '0');
+}, 1000);
+
+// Mobile fallback for autofocus: focus the input on the first tap inside a scene
+document.addEventListener('touchstart', () => {
+  if (stats.active && !touchFocused && document.activeElement !== input) { touchFocused = true; input.focus(); }
+}, { passive: true });
+
+showMenu();
 </script>
 </body>
 </html>
