@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NETDRILL — прототип сцены 1</title>
 <style>
   :root { --bg:#0d1117; --term:#00ff41; --dim:#3a4a3a; --warn:#ffb000; --err:#ff4444; --panel:#161b22; }
@@ -20,6 +20,10 @@
   #prompt { color:var(--term); margin-right:8px; white-space:pre; }
   #cmd { background:transparent; border:none; color:var(--term); font-family:inherit; font-size:14px; flex:1; outline:none; }
   #hint { font-size:12px; color:var(--dim); padding:4px 16px; }
+  #quick { display:flex; flex-wrap:wrap; background:var(--panel); padding:6px 16px; }
+  .qbtn { background:#21262d; border:1px solid #3a4a3a; color:#00ff41; padding:6px 10px; border-radius:4px; font-size:12px; margin-right:6px; margin-bottom:4px; cursor:pointer; user-select:none; -webkit-user-select:none; }
+  @media (max-width: 600px) { #cmd { font-size: 16px; } header { font-size: 11px; flex-direction: column; } #stats span { margin-right: 8px; } #hint { font-size: 10px; } #terminal { padding: 8px; font-size: 12px; } }
+  @media (min-width: 600px) { #quick { display: none; } }
 </style>
 </head>
 <body>
@@ -28,7 +32,12 @@
   <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span></div>
 </header>
 <div id="terminal"></div>
-<div id="inputline"><span id="prompt">router#</span><input id="cmd" autocomplete="off" spellcheck="false" autofocus></div>
+<div id="inputline"><span id="prompt">router#</span><input id="cmd" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="enter" autofocus></div>
+<div id="quick">
+  <div class="qbtn" onclick="quickCmd('show ip bgp summary')">show ip bgp summary</div>
+  <div class="qbtn" onclick="quickCmd('show vlan brief')">show vlan brief</div>
+  <div class="qbtn" onclick="quickCmd('configure terminal')">configure terminal</div>
+</div>
 <div id="hint">Команды: show ip bgp summary | show interfaces status | show vlan brief | show ip route | configure terminal | ping &lt;ip&gt;</div>
 <script>
 const term = document.getElementById('terminal');
@@ -178,6 +187,18 @@ document.addEventListener('keydown', e => {
     stats.score -= 30; document.getElementById('score').textContent='очки: '+stats.score;
   }
 });
+
+// Quick-command buttons: put the command into the input and simulate Enter
+function quickCmd(c) {
+  input.value = c;
+  input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  input.focus();
+}
+
+// Mobile fallback for autofocus: focus the input on the first tap
+document.addEventListener('touchstart', () => {
+  if (document.activeElement !== input) input.focus();
+}, { once: true });
 
 banner();
 line('Инцидент: провайдер (AS 65099) недоступен. BGP-сосед 10.0.0.2 в состоянии Idle.', 'warn');
