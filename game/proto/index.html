@@ -32,34 +32,70 @@
   #hint { font-size:12px; color:var(--dim); padding:4px 16px; }
   #quick { display:flex; flex-wrap:wrap; background:var(--panel); padding:6px 16px; }
   .qbtn { background:#21262d; border:1px solid #3a4a3a; color:#00ff41; padding:6px 10px; border-radius:4px; font-size:12px; margin-right:6px; margin-bottom:4px; cursor:pointer; user-select:none; -webkit-user-select:none; }
+  #fails { color:var(--warn); }
+  #fails.hot { color:var(--err); }
+  .mst { font-size:12px; }
+  .mst.new { color:var(--dim); }
+  .mst.prog { color:var(--warn); }
+  .mst.block { color:var(--err); }
+  .mst.done { color:#4caf50; }
+  /* theory panel (full screen) */
+  #theory { position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(13,17,23,0.97); z-index:50; overflow-y:auto; padding:24px 16px; }
+  .thbox { max-width:820px; margin:0 auto; background:var(--panel); border:1px solid var(--warn); border-radius:8px; padding:20px 22px; }
+  .thhead { font-size:22px; color:var(--warn); margin-bottom:6px; }
+  .thtodo { display:inline-block; font-size:12px; color:#0d1117; background:var(--warn); padding:2px 8px; border-radius:4px; margin-bottom:10px; }
+  .th-scene { color:var(--dim); font-size:13px; margin-bottom:8px; }
+  .th-title { font-size:17px; color:var(--term); margin:14px 0 6px; font-weight:bold; }
+  .th-p { font-size:14px; line-height:1.5; margin:6px 0; }
+  .th-kc { color:var(--warn); margin-top:8px; font-size:13px; }
+  .th-list { margin:4px 0 6px 22px; font-size:13px; line-height:1.5; }
+  #theory-back { display:block; margin-top:18px; background:#21262d; border:1px solid var(--term); color:var(--term); font-family:inherit; font-size:15px; padding:10px 18px; border-radius:6px; cursor:pointer; }
+  #theory-back:focus, #theory-back:hover { background:#262d36; outline:2px solid var(--term); }
+  .thhelp { font-size:12px; color:var(--dim); margin-top:8px; }
+  @media (max-width: 600px) { #theory { padding:8px; } .thbox { padding:12px; } .thhead { font-size:18px; } .th-p { font-size:13px; } #theory-back { width:100%; font-size:16px; padding:12px; } }
   @media (max-width: 600px) { #cmd { font-size: 16px; } header { font-size: 11px; flex-direction: column; align-items:flex-start; } #stats span { margin-right: 8px; } #hint { font-size: 10px; } #terminal { padding: 8px; font-size: 12px; } #menu { padding:10px; } .mbtn { font-size:13px; padding:12px 10px; } }
   @media (min-width: 600px) { #quick { display: none; } }
 </style>
 </head>
 <body>
 <header>
-  <div id="title">NETDRILL v0.2 — выбор сцены</div>
-  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
+  <div id="title">NETDRILL v0.3 — выбор сцены</div>
+  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
 </header>
 <div id="menu">
   <div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div>
   <div id="menu-dept">
     <div class="msub">Шаг 1. Выбери отдел</div>
     <button class="mbtn" id="dept-0" type="button" onclick="pickDept(0)">1. Транспортная сеть
-MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики</button>
+MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики
+<span class="mst new" id="dept-st-0"></span></button>
     <button class="mbtn" id="dept-1" type="button" onclick="pickDept(1)">2. Провайдерская сеть
-BGP-пиринги, route-reflector, prefix-limit, фильтрация, AS-path</button>
+BGP-пиринги, route-reflector, prefix-limit, фильтрация, AS-path
+<span class="mst new" id="dept-st-1"></span></button>
     <button class="mbtn" id="dept-2" type="button" onclick="pickDept(2)">3. Кампусная сеть
-VLAN, STP, HSRP/VRRP, DHCP snooping, port-security</button>
+VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
+<span class="mst new" id="dept-st-2"></span></button>
   </div>
   <div id="menu-level" style="display:none">
     <div class="msub" id="menu-dept-title">Шаг 2. Выбери сложность</div>
-    <button class="mbtn" id="lvl-easy" type="button" onclick="pickLevel('easy')">1. Лёгкий</button>
-    <button class="mbtn" id="lvl-medium" type="button" onclick="pickLevel('medium')">2. Средний</button>
-    <button class="mbtn" id="lvl-hard" type="button" onclick="pickLevel('hard')">3. Сложный</button>
+    <button class="mbtn" id="lvl-easy" type="button" onclick="pickLevel('easy')"><span class="lvl-label" id="lvl-label-easy"></span>
+<span class="mst new" id="lvl-st-easy"></span></button>
+    <button class="mbtn" id="lvl-medium" type="button" onclick="pickLevel('medium')"><span class="lvl-label" id="lvl-label-medium"></span>
+<span class="mst new" id="lvl-st-medium"></span></button>
+    <button class="mbtn" id="lvl-hard" type="button" onclick="pickLevel('hard')"><span class="lvl-label" id="lvl-label-hard"></span>
+<span class="mst new" id="lvl-st-hard"></span></button>
     <button class="mbtn back" id="lvl-back" type="button" onclick="menuBack()">← Назад к отделам</button>
   </div>
   <div class="mhelp">Клавиатура: 1–3 — выбор, Esc — назад, Tab/Enter — по кнопкам. На телефоне — просто нажми кнопку.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.</div>
+</div>
+<div id="theory" role="dialog" aria-modal="true" style="display:none">
+  <div class="thbox">
+    <div class="thhead">Теория</div>
+    <div class="thtodo">TODO: черновик, заменить на материал уровня Cisco NetAcad</div>
+    <div id="theory-body"></div>
+    <button id="theory-back" type="button" onclick="closeTheory()">Вернуться к инциденту</button>
+    <div class="thhelp">Клавиатура: Enter или Esc — вернуться к инциденту. Инцидент сохранён в том же состоянии.</div>
+  </div>
 </div>
 <div id="game" style="display:none">
   <div id="terminal"></div>
@@ -69,7 +105,7 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security</button>
 </div>
 <script>
 'use strict';
-// ===================== NETDRILL v0.2 engine =====================
+// ===================== NETDRILL v0.3 engine =====================
 // Generic CLI engine: scenes are data objects, the engine handles modes,
 // IOS-style prefix resolution, scoring, hints, timer and the start menu.
 // Output is always written via textContent (never innerHTML).
@@ -298,17 +334,26 @@ function execute(raw) {
 function submit(raw) {
   raw = String(raw).trim();
   if (!raw || !stats.active) return;
+  if (theoryOpen) return;   // input is blocked while the theory panel is shown
   line(promptEl.textContent + raw, 'dim');
+  // theory layer: snapshot before the command (state + fixed fault components)
+  const before = { st: cloneState(st), comps: compsOf(scene.id, st) };
+  const outFrom = term.children.length;
   const sc = scene;
   execute(raw);
   if (!stats.active || sc !== scene) return;   // menu / reload switched the scene
   if (scene.sync) scene.sync(st);
   stats.score = Math.max(0, stats.score - 2);
+  const wasSolved = stats.solved;
   if (!stats.solved && scene.checkWin(st)) win();
+  if (!wasSolved) judgeAttempt(raw, before, term.children.slice(outFrom).map(d => d.textContent), stats.solved);
   updStats();
 }
 function win() {
   stats.solved = true;
+  fails = 0;
+  const wr = recOf(scene.id); wr.passed = true; wr.blocked = false; wr.streak = 0; wr.saved = null;
+  updFails();
   const bonus = LEVEL_BONUS[scene.level];
   stats.score += bonus;
   line('', 'ok');
@@ -320,7 +365,7 @@ function win() {
   updStats();
 }
 function useHint() {
-  if (!stats.active) return;
+  if (!stats.active || theoryOpen) return;
   if (stats.hints <= 0) { line('Подсказки кончились.', 'err'); return; }
   const n = 4 - stats.hints;
   stats.hints--;
@@ -344,39 +389,66 @@ function buildQuick() {
 function startScene(id, keepTerm) {
   const sc = SCENES.find(x => x.id === id);
   if (!sc) return;
+  // theory layer: leaving another running scene saves it (a blocked one can be resumed)
+  if (scene && scene !== sc && stats.active) saveCurrent();
+  const rec = recOf(id);
+  const resume = !keepTerm && rec.blocked && rec.saved ? rec.saved : null;
   scene = sc;
-  st = sc.initState();
-  st.mode = 'exec'; st.iface = null; st.vlanCtx = null; st.router = null;
+  st = resume ? resume.st : sc.initState();
+  if (!resume) { st.mode = 'exec'; st.iface = null; st.vlanCtx = null; st.router = null; }
   st.log = st.log || [];
   compileScene(sc);
   if (!keepTerm) while (term.firstChild) term.removeChild(term.firstChild);
   stats.score = 0; stats.hints = 3; stats.start = Date.now(); stats.solved = false; stats.active = true;
+  rec.started = true;
+  fails = resume ? rec.streak : 0;
+  if (keepTerm) { rec.blocked = false; rec.saved = null; }   // reload restarts the incident
   touchFocused = false;
   $('menu').style.display = 'none';
   $('game').style.display = '';
   $('menubtn').style.display = '';
-  $('title').textContent = 'NETDRILL v0.2 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
+  $('title').textContent = 'NETDRILL v0.3 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
   $('hintcmds').textContent = 'Команды: ' + sc.help.join(' | ') + ' | configure terminal';
   $('timer').textContent = '00:00';
   buildQuick();
-  setMode('exec');
+  if (!resume) setMode('exec');
   lines(sc.banner);
   line('', 'dim');
   sc.intro.forEach(t => line(t, 'warn'));
   line('Подсказки: клавиша h (вне поля ввода) или команда hint — 3 шт. Команда help — список команд, menu — выбор сцены.', 'dim');
-  if (sc.sync) sc.sync(st);
+  if (resume) {
+    stats.score = resume.score; stats.hints = resume.hints; stats.start = resume.start;
+    while (term.firstChild) term.removeChild(term.firstChild);
+    resume.term.forEach(t => line(t[0], t[1]));
+    updatePrompt();
+    note('инцидент восстановлен: сначала прочитай теорию.');
+  } else if (sc.sync) sc.sync(st);
   updStats();
+  updFails();
   input.focus();
+  // blocked by theory and not read yet: show theory first
+  if (rec.blocked) openTheory(true);
 }
+
 
 // ---------- start menu ----------
 function showMenu() {
+  if (theoryOpen) {
+    // leaving to the menu without reading theory: stays «заблокирована теорией», streak kept
+    theoryOpen = false;
+    $('theory').style.display = 'none';
+    if (scene && theoryShownAt) stats.start += Date.now() - theoryShownAt;
+    theoryShownAt = 0;
+  }
+  if (stats.active) saveCurrent();
   stats.active = false;
   $('game').style.display = 'none';
   $('menu').style.display = '';
   $('menubtn').style.display = 'none';
-  $('title').textContent = 'NETDRILL v0.2 — выбор сцены';
+  $('title').textContent = 'NETDRILL v0.3 — выбор сцены';
+  $('fails').style.display = 'none';
   menuBack();
+  renderMenuStatus();
 }
 function pickDept(i) {
   if (!DEPTS[i]) return;
@@ -386,12 +458,29 @@ function pickDept(i) {
   $('menu-dept-title').textContent = 'Шаг 2. ' + DEPTS[i] + ' — выбери сложность';
   LEVEL_ORDER.forEach((lv, n) => {
     const sc = SCENES.find(x => x.dept === i && x.level === lv);
-    $('lvl-' + lv).textContent = (n + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb;
+    $('lvl-label-' + lv).textContent = (n + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb;
   });
+  renderMenuStatus();
   $('lvl-easy').focus();
 }
+// Status next to each scene: не начата / в процессе / заблокирована теорией / пройдена
+const STATUS_CLS = { 'не начата': 'new', 'в процессе': 'prog', 'заблокирована теорией': 'block', 'пройдена': 'done' };
+function setStatusEl(el, text) { el.textContent = '— ' + text; el.className = 'mst ' + STATUS_CLS[text]; }
+function renderMenuStatus() {
+  LEVEL_ORDER.forEach(lv => {
+    const sc = menuDept === null ? null : SCENES.find(x => x.dept === menuDept && x.level === lv);
+    if (sc) setStatusEl($('lvl-st-' + lv), statusOf(sc.id));
+  });
+  DEPTS.forEach((d, i) => {
+    const list = SCENES.filter(x => x.dept === i).map(x => statusOf(x.id));
+    const passed = list.filter(x => x === 'пройдена').length;
+    const blocked = list.filter(x => x === 'заблокирована теорией').length;
+    $('dept-st-' + i).textContent = 'пройдено ' + passed + '/' + list.length + (blocked ? ', заблокировано теорией: ' + blocked : '');
+    $('dept-st-' + i).className = 'mst ' + (blocked ? 'block' : passed === list.length ? 'done' : 'prog');
+  });
+}
 function pickLevel(lv) {
-  if (menuDept === null) return;
+  if (menuDept === null || theoryOpen) return;
   const sc = SCENES.find(x => x.dept === menuDept && x.level === lv);
   if (sc) startScene(sc.id);
 }
@@ -2069,6 +2158,390 @@ SCENES.push({
   ],
 });
 
+// ===================== theory / reference layer (v0.3, draft) =====================
+// TODO: replace all theory texts with full Cisco NetAcad-level material. Current texts are
+// short Russian drafts, correct but brief; every topic has todo: true and the panel shows
+// a visible «TODO: черновик…» label.
+//
+// FAIL RULE (consecutive failed attempts, per scene):
+//   * FAIL (+1 to the streak) if the command produced CLI error output — % Invalid input,
+//     % Ambiguous command, % Incomplete command, or a device/mode error such as
+//     "% No such neighbor", "% BGP is already running", "% HSRP is configured on …" —
+//     OR if it is a scene-defined wrong-fix action (FIX[id].wrong: the misleading fixes and
+//     workarounds that the wrong-path tests show do not win).
+//   * PROGRESS (streak = 0) if the command newly fixes a fault component (FIX[id].comps goes
+//     from false to true) or wins the scene.
+//   * NEUTRAL (streak unchanged): plain diagnostic commands (show / ping / traceroute /
+//     debug / undebug / who / terminal …), navigation (conf t, interface, exit, end),
+//     wr, hint, help, and any other valid command that neither errs nor fixes a component.
+//   * 3 consecutive fails -> input is blocked and the full-screen «Теория» panel opens with
+//     the scene's topics. The incident state is kept as is. Closing the panel resets the
+//     streak to 0 and unblocks input.
+//   * Priority: win > diagnostic (neutral) > wrong-fix (fail) > progress (reset) > CLI error (fail) > neutral.
+//     A wrong-fix wins over progress because a workaround can make a later component look fixed
+//     (e.g. overwriting the trunk allowed list lets VLAN 30 through but cuts VLAN 10/20).
+
+const FAIL_LIMIT = 3;
+
+// TODO: draft theory content (todo: true on every topic)
+const TOPICS = {
+  'mpls-ldp': {
+    id: 'mpls-ldp', title: 'MPLS и LDP', todo: true,
+    paragraphs: [
+      'MPLS пересылает пакеты по меткам, а не по IP-адресу назначения. Входной PE-маршрутизатор навешивает на пакет стек меток: транспортную (до выходного PE) и, для L3VPN, сервисную (VPN-метку). P-маршрутизаторы меняют только верхнюю метку.',
+      'LDP (Label Distribution Protocol) раздаёт транспортные метки для FEC — обычно для префиксов loopback. LDP-сессия строится между соседями, если на интерфейсе включён mpls ip (или mpls ldp autoconfig в IGP). Нет LDP на одном линке — нет метки для удалённого PE: в show mpls forwarding-table видно «No Label», и пакет уходит без метки.',
+      'Диагностика: show mpls ldp neighbor (есть ли сессия с каждым соседом), show mpls interfaces, show mpls forwarding-table <prefix>, ping mpls ipv4 <prefix/len>. IGP при этом может быть полностью исправен, а ping по IP — проходить.',
+    ],
+    keyCommands: ['show mpls ldp neighbor', 'show mpls interfaces', 'show mpls forwarding-table', 'ping mpls ipv4 <prefix/len>', 'interface <if> → mpls ip', 'router ospf <pid> → mpls ldp autoconfig'],
+  },
+  'igp-metrics': {
+    id: 'igp-metrics', title: 'Метрики IGP (OSPF) и выбор пути', todo: true,
+    paragraphs: [
+      'OSPF выбирает путь по сумме стоимостей интерфейсов. Стоимость по умолчанию = reference-bandwidth / bandwidth интерфейса, но не меньше 1. При стандартном reference-bandwidth 100 Мбит/с все интерфейсы от 100M и выше получают стоимость 1.',
+      'Чтобы различать 1G, 10G и 100G, поднимают auto-cost reference-bandwidth (например, 100000 — в Мбит/с) одинаково на всех маршрутизаторах. Стоимость можно задать вручную: ip ospf cost <n> на интерфейсе; ручное значение имеет приоритет над автоматическим.',
+      'Ошибочная стоимость на быстром линке делает медленный резервный путь «дешевле»: трафик уходит на резерв, резерв перегружается. Перегрузка резерва — следствие, а не причина. Проверка: show ip ospf interface brief (Cost), show ip route <ip>, traceroute.',
+    ],
+    keyCommands: ['show ip ospf interface brief', 'show ip route <ip>', 'traceroute <ip>', 'interface <if> → ip ospf cost <1-65535>', 'interface <if> → no ip ospf cost', 'router ospf <pid> → auto-cost reference-bandwidth <Мбит/с>'],
+  },
+  'sr-mpls': {
+    id: 'sr-mpls', title: 'Segment Routing (SR-MPLS)', todo: true,
+    paragraphs: [
+      'Segment Routing переносит инструкции (сегменты) в стеке меток. Prefix-SID — глобальная метка узла (node SID), вычисляемая из индекса: метка = SRGB base + index. Её анонсирует IGP (OSPF/IS-IS), поэтому LDP для транспорта не нужен.',
+      'Путь SR-пакета между узлами определяется кратчайшим путём IGP до узла с данным prefix-SID. Значит, ошибки IGP-метрик напрямую меняют путь SR-трафика, как и в обычной IP-маршрутизации.',
+    ],
+    keyCommands: ['show segment-routing mpls connected-prefix-sid-map local', 'show mpls forwarding-table', 'show ip route <ip>'],
+  },
+  'rsvp-te': {
+    id: 'rsvp-te', title: 'MPLS TE и RSVP-TE', todo: true,
+    paragraphs: [
+      'MPLS Traffic Engineering строит туннели (LSP) по пути, который вычисляет CSPF на head-end. Для CSPF IGP должен распространять TE-атрибуты линков: доступную полосу, admin-group и TE-метрику (OSPF: mpls traffic-eng area <n>, mpls traffic-eng router-id).',
+      'RSVP-TE сигнализирует туннель и резервирует полосу. На интерфейсе резервируемая полоса задаётся ip rsvp bandwidth <кбит/с>. Если запрошенная туннелем полоса больше доступной на всех путях, CSPF сообщает «No path … (bw)».',
+      'Если на пути нет TE-информации (например, OSPF-соседство не поднято), CSPF пишет «No path to destination». Проверка: show mpls traffic-eng tunnels [brief], show ip rsvp interface, show ip ospf mpls traffic-eng link.',
+    ],
+    keyCommands: ['show mpls traffic-eng tunnels brief', 'show ip rsvp interface', 'interface <if> → ip rsvp bandwidth <кбит/с>', 'interface tunnel <n> → tunnel mpls traffic-eng bandwidth <кбит/с>', 'mpls traffic-eng reoptimize'],
+  },
+  'ospf-mtu': {
+    id: 'ospf-mtu', title: 'OSPF: MTU и состояние EXSTART', todo: true,
+    paragraphs: [
+      'При установлении соседства OSPF в состоянии ExStart обменивается Database Description-пакетами, в которых указан MTU интерфейса. Если MTU у соседей различается, соседство застревает в EXSTART (или EXCHANGE) и не доходит до FULL.',
+      'Лечение — привести MTU к одному значению на обоих концах линка (interface → mtu <n>). Команда ip ospf mtu-ignore отключает проверку, но само несовпадение MTU остаётся: крупные пакеты (особенно с метками MPLS) могут теряться. Поэтому mtu-ignore — обходной путь, а не исправление.',
+      'Диагностика: show ip ospf neighbor (состояние), debug ip ospf adj (сообщения о несовпадении MTU), show interfaces <if> (MTU).',
+    ],
+    keyCommands: ['show ip ospf neighbor', 'show interfaces <if>', 'debug ip ospf adj', 'undebug all', 'interface <if> → mtu <1500-9216>'],
+  },
+  'vlan-svi': {
+    id: 'vlan-svi', title: 'VLAN, транки и SVI', todo: true,
+    paragraphs: [
+      'VLAN — логический широковещательный домен на коммутаторе. VLAN существует, только если он создан в базе VLAN (vlan <id> в конфигурации или через VTP). Транк 802.1Q переносит несколько VLAN между устройствами; список разрешённых VLAN задаётся switchport trunk allowed vlan.',
+      'SVI (interface Vlan<id>) — L3-интерфейс VLAN. Line protocol SVI поднимается, только если VLAN есть в базе, активен и хотя бы один порт в этом VLAN (access или транк) находится в состоянии up/forwarding.',
+      'Если SVI лежит, не работает и всё, что на нём держится, например BGP-сессия с соседом в этой подсети (сосед в Idle). Проверка: show vlan brief, show interfaces trunk, show ip interface brief.',
+    ],
+    keyCommands: ['show vlan brief', 'show interfaces trunk', 'show ip interface brief', 'configure terminal → vlan <id>', 'vlan <id> → name <имя>'],
+  },
+  'bgp-prefix-limit': {
+    id: 'bgp-prefix-limit', title: 'BGP: лимит префиксов (maximum-prefix)', todo: true,
+    paragraphs: [
+      'neighbor <ip> maximum-prefix <max> [<порог %>] ограничивает число префиксов, принимаемых от соседа, и защищает маршрутизатор от утечки полной таблицы или ошибочного анонса клиента.',
+      'При превышении лимита BGP отправляет NOTIFICATION 6/1 (Maximum Number of Prefixes Reached) и разрывает сессию. По умолчанию сессия остаётся в Idle (PfxCt) и сама не поднимается, пока её не сбросят вручную. С опцией warning-only сессия не рвётся, а только пишет предупреждение; с restart <мин> поднимается автоматически.',
+      'Порядок исправления: поднять лимит (или согласовать число префиксов с клиентом), затем clear ip bgp <ip>. Если сбросить сессию, не подняв лимит, она снова будет разорвана. Проверка: show ip bgp neighbors <ip>, show logging.',
+    ],
+    keyCommands: ['show ip bgp summary', 'show ip bgp neighbors <ip>', 'router bgp <asn> → neighbor <ip> maximum-prefix <max> [<порог>]', 'clear ip bgp <ip>'],
+  },
+  'bgp-rr': {
+    id: 'bgp-rr', title: 'BGP route reflector', todo: true,
+    paragraphs: [
+      'iBGP-маршрутизатор не передаёт другим iBGP-соседям маршруты, полученные по iBGP (правило split horizon). Чтобы не строить full mesh, используют route reflector (RR).',
+      'Правила отражения: маршрут от клиента RR отражается всем — клиентам и не-клиентам; маршрут от не-клиента отражается только клиентам. Поэтому если два PE — обычные iBGP-соседи RR (не клиенты), маршруты одного не попадут к другому.',
+      'Клиент задаётся на RR: neighbor <ip> route-reflector-client. Проверка: show ip bgp neighbors <ip> (строка Route-Reflector Client), show ip bgp neighbors <ip> advertised-routes.',
+    ],
+    keyCommands: ['show ip bgp neighbors <ip>', 'show ip bgp neighbors <ip> advertised-routes', 'router bgp <asn> → neighbor <ip> route-reflector-client'],
+  },
+  'bgp-aspath-filter': {
+    id: 'bgp-aspath-filter', title: 'BGP: фильтрация по AS-path', todo: true,
+    paragraphs: [
+      'AS-path — список AS, через которые прошёл маршрут. Фильтр ip as-path access-list <n> permit|deny <regex> сопоставляет этот список с регулярным выражением; применяется к соседу через neighbor <ip> filter-list <n> in|out.',
+      'В Cisco-regex ^ — начало, $ — конец, _ — разделитель (начало, конец, пробел, запятая). Например, ^$ — локально порождённые маршруты (пустой AS-path), ^64512$ — маршруты, порождённые в AS 64512. В конце списка действует неявный deny.',
+      'Изменение входного фильтра не пересматривает уже полученные маршруты: нужен soft refresh — clear ip bgp <ip> soft in (или сосед с soft-reconfiguration inbound). Проверка: show ip as-path-access-list, show ip bgp regexp <regex>.',
+    ],
+    keyCommands: ['show ip as-path-access-list', 'ip as-path access-list <n> permit <regex>', 'router bgp <asn> → neighbor <ip> filter-list <n> in', 'clear ip bgp <ip> soft in'],
+  },
+  'port-security': {
+    id: 'port-security', title: 'Port security', todo: true,
+    paragraphs: [
+      'Port security ограничивает число MAC-адресов на access-порту: switchport port-security, switchport port-security maximum <n> (по умолчанию 1). При нарушении порт реагирует согласно switchport port-security violation: shutdown (по умолчанию — порт в err-disabled), restrict или protect.',
+      'Типичный случай: IP-телефон и ПК за ним — это два MAC-адреса (voice VLAN и data VLAN), поэтому maximum 1 приводит к нарушению. После err-disable порт поднимают shutdown / no shutdown (или errdisable recovery).',
+      'Отключать port security ради восстановления связи — не исправление: защита пропадает. Проверка: show port-security, show port-security interface <if>, show interfaces status (err-disabled), show logging.',
+    ],
+    keyCommands: ['show port-security interface <if>', 'show interfaces status', 'interface <if> → switchport port-security maximum <n>', 'interface <if> → shutdown / no shutdown'],
+  },
+  'hsrp-tracking': {
+    id: 'hsrp-tracking', title: 'HSRP/VRRP и отслеживание аплинка', todo: true,
+    paragraphs: [
+      'HSRP (Cisco) и VRRP (стандарт) дают резервирование шлюза: несколько маршрутизаторов делят виртуальный IP, активным становится тот, у кого выше приоритет (по умолчанию 100). Preempt позволяет маршрутизатору вернуть роль, когда его приоритет снова стал выше.',
+      'HSRP следит только за своим интерфейсом. Если упал аплинк в сторону ядра, маршрутизатор остаётся Active, и трафик уходит в «чёрную дыру», хотя виртуальный шлюз пингуется. Решение — tracking: track <n> interface <аплинк> line-protocol, затем standby <grp> track <n> decrement <d>.',
+      'Декремент должен быть больше разницы приоритетов: при равенстве приоритетов роль не меняется. Ручное снижение priority — временный обход: при восстановлении аплинка роль сама не вернётся. Проверка: show standby brief, show track, show ip route.',
+    ],
+    keyCommands: ['show standby brief', 'show track', 'track <n> interface <if> line-protocol', 'interface vlan <id> → standby <grp> track <n> decrement <d>', 'show vrrp brief'],
+  },
+  'trunks': {
+    id: 'trunks', title: 'Транки 802.1Q и allowed VLAN', todo: true,
+    paragraphs: [
+      'Транк передаёт кадры нескольких VLAN с тегом 802.1Q. По умолчанию на транке разрешены все VLAN; список можно ограничить: switchport trunk allowed vlan <список>.',
+      'Форма switchport trunk allowed vlan <список> заменяет список целиком, а … allowed vlan add <список> добавляет VLAN к существующим. Перезапись списка может незаметно отрезать другие VLAN. Если VLAN нет в allowed-листе, его трафик (включая DHCP) через транк не проходит.',
+      'Проверка: show interfaces trunk (столбцы allowed и active), show vlan brief.',
+    ],
+    keyCommands: ['show interfaces trunk', 'interface <if> → switchport trunk allowed vlan add <vlan>', 'interface <if> → switchport trunk allowed vlan <список>'],
+  },
+  'stp-root-guard': {
+    id: 'stp-root-guard', title: 'STP и root guard', todo: true,
+    paragraphs: [
+      'STP/RSTP строит дерево без петель: один коммутатор становится корнем (root bridge), остальные выбирают root port в сторону корня. Root guard защищает топологию: если на порту с root guard получен superior BPDU (сосед претендует стать корнем), порт переводится в состояние root-inconsistent (ROOT_Inc, BKN) для этого VLAN.',
+      'Root guard ставят на порты к нижестоящим коммутаторам, но не на аплинк в сторону настоящего корня: там superior BPDU — норма, и порт будет заблокирован. Состояние снимается автоматически, когда superior BPDU перестают приходить, или после удаления root guard.',
+      'Проверка: show spanning-tree vlan <id>, show spanning-tree inconsistentports, show logging (%SPANTREE-2-ROOTGUARD_BLOCK).',
+    ],
+    keyCommands: ['show spanning-tree vlan <id>', 'show spanning-tree inconsistentports', 'interface <if> → spanning-tree guard root', 'interface <if> → no spanning-tree guard root'],
+  },
+  'dhcp-snooping': {
+    id: 'dhcp-snooping', title: 'DHCP snooping', todo: true,
+    paragraphs: [
+      'DHCP snooping защищает от поддельных DHCP-серверов. Все порты по умолчанию untrusted: на них коммутатор пропускает только клиентские сообщения и отбрасывает серверные (OFFER, ACK). Порт к настоящему серверу или аплинк в его сторону нужно сделать trusted: ip dhcp snooping trust.',
+      'Включается глобально (ip dhcp snooping) и по VLAN (ip dhcp snooping vlan <список>). Выключение snooping «чинит» выдачу адресов, но снимает защиту — это не исправление.',
+      'Проверка: show ip dhcp snooping (trusted-порты), show ip dhcp snooping statistics, show logging (%DHCP_SNOOPING-5-DHCP_SNOOPING_UNTRUSTED_PORT).',
+    ],
+    keyCommands: ['show ip dhcp snooping', 'show ip dhcp snooping statistics', 'ip dhcp snooping', 'ip dhcp snooping vlan <список>', 'interface <if> → ip dhcp snooping trust'],
+  },
+};
+
+// TODO: scene -> theory topics
+const SCENE_TOPICS = {
+  't-easy': ['mpls-ldp'],
+  't-medium': ['igp-metrics', 'sr-mpls'],
+  't-hard': ['rsvp-te', 'ospf-mtu'],
+  'p-easy': ['vlan-svi'],
+  'p-medium': ['bgp-prefix-limit'],
+  'p-hard': ['bgp-rr', 'bgp-aspath-filter'],
+  'c-easy': ['port-security'],
+  'c-medium': ['hsrp-tracking'],
+  'c-hard': ['trunks', 'stp-root-guard', 'dhcp-snooping'],
+};
+SCENES.forEach(sc => { sc.topics = (SCENE_TOPICS[sc.id] || []).slice(); });  // scene.topics: [...] ids
+
+// Per-scene fault components (progress) and wrong-fix actions.
+// comps: { name: state -> bool } — true when this part of the fault is fixed.
+// wrong(s, cmd, before): true when the command is a misleading fix / workaround for this scene.
+// cmd is the typed text, possibly abbreviated, so it is matched token-wise as IOS prefixes (abbr()).
+function abbr(cmd, pattern) {
+  let t = String(cmd).trim().toLowerCase().replace(/\s+/g, ' ');
+  const dm = /^do (.+)$/.exec(t);
+  if (dm) t = dm[1];
+  const ct = t.split(' '), pt = pattern.split(' ');
+  if (ct.length !== pt.length) return false;
+  return pt.every((p, i) => p[0] === '<' ? (p === '<if>' ? /^[a-z-]*\d[\d\/.]*$/.test(ct[i]) : true) : (ct[i].length <= p.length && p.startsWith(ct[i])));
+}
+function abbrAny(cmd, patterns) { return patterns.some(p => abbr(cmd, p)); }
+const FIX = {
+  't-easy': {
+    comps: { ldp: s => !!s.ldpUp['Te0/2'] },
+    wrong(s, c, b) { return s.iface === 'Te0/1' && abbrAny(c, ['mpls ip', 'mpls ldp autoconfig']) && !b.ldpUp['Te0/2']; },   // mpls ip on the wrong link
+  },
+  't-medium': {
+    comps: { metric(s) { const sc = SCENES.find(x => x.id === 't-medium'); return sc.cost(s, 'Hu0/0') < 100; } },
+    wrong(s, c, b) {
+      const sc = SCENES.find(x => x.id === 't-medium');
+      if (s.iface !== 'Gi0/3') return false;
+      if (abbr(c, 'shutdown')) return true;                                                   // shut the backup
+      if (abbr(c, 'ip ospf cost <num>')) return sc.cost(s, 'Gi0/3') > sc.cost(b, 'Gi0/3');    // raise backup cost
+      return false;
+    },
+  },
+  't-hard': {
+    comps: {
+      mtu: s => s.interfaces['Te0/1'].mtu === 9216,
+      bw(s) { const te = s.interfaces['Te0/1']; return (te.rsvp || 0) >= 2000000 && s.interfaces['Tu10'].bw >= 2000000; },
+    },
+    wrong(s, c, b) {
+      if (abbr(c, 'ip ospf mtu-ignore') && s.interfaces['Te0/1'].mtu !== 9216) return true;      // hides MTU mismatch
+      if (s.iface === 'Tu10' && abbr(c, 'tunnel mpls traffic-eng bandwidth <num>')) return s.interfaces['Tu10'].bw < b.interfaces['Tu10'].bw;  // lower tunnel demand
+      return false;
+    },
+  },
+  'p-easy': {
+    comps: { vlan: s => !!s.vlans[10] },
+    // BGP tweaks while VLAN 10 is missing: the fault is L2/SVI, not BGP
+    wrong(s, c, b) { return !b.vlans[10] && abbrAny(c, ['clear ip bgp <ip>', 'clear ip bgp *', 'neighbor <ip> remote-as <num>', 'neighbor <ip> shutdown', 'no neighbor <ip> shutdown']); },
+  },
+  'p-medium': {
+    comps: { limit(s) { const n = s.nb['203.0.113.2']; return n.max === null || n.warnOnly || n.max >= n.announce; } },
+    wrong(s, c, b) {
+      const n = s.nb['203.0.113.2'];
+      const limitOk = n.max === null || n.warnOnly || n.max >= n.announce;
+      return !limitOk && abbrAny(c, ['clear ip bgp <ip>', 'clear ip bgp *']);   // reset without raising the limit
+    },
+  },
+  'p-hard': {
+    comps: {
+      filter: s => (s.accepted['10.255.0.2'] || []).indexOf('203.0.113.0/24') >= 0,
+      rr(s) { return SCENES.find(x => x.id === 'p-hard').reflects(s, '10.255.0.2', '10.255.0.3'); },
+    },
+    wrong: () => false,
+  },
+  'c-easy': {
+    comps: {
+      max(s) { const p = s.interfaces['Gi1/0/12']; return p.ps && p.macs.length <= p.max; },
+      port(s) { const p = s.interfaces['Gi1/0/12']; return p.ps && SCENES.find(x => x.id === 'c-easy').working(s); },
+    },
+    wrong(s, c, b) {
+      const p = s.interfaces['Gi1/0/12'];
+      if (s.iface === 'Gi1/0/12' && abbr(c, 'no switchport port-security')) return true;   // disable protection
+      // no shut while the limit is still too low: the port falls back to err-disabled
+      if (s.iface === 'Gi1/0/12' && abbr(c, 'no shutdown') && p.ps && p.macs.length > p.max) return true;
+      return false;
+    },
+  },
+  'c-medium': {
+    comps: {
+      role(s) { return SCENES.find(x => x.id === 'c-medium').tracked(s) && s.role === 'Standby'; },
+    },
+    wrong(s, c) {
+      if (abbr(c, 'standby 20 priority <num>')) return s.hsrp.prio !== 110;                        // manual priority drop
+      if (abbrAny(c, ['standby 20 track <num>', 'standby 20 track <num> decrement <num>'])) {   // decrement too small (tie)
+        const sc = SCENES.find(x => x.id === 'c-medium');
+        return s.hsrp.tracks.length > 0 && sc.effPrio(s) >= 100;
+      }
+      return false;
+    },
+  },
+  'c-hard': {
+    comps: {
+      trunk(s) { const u = s.interfaces['Gi1/0/48']; return [10, 20, 30].every(v => u.trunk.indexOf(v) >= 0); },
+      stp(s) { return SCENES.find(x => x.id === 'c-hard').path(s).forwarding; },
+      dhcp(s) { const u = s.interfaces['Gi1/0/48']; return SCENES.find(x => x.id === 'c-hard').path(s).dhcp && u.trust; },
+    },
+    wrong(s, c, b) {
+      const u = s.interfaces['Gi1/0/48'], bu = b.interfaces['Gi1/0/48'];
+      if (abbr(c, 'switchport trunk allowed vlan <word>') && [10, 20].some(v => bu.trunk.indexOf(v) >= 0 && u.trunk.indexOf(v) < 0)) return true;  // list overwritten
+      if (abbrAny(c, ['no ip dhcp snooping', 'no ip dhcp snooping vlan <word>']) && (!s.snoop.on || s.snoop.vlans.indexOf(30) < 0)) return true;   // snooping disabled
+      return false;
+    },
+  },
+};
+
+// ---------- per-scene status (in memory only) ----------
+// TODO: persist statuses (and saved incidents) later; deliberately no localStorage/cookies now,
+// the file must stay self-contained.
+// rec: { started, passed, blocked, streak, saved }
+const sceneRec = {};
+function recOf(id) { return sceneRec[id] || (sceneRec[id] = { started: false, passed: false, blocked: false, streak: 0, saved: null }); }
+function statusOf(id) {
+  const r = recOf(id);
+  if (r.blocked) return 'заблокирована теорией';
+  if (r.passed) return 'пройдена';
+  if (r.started) return 'в процессе';
+  return 'не начата';
+}
+let fails = 0;             // consecutive fail streak of the current scene
+let theoryOpen = false;
+let theoryShownAt = 0;
+
+function updFails() {
+  const el = $('fails');
+  el.textContent = 'ошибки: ' + fails + '/' + FAIL_LIMIT;
+  el.className = fails >= 2 ? 'hot' : '';
+  el.style.display = scene ? '' : 'none';
+}
+
+function cloneState(s) { return JSON.parse(JSON.stringify(s)); }
+
+// Save the running incident so a blocked scene can be resumed later
+function saveCurrent() {
+  if (!scene || !st) return;
+  const r = recOf(scene.id);
+  r.streak = fails;
+  r.saved = stats.solved ? null : {
+    st: cloneState(st), score: stats.score, hints: stats.hints, start: stats.start,
+    term: term.children.map(d => [d.textContent, d.className]),
+  };
+}
+
+function isDiag(raw) {
+  let t = raw.trim().toLowerCase();
+  const dm = /^do\s+(.+)$/.exec(t);
+  if (dm) t = dm[1];
+  const first = t.split(/\s+/)[0];
+  if (first.length < 2) return false;
+  if ('shutdown'.startsWith(first)) return false;   // 'shut' is not 'show'
+  return ['show', 'ping', 'traceroute', 'debug', 'undebug'].some(k => k.startsWith(first));
+}
+function hasCliError(linesOut) {
+  return linesOut.some(t => /^%/.test(t) && !/^% (SYS-5-RELOAD|Reoptimization|Target FEC|Network not in table|OSPF: Reference)/.test(t));
+}
+function compsOf(id, s) {
+  const f = FIX[id], out = {};
+  if (!f) return out;
+  for (const k of Object.keys(f.comps)) { try { out[k] = !!f.comps[k](s); } catch (e) { out[k] = false; } }
+  return out;
+}
+
+// Evaluate the fail rule after one submitted command
+function judgeAttempt(raw, before, linesOut, wonNow) {
+  if (!scene || !FIX[scene.id]) return;
+  if (wonNow) { fails = 0; updFails(); return; }
+  const after = compsOf(scene.id, st);
+  const progressed = Object.keys(after).some(k => after[k] && !before.comps[k]);
+  if (isDiag(raw)) return;   // plain show/ping/traceroute/debug: neither count nor reset
+  let wrong = false;
+  try { wrong = !!FIX[scene.id].wrong(st, raw, before.st); } catch (e) { wrong = false; }
+  if (progressed && !wrong) { fails = 0; updFails(); return; }
+  if (hasCliError(linesOut) || wrong) {
+    fails++;
+    updFails();
+    if (fails >= FAIL_LIMIT) openTheory(false);
+  }
+}
+
+// ---------- theory panel ----------
+function openTheory(fromMenu) {
+  if (!scene) return;
+  theoryOpen = true;
+  theoryShownAt = Date.now();
+  recOf(scene.id).blocked = true;
+  const body = $('theory-body');
+  while (body.firstChild) body.removeChild(body.firstChild);
+  const add = (tag, cls, text) => { const d = document.createElement(tag); d.className = cls; d.textContent = text; body.appendChild(d); return d; };
+  add('div', 'th-scene', DEPTS[scene.dept] + ' · ' + LEVELS[scene.level] + ': «' + scene.title + '»');
+  (scene.topics || []).forEach(tid => {
+    const tp = TOPICS[tid];
+    if (!tp) return;
+    add('h2', 'th-title', tp.title);
+    tp.paragraphs.forEach(p => add('p', 'th-p', p));
+    add('div', 'th-kc', 'Ключевые команды:');
+    const ul = document.createElement('ul');
+    ul.className = 'th-list';
+    tp.keyCommands.forEach(k => { const li = document.createElement('li'); li.textContent = k; ul.appendChild(li); });
+    body.appendChild(ul);
+  });
+  $('theory').style.display = '';
+  $('theory-body').scrollTop = 0;
+  input.blur();
+  $('theory-back').focus();
+}
+function closeTheory() {
+  if (!theoryOpen) return;
+  theoryOpen = false;
+  $('theory').style.display = 'none';
+  if (scene) {
+    const r = recOf(scene.id);
+    r.blocked = false;
+    fails = 0;
+    r.streak = 0;
+    // theory reading time does not count toward the scene timer
+    if (theoryShownAt) stats.start += Date.now() - theoryShownAt;
+  }
+  theoryShownAt = 0;
+  updFails();
+  if (scene && stats.active) { note('теория прочитана, счётчик ошибок сброшен. Продолжай с того же места.'); input.focus(); }
+}
+
 // ===================== wiring =====================
 input.addEventListener('keydown', e => {
   if (e.key !== 'Enter') return;
@@ -2079,6 +2552,12 @@ input.addEventListener('keydown', e => {
 
 // Global keys: menu shortcuts (1-3, Esc) and the hint key 'h' outside the input
 document.addEventListener('keydown', e => {
+  // theory panel: Enter / Esc close it; other keys are ignored while it is shown
+  if (theoryOpen) {
+    if (e.key === 'Enter' || e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); closeTheory(); }
+    else if (e.preventDefault && e.key !== 'Tab') e.preventDefault();
+    return;
+  }
   if (!stats.active) {
     if (/^[1-3]$/.test(e.key)) {
       if (e.preventDefault) e.preventDefault();
@@ -2098,7 +2577,7 @@ setInterval(() => {
 
 // Mobile fallback for autofocus: focus the input on the first tap inside a scene
 document.addEventListener('touchstart', () => {
-  if (stats.active && !touchFocused && document.activeElement !== input) { touchFocused = true; input.focus(); }
+  if (stats.active && !theoryOpen && !touchFocused && document.activeElement !== input) { touchFocused = true; input.focus(); }
 }, { passive: true });
 
 showMenu();
