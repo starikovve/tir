@@ -38,7 +38,7 @@
   <div class="qbtn" onclick="quickCmd('show vlan brief')">show vlan brief</div>
   <div class="qbtn" onclick="quickCmd('configure terminal')">configure terminal</div>
 </div>
-<div id="hint">Команды: show ip bgp summary | show interfaces status | show vlan brief | show ip route | configure terminal | ping &lt;ip&gt;</div>
+<div id="hint">Команды: show ip bgp summary | show interfaces status | show vlan brief | show ip route | configure terminal | ping &lt;ip&gt;<br>Сокращения поддерживаются: int, sh, conf t, wr</div>
 <script>
 const term = document.getElementById('terminal');
 const input = document.getElementById('cmd');
@@ -120,6 +120,21 @@ const commands = {
   'write memory'() { line('[OK]', 'ok'); },
   'reload'() { line('%SYS-5-RELOAD: Reload requested', 'warn'); setTimeout(()=>{location.href=location.href;},1500); }
 };
+// Resolve abbreviated input against command keys (IOS-style prefix matching):
+// every input token must be a prefix of the corresponding key token
+function resolveCommand(text) {
+  const toks = text.trim().toLowerCase().split(/\s+/);
+  const keys = Object.keys(commands);
+  const exact = keys.find(k => k === toks.join(' '));
+  if (exact) return { fn: commands[exact] };
+  const cands = keys.filter(k => {
+    const kt = k.split(' ');
+    return toks.length <= kt.length && toks.every((t, i) => kt[i].startsWith(t));
+  });
+  if (cands.length === 1) return { fn: commands[cands[0]] };
+  if (cands.length > 1) return { ambiguous: cands };
+  return null;
+}
 function unk(){ line('% Invalid input detected at \'^\' marker.', 'err'); }
 
 function checkWin() {
@@ -154,10 +169,13 @@ input.addEventListener('keydown', e => {
     if (state.mode!=='config') return unk();
     line('% interface context required', 'err'); return;
   }
-  m = raw.match(/^interface (\S+)/i);
-  if (m) {
+  // "interface <name>" with prefix matching on the keyword (int, inte, ...)
+  m = raw.match(/^(\S+)\s+(\S+)$/);
+  if (m && m[1].length >= 2 && 'interface'.startsWith(m[1].toLowerCase())) {
     if (state.mode!=='config') return unk();
-    state._iface = m[1]; promptEl.textContent = state.hostname+'(config-if)#'; line('interface ' + m[1], 'dim'); return;
+    const want = m[2].toLowerCase();
+    const ifName = Object.keys(state.interfaces).find(n => n.toLowerCase() === want) || m[2];
+    state._iface = ifName; promptEl.textContent = state.hostname+'(config-if)#'; line('interface ' + ifName, 'dim'); return;
   }
   if (raw.match(/^switchport (mode|trunk)/i)) {
     if (!state._iface) return unk();
@@ -165,8 +183,10 @@ input.addEventListener('keydown', e => {
   }
   if (raw === 'exit' && state._iface) { state._iface=null; promptEl.textContent=state.hostname+'(config)#'; return; }
 
-  const fn = commands[raw.toLowerCase()] || commands[raw];
-  if (fn) fn.call(state); else unk();
+  const res = resolveCommand(raw);
+  if (res && res.fn) res.fn.call(state);
+  else if (res && res.ambiguous) line('% Ambiguous command: "' + raw + '" (' + res.ambiguous.join(' | ') + ')', 'err');
+  else unk();
   stats.score = Math.max(0, stats.score - 2);
   checkWin();
   document.getElementById('score').textContent = 'очки: ' + stats.score;
