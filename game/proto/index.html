@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NETDRILL — прототип сцены 1</title>
+<style>
+  :root { --bg:#0d1117; --term:#00ff41; --dim:#3a4a3a; --warn:#ffb000; --err:#ff4444; --panel:#161b22; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--term); font-family:'Courier New',monospace; height:100vh; display:flex; flex-direction:column; }
+  header { background:var(--panel); border-bottom:1px solid var(--dim); padding:8px 16px; display:flex; justify-content:space-between; font-size:13px; }
+  #stats span { margin-right:18px; }
+  #terminal { flex:1; overflow-y:auto; padding:12px 16px; font-size:14px; line-height:1.45; white-space:pre-wrap; }
+  .out { color:var(--term); }
+  .dim { color:var(--dim); }
+  .warn { color:var(--warn); }
+  .err { color:var(--err); }
+  .ok { color:#4caf50; }
+  #inputline { display:flex; background:var(--panel); border-top:1px solid var(--dim); padding:8px 16px; }
+  #prompt { color:var(--term); margin-right:8px; white-space:pre; }
+  #cmd { background:transparent; border:none; color:var(--term); font-family:inherit; font-size:14px; flex:1; outline:none; }
+  #hint { font-size:12px; color:var(--dim); padding:4px 16px; }
+</style>
+</head>
+<body>
+<header>
+  <div>NETDRILL v0.1 — СЦЕНА 1: «Тихий пир» (BGP)</div>
+  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span></div>
+</header>
+<div id="terminal"></div>
+<div id="inputline"><span id="prompt">router#</span><input id="cmd" autocomplete="off" spellcheck="false" autofocus></div>
+<div id="hint">Команды: show ip bgp summary | show interfaces status | show vlan brief | show ip route | configure terminal | ping &lt;ip&gt;</div>
+<script>
+const term = document.getElementById('terminal');
+const input = document.getElementById('cmd');
+const promptEl = document.getElementById('prompt');
+const stats = { score: 0, hints: 3, start: Date.now(), solved: false };
+
+const state = {
+  hostname: 'CORE-MSK-01', mode: 'exec',
+  interfaces: {
+    'Gi0/0':   { ip:'10.0.0.1', mask:'255.255.255.252', vlan:null, up:true,  desc:'uplink-to-ISP' },
+    'Gi0/1':   { ip:'10.0.0.5', mask:'255.255.255.252', vlan:null, up:true,  desc:'to-EDGE-01' },
+    'Gi0/2':   { ip:null, mask:null, vlan:null, up:true, desc:'unused' },
+    'Te0/1':   { ip:null, mask:null, vlan:10, up:true, desc:'trunk-to-DIST' },
+  },
+  vlans: { 20:'OFFICE', 30:'SERVERS' },
+  bgp: {
+    as: 65001,
+    neighbors: {
+      '10.0.0.2': { remoteAS: 65099, state:'Idle', uptime:'never', desc:'ISP-PEER' },
+      '10.0.0.6': { remoteAS: 65002, state:'Established', uptime:'2d14h', desc:'EDGE-01' }
+    },
+    routes_received: 0
+  },
+  routes: [
+    { net:'0.0.0.0/0', via:'10.0.0.2', proto:'BGP', age:'2d' },
+    { net:'10.0.0.4/30', via:'connected', proto:'direct', age:'-' },
+    { net:'10.0.0.0/30', via:'connected', proto:'direct', age:'-' },
+  ]
+};
+
+function line(text, cls='out') {
+  const d = document.createElement('div'); d.className = cls; d.textContent = text;
+  term.appendChild(d); term.scrollTop = term.scrollHeight;
+}
+function banner() {
+  line('Cisco IOS Software, C2960 Software (C2960-LANBASEK9-M), Version 15.0(2)SE4', 'dim');
+  line('Technical Support: http://www.cisco.com/techsupport', 'dim');
+  line('Compiled Tue 26-Feb-13 02:29 by prod_rel_team', 'dim');
+  line('', 'dim');
+  line(state.hostname + ' uptime is 14 weeks, 2 days, 6 hours, 11 minutes', 'dim');
+  line('', 'dim');
+}
+
+const commands = {
+  'show ip bgp summary'() {
+    line('BGP router identifier 10.0.0.1, local AS number 65001', 'dim');
+    line('Neighbor        V    AS MsgRcvd MsgSent   TblVer  InQ OutQ Up/Down  State/PfxRcd', 'dim');
+    for (const [ip, n] of Object.entries(state.bgp.neighbors)) {
+      const st = n.state === 'Established' ? 'Estab' : n.state;
+      line(ip.padEnd(15) + '4 ' + String(n.remoteAS).padEnd(6) + '12'.padEnd(8) + '10'.padEnd(8) + '4'.padEnd(8) + '0'.padEnd(5) + '0'.padEnd(5) + n.uptime.padEnd(9) + st.padEnd(12) + (n.state==='Established'?state.bgp.routes_received:0));
+    }
+  },
+  'show interfaces status'() {
+    line('Port      Name               Status       Vlan       Duplex  Speed Type', 'dim');
+    for (const [name, i] of Object.entries(state.interfaces)) {
+      line(name.padEnd(10) + (i.desc||'').padEnd(19) + (i.up?'connected':'notconnect').padEnd(13) + String(i.vlan||'trunk').padEnd(11) + 'full'.padEnd(8) + '1000'.padEnd(6) + '10/100/1000BaseTX', 'dim');
+    }
+  },
+  'show vlan brief'() {
+    line('VLAN Name                             Status    Ports', 'dim');
+    for (const [id, name] of Object.entries(state.vlans)) {
+      line(String(id).padEnd(5) + name.padEnd(33) + 'active'.padEnd(10) + 'Te0/1', 'dim');
+    }
+    line('10   ????                           active'.padEnd(48) + 'Te0/1', 'warn');
+  },
+  'show ip route'() {
+    line('Codes: C - connected, S - static, B - BGP', 'dim');
+    for (const r of state.routes) {
+      line((r.net + ' ').padEnd(18) + 'is ' + (r.via==='connected'?'directly connected':'variably subnetted'), 'dim');
+      line('                 ' + r.via.padEnd(16) + r.net, 'dim');
+    }
+  },
+  'ping 10.0.0.2'() { line('.....'); line('Success rate is 0 percent (0/5)', 'err'); },
+  'configure terminal'() { state.mode='config'; promptEl.textContent = state.hostname+'(config)#'; line('Enter configuration commands, one per line. End with CNTL/Z.', 'dim'); },
+  'router bgp 65001'() { if(state.mode!=='config') return unk(); line('% BGP: Local AS already 65001', 'dim'); },
+  'neighbor 10.0.0.2 remote-as 65099'() { if(state.mode!=='config') return unk(); line('% Neighbor 10.0.0.2 remote-as 65099', 'dim'); },
+  'exit'() { if(state.mode==='config'){ state.mode='exec'; promptEl.textContent=state.hostname+'#'; } },
+  'end'() { state.mode='exec'; promptEl.textContent=state.hostname+'#'; },
+  'write memory'() { line('[OK]', 'ok'); },
+  'reload'() { line('%SYS-5-RELOAD: Reload requested', 'warn'); setTimeout(()=>{location.href=location.href;},1500); }
+};
+function unk(){ line('% Invalid input detected at \\'^\\' marker.', 'err'); }
+
+function checkWin() {
+  if (state.vlans[10] && state.interfaces['Te0/1'].vlan===10 && state.bgp.neighbors['10.0.0.2'].state==='Established') {
+    stats.solved = true;
+    const t = Math.floor((Date.now()-stats.start)/1000);
+    line('', 'ok'); line('*** INCIDENT RESOLVED ***', 'ok');
+    line('BGP-сосед 10.0.0.2 (ISP) поднят. VLAN 10 восстановлен на транке Te0/1.', 'ok');
+    line('Время: ' + t + ' сек. Очки: ' + stats.score + '. Подсказок потрачено: ' + (3-stats.hints) + '.', 'ok');
+    line('Root cause: VLAN 10 был в allowed-листе транка, но не существовал в базе VLAN.', 'warn');
+  }
+}
+
+input.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const raw = input.value.trim(); input.value = '';
+  if (!raw) return;
+  line((state.mode==='config'?state.hostname+'(config)':state.hostname) + '# ' + raw, 'dim');
+
+  let m = raw.match(/^vlan\s+(\d+)(?:\s+name\s+(.+))?$/i);
+  if (m) {
+    if (state.mode!=='config') return unk();
+    const id = +m[1], name = m[2] || ('VLAN'+id);
+    state.vlans[id] = name;
+    line('%VLAN ' + id + ' добавлен', 'ok');
+    stats.score += 50;
+    if (id===10) { stats.score += 100; line('VLAN 10 создан — но Te0/1 ещё не в нём', 'warn'); }
+    checkWin(); return;
+  }
+  m = raw.match(/^switchport trunk allowed vlan add (\d+)/i);
+  if (m) {
+    if (state.mode!=='config') return unk();
+    line('% interface context required', 'err'); return;
+  }
+  m = raw.match(/^interface (\S+)/i);
+  if (m) {
+    if (state.mode!=='config') return unk();
+    state._iface = m[1]; promptEl.textContent = state.hostname+'(config-if)#'; line('interface ' + m[1], 'dim'); return;
+  }
+  if (raw.match(/^switchport (mode|trunk)/i)) {
+    if (!state._iface) return unk();
+    line(raw, 'dim'); return;
+  }
+  if (raw === 'exit' && state._iface) { state._iface=null; promptEl.textContent=state.hostname+'(config)#'; return; }
+
+  const fn = commands[raw.toLowerCase()] || commands[raw];
+  if (fn) fn.call(state); else unk();
+  stats.score = Math.max(0, stats.score - 2);
+  checkWin();
+  document.getElementById('score').textContent = 'очки: ' + stats.score;
+});
+
+setInterval(() => {
+  if (stats.solved) return;
+  const t = Math.floor((Date.now()-stats.start)/1000);
+  const mm = String(Math.floor(t/60)).padStart(2,'0'), ss = String(t%60).padStart(2,'0');
+  document.getElementById('timer').textContent = mm + ':' + ss;
+}, 1000);
+
+document.addEventListener('keydown', e => {
+  if (e.key==='h' && !e.ctrlKey && document.activeElement!==input) {
+    if (stats.hints<=0) { line('Подсказки кончились.', 'err'); return; }
+    stats.hints--; document.getElementById('hints').textContent='подсказки: '+stats.hints;
+    line('ПОДСКАЗКА: посмотри show vlan brief — что-то не так с VLAN 10 на Te0/1.', 'warn');
+    stats.score -= 30; document.getElementById('score').textContent='очки: '+stats.score;
+  }
+});
+
+banner();
+line('Инцидент: провайдер (AS 65099) недоступен. BGP-сосед 10.0.0.2 в состоянии Idle.', 'warn');
+line('Ping до 10.0.0.2 — 0%. Соседу EDGE-01 (10.0.0.6) — Established. Ищи root cause.', 'warn');
+line('Нажми h для подсказки (3 шт).', 'dim');
+input.focus();
+</script>
+</body>
+</html>
