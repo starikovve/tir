@@ -120,7 +120,7 @@ const commands = {
   'write memory'() { line('[OK]', 'ok'); },
   'reload'() { line('%SYS-5-RELOAD: Reload requested', 'warn'); setTimeout(()=>{location.href=location.href;},1500); }
 };
-function unk(){ line('% Invalid input detected at \\'^\\' marker.', 'err'); }
+function unk(){ line('% Invalid input detected at \'^\' marker.', 'err'); }
 
 function checkWin() {
   if (state.vlans[10] && state.interfaces['Te0/1'].vlan===10 && state.bgp.neighbors['10.0.0.2'].state==='Established') {
