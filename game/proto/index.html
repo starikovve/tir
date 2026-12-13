@@ -71,6 +71,54 @@
   .qz-btn.main { border-color:var(--term); }
   .qz-btn:focus, .qz-btn:hover { background:#262d36; outline:2px solid var(--term); }
   .thhelp { font-size:12px; color:var(--dim); margin-top:10px; }
+  /* lecture */
+  .lc-prog { color:var(--warn); font-size:13px; margin:8px 0 2px; }
+  .lc-toc { list-style:none; margin:4px 0 10px; padding:0; }
+  .lc-tocb { display:block; width:100%; text-align:left; background:transparent; border:1px solid transparent; color:var(--dim); font-family:inherit; font-size:13px; padding:5px 8px; border-radius:4px; cursor:pointer; }
+  .lc-tocb.ok { color:#4caf50; }
+  .lc-tocb.cur { color:var(--term); border-color:var(--dim); }
+  .lc-tocb:disabled { cursor:default; opacity:0.6; }
+  .lc-tocb:focus:not(:disabled), .lc-tocb:hover:not(:disabled) { border-color:var(--term); outline:none; }
+  .lc-h { font-size:15px; color:var(--warn); margin:10px 0 6px; }
+  .lc-gloss { margin:6px 0; font-size:13px; line-height:1.45; }
+  .lc-gloss dt { color:var(--term); font-weight:bold; margin-top:6px; }
+  .lc-gloss dd { margin-left:16px; }
+  .thtools { margin:0 0 8px; }
+  .tbtn-tool { margin:0 6px 6px 0; }
+  .tbtn.t-lec { border-left:3px solid var(--warn); }
+  .tbtn.t-passed.t-lec { border-left-color:#4caf50; }
+  /* overlays: command reference + IP calculator */
+  .ovl { position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(13,17,23,0.98); z-index:70; overflow-y:auto; padding:16px; }
+  .ovbox { max-width:1040px; margin:0 auto; background:var(--panel); border:1px solid var(--term); border-radius:8px; padding:16px 18px; }
+  .ovhead { display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:18px; color:var(--warn); margin-bottom:8px; }
+  .ovnote { font-size:12px; color:var(--dim); margin:4px 0 8px; line-height:1.4; }
+  .ovin { background:#0d1117; border:1px solid var(--dim); color:var(--term); font-family:inherit; font-size:14px; padding:8px 10px; border-radius:4px; width:100%; max-width:420px; margin:4px 0 8px; }
+  .ovin:focus { border-color:var(--term); outline:none; }
+  .ovlbl { display:block; font-size:12px; color:var(--warn); margin-top:6px; }
+  .rf-tab { background:#21262d; border:1px solid var(--dim); color:var(--term); font-family:inherit; font-size:13px; padding:6px 10px; margin:0 6px 6px 0; border-radius:4px; cursor:pointer; }
+  .rf-tab.cur { border-color:var(--warn); color:var(--warn); }
+  .rf-tab:focus, .rf-tab:hover { outline:2px solid var(--term); }
+  .rf-tbl, .cc-tbl { border-collapse:collapse; width:100%; font-size:13px; line-height:1.4; }
+  .rf-tbl th, .rf-tbl td, .cc-tbl th, .cc-tbl td { border:1px solid #2a3a2a; padding:6px 8px; text-align:left; vertical-align:top; }
+  .rf-tbl th, .cc-tbl th { color:var(--warn); font-weight:normal; }
+  .rf-tbl td span, .cc-tbl td { white-space:pre-line; }
+  .rf-c, .rf-ex { font-family:'Courier New',monospace; }
+  .rf-ex { color:#9fd8a8; }
+  .rf-fam { display:inline-block; font-size:11px; color:#0d1117; background:var(--term); border-radius:3px; padding:0 4px; margin-right:6px; }
+  .rf-chk { display:block; font-size:11px; color:var(--warn); margin-top:3px; }
+  .cc-tbl { max-width:640px; }
+  .cc-tbl td { font-family:'Courier New',monospace; word-break:break-all; }
+  @media (max-width: 600px) {
+    .ovl { padding:6px; } .ovbox { padding:10px; } .ovhead { font-size:15px; }
+    .rf-tbl thead { display:none; }
+    .rf-tbl, .rf-tbl tbody, .rf-tbl tr, .rf-tbl td { display:block; width:100%; }
+    .rf-tbl tr { border:1px solid var(--dim); border-radius:6px; margin:0 0 8px; padding:4px 0; }
+    .rf-tbl td { border:none; padding:3px 8px; }
+    .rf-tbl td::before { content:attr(data-label); display:block; font-size:11px; color:var(--warn); }
+    .cc-tbl { font-size:12px; } .cc-tbl th { width:38%; }
+    .ovin { font-size:16px; max-width:none; }
+    .hbtn { padding:5px 8px; margin-top:4px; }
+  }
   @media (max-width: 600px) { #quiz { padding:8px; } .thbox { padding:12px; } .thhead { font-size:18px; } .th-p, .qz-q { font-size:13px; } .qz-opt { font-size:14px; padding:12px 10px; } .qz-btn { display:block; width:100%; margin:8px 0 0; font-size:16px; padding:12px; } .tbtn { font-size:12px; } }
   @media (max-width: 600px) { #cmd { font-size: 16px; } header { font-size: 11px; flex-direction: column; align-items:flex-start; } #stats span { margin-right: 8px; } #hint { font-size: 10px; } #terminal { padding: 8px; font-size: 12px; } #menu { padding:10px; } .mbtn { font-size:13px; padding:12px 10px; } }
   @media (min-width: 600px) { #quick { display: none; } }
@@ -78,18 +126,18 @@
 </head>
 <body>
 <header>
-  <div id="title">NETDRILL v0.4 — меню</div>
-  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
+  <div id="title">NETDRILL v0.5 — меню</div>
+  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="refbtn" class="hbtn" type="button" onclick="openRef()">Справочник команд</button> <button id="calcbtn" class="hbtn" type="button" onclick="openCalc()">IP-калькулятор</button> <button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
 </header>
 <div id="menu">
   <div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div>
   <div id="menu-theory">
-    <div class="msub">Шаг 1. Теория — обязательна перед практикой · <span id="theory-count">теория: 0/14</span></div>
-    <div class="mrule">Каждая тема: конспект + квиз (5–6 вопросов, по одному). Тема пройдена, только если ответить верно на все вопросы; при ошибке покажем правильный ответ и пояснение, и квиз начнётся заново.</div>
+    <div class="msub">Шаг 1. Теория: лекция → квиз по каждой теме · <span id="theory-count">квизов: 0/14</span></div>
+    <div class="mrule">Каждая тема: лекция (2–5 разделов, после каждого — контрольный вопрос; следующий раздел открывается после верного ответа, есть глоссарий) → квиз (5–6 вопросов). Квиз открывается после лекции и пройден, только если ответить верно на все вопросы подряд.</div>
     <div id="topic-list"></div>
   </div>
   <div id="menu-dept">
-    <div class="msub">Шаг 2. Практика — <span id="practice-state" class="mst block">закрыта</span></div>
+    <div class="msub">Шаг 2. Практика — сцена открывается, когда пройдены квизы её тем · <span id="practice-state" class="mst block">открыто сцен: 0/9</span></div>
     <div id="menu-msg" class="mmsg"></div>
     <button class="mbtn" id="dept-0" type="button" onclick="pickDept(0)">1. Транспортная сеть
 MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики
@@ -104,6 +152,7 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
   </div>
   <div id="menu-level" style="display:none">
     <div class="msub" id="menu-dept-title">Практика — выбери сложность</div>
+    <div id="level-msg" class="mmsg"></div>
     <button class="mbtn" id="lvl-easy" type="button" onclick="pickLevel('easy')"><span class="lvl-label" id="lvl-label-easy"></span>
 <span class="mst new" id="lvl-st-easy"></span></button>
     <button class="mbtn" id="lvl-medium" type="button" onclick="pickLevel('medium')"><span class="lvl-label" id="lvl-label-medium"></span>
@@ -112,14 +161,40 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
 <span class="mst new" id="lvl-st-hard"></span></button>
     <button class="mbtn back" id="lvl-back" type="button" onclick="menuBack()">← Назад к отделам</button>
   </div>
-  <div class="mhelp">Клавиатура: t — следующая непройденная тема, 1–3 — отдел/сложность (после теории), Esc — назад, Tab/Enter — по кнопкам. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (темы и статусы сцен) сохраняется в этом браузере; незавершённый инцидент — только до перезагрузки страницы.</div>
+  <div class="mhelp">Клавиатура: t — следующая непройденная тема, 1–3 — отдел/сложность, Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Справочник команд и IP-калькулятор — кнопки вверху, доступны всегда; Esc закрывает. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется в этом браузере; незавершённый инцидент и место в лекции — только до перезагрузки страницы.</div>
 </div>
 <div id="quiz" role="dialog" aria-modal="true" style="display:none">
   <div class="thbox">
-    <div class="thhead">Теория и квиз</div>
+    <div class="thhead">Лекция и квиз</div>
     <div class="thtodo">TODO: черновик, заменить на материал уровня Cisco NetAcad</div>
+    <div class="thtools"><button class="hbtn tbtn-tool" type="button" onclick="openRef()">Справочник команд</button><button class="hbtn tbtn-tool" type="button" onclick="openCalc()">IP-калькулятор</button></div>
     <div id="quiz-body"></div>
-    <div class="thhelp">Клавиатура: 1–4 — выбрать ответ, Enter — далее, Esc — назад.</div>
+    <div class="thhelp">Клавиатура: 1–4 — выбрать ответ, Enter — далее, ←/→ — разделы лекции, g — глоссарий, Esc — назад.</div>
+  </div>
+</div>
+<div id="ref" class="ovl" role="dialog" aria-modal="true" aria-label="Справочник команд" style="display:none">
+  <div class="ovbox">
+    <div class="ovhead"><span>Справочник команд · <span id="ref-vendor">Cisco IOS / IOS-XE</span></span><button class="hbtn" type="button" onclick="closeRef()">Закрыть (Esc)</button></div>
+    <div class="ovnote">Синтаксис сверен с документацией производителей. Строки с пометкой «проверить через ?» не подтверждены — проверь на своей версии ПО встроенной справкой (?). Адреса и AS — документационные (192.0.2.x, 198.51.100.x, AS 64500–64511).</div>
+    <div id="ref-tabs" role="tablist"></div>
+    <div id="ref-note" class="ovnote"></div>
+    <label class="ovlbl" for="ref-q">Фильтр (команда, описание, пример)</label>
+    <input id="ref-q" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="например: bgp, vlan, trust">
+    <div id="ref-count" class="ovnote"></div>
+    <div id="ref-table"></div>
+  </div>
+</div>
+<div id="calc" class="ovl" role="dialog" aria-modal="true" aria-label="IP-калькулятор" style="display:none">
+  <div class="ovbox">
+    <div class="ovhead"><span>IP-калькулятор (IPv4)</span><button class="hbtn" type="button" onclick="closeCalc()">Закрыть (Esc)</button></div>
+    <label class="ovlbl" for="calc-ip">IP-адрес — можно сразу с маской: 192.0.2.10/24 или 192.0.2.10 255.255.255.0</label>
+    <input id="calc-ip" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="decimal" placeholder="192.0.2.10/24">
+    <label class="ovlbl" for="calc-mask">Маска, если не указана в адресе: /24, 24 или 255.255.255.0</label>
+    <input id="calc-mask" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="decimal" placeholder="255.255.255.0">
+    <div><button id="calc-go" class="qz-btn main" type="button" onclick="runCalc()">Рассчитать (Enter)</button></div>
+    <div id="calc-err" class="qz-bad" role="alert"></div>
+    <div id="calc-out"></div>
+    <div class="ovnote">Wildcard-маска на вход не принимается — калькулятор показывает её в результате. /31 считается по RFC 3021 (два адреса-хоста), /32 — один адрес.</div>
   </div>
 </div>
 <div id="game" style="display:none">
@@ -130,7 +205,7 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
 </div>
 <script>
 'use strict';
-// ===================== NETDRILL v0.4 engine =====================
+// ===================== NETDRILL v0.5 engine =====================
 // Generic CLI engine: scenes are data objects, the engine handles modes,
 // IOS-style prefix resolution, scoring, hints, timer and the start menu.
 // Output is always written via textContent (never innerHTML).
@@ -371,7 +446,8 @@ function submit(raw) {
   stats.score = Math.max(0, stats.score - 2);
   const wasSolved = stats.solved;
   if (!stats.solved && scene.checkWin(st)) win();
-  if (!wasSolved) judgeAttempt(raw, before, term.children.slice(outFrom).map(d => d.textContent), stats.solved);
+  // Array.from: term.children is a live HTMLCollection in browsers (no slice/map); fixed in v0.5
+  if (!wasSolved) judgeAttempt(raw, before, Array.from(term.children).slice(outFrom).map(d => d.textContent), stats.solved);
   updStats();
 }
 function win() {
@@ -429,13 +505,13 @@ function startScene(id, keepTerm) {
   if (!keepTerm) while (term.firstChild) term.removeChild(term.firstChild);
   stats.score = 0; stats.hints = 3; stats.start = Date.now(); stats.solved = false; stats.active = true;
   const cur = prog.scenes[id];
-  if (cur.status === 'new' || (cur.status === 'blocked' && prog.topics[cur.topic] === 'passed')) setSceneStatus(id, 'progress');
+  if (cur.status === 'new' || (cur.status === 'blocked' && prog.topics[cur.topic].quiz === 'passed')) setSceneStatus(id, 'progress');
   fails = 0; failTopics = [];
   touchFocused = false;
   $('menu').style.display = 'none';
   $('game').style.display = '';
   $('menubtn').style.display = '';
-  $('title').textContent = 'NETDRILL v0.4 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
+  $('title').textContent = 'NETDRILL v0.5 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
   $('hintcmds').textContent = 'Команды: ' + sc.help.join(' | ') + ' | configure terminal';
   $('timer').textContent = '00:00';
   buildQuick();
@@ -466,44 +542,43 @@ function showMenu() {
   $('game').style.display = 'none';
   $('menu').style.display = '';
   $('menubtn').style.display = 'none';
-  $('title').textContent = 'NETDRILL v0.4 — меню';
+  $('title').textContent = 'NETDRILL v0.5 — меню';
   $('fails').style.display = 'none';
   menuBack();
   renderMenuStatus();
 }
-// Practice gate: departments and levels open only with all 14 topics passed
+// Practice gate (v0.5): departments are always open; each scene opens when the quizzes of its own
+// topics (SCENE_TOPICS) are passed. The level step shows required / missing topics per scene.
 function pickDept(i) {
   if (!DEPTS[i]) return;
-  if (!practiceUnlocked()) { lockedMsg(); return; }
   menuDept = i;
   $('menu-theory').style.display = 'none';
   $('menu-dept').style.display = 'none';
   $('menu-level').style.display = '';
+  $('level-msg').textContent = '';
   $('menu-dept-title').textContent = 'Практика · ' + DEPTS[i] + ' — выбери сложность';
-  LEVEL_ORDER.forEach((lv, n) => {
-    const sc = SCENES.find(x => x.dept === i && x.level === lv);
-    $('lvl-label-' + lv).textContent = (n + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb;
-  });
   renderMenuStatus();
   $('lvl-easy').focus();
 }
 // Status next to each scene: не начата / в процессе / заблокирована теорией / пройдена
 const STATUS_CLS = { 'не начата': 'new', 'в процессе': 'prog', 'заблокирована теорией': 'block', 'пройдена': 'done' };
-function setStatusEl(el, text) { el.textContent = '— ' + text; el.className = 'mst ' + STATUS_CLS[text]; }
+function setStatusEl(el, text, cls) { el.textContent = '— ' + text; el.className = 'mst ' + (cls || STATUS_CLS[text]); }
 function pickLevel(lv) {
   if (menuDept === null || quizOpen) return;
-  if (!practiceUnlocked()) { menuBack(); lockedMsg(); return; }
   const sc = SCENES.find(x => x.dept === menuDept && x.level === lv);
-  if (sc) startScene(sc.id);
+  if (!sc) return;
+  if (!sceneUnlocked(sc.id)) { lockedMsg(sc.id); return; }
+  startScene(sc.id);
 }
 function menuBack() {
   menuDept = null;
   $('menu-level').style.display = 'none';
   $('menu-theory').style.display = '';
   $('menu-dept').style.display = '';
-  if (typeof practiceUnlocked === 'function' && !practiceUnlocked() && nextOpenTopic()) { const b = $('topic-' + nextOpenTopic()); if (b && b.focus) b.focus(); }
+  if (typeof openSceneCount === 'function' && !openSceneCount() && nextOpenTopic()) { const b = $('topic-' + nextOpenTopic()); if (b && b.focus) b.focus(); }
   else $('dept-0').focus();
 }
+
 
 // ===================== SCENES =====================
 // Scene: { id, dept, level, title, blurb, banner, intro, help, quick, hints,
@@ -2172,7 +2247,7 @@ SCENES.push({
   ],
 });
 
-// ===================== theory gate + quizzes (v0.4) =====================
+// ===================== theory: lectures + quizzes + per-scene gate (v0.5) =====================
 // FLOW: theory first. The menu lists 14 topics; each topic = draft theory text + a multiple-choice
 // quiz (one question at a time). Practice (all 9 scenes) unlocks only when all 14 quizzes are passed.
 // During practice, 3 consecutive fails send the user back to the quiz of one specific topic
@@ -2460,6 +2535,273 @@ shuffleQuiz();
 // Theory topics in the order the menu shows them (ids are the TOPICS keys, no renames needed)
 const TOPIC_ORDER = ['vlan-svi', 'bgp-prefix-limit', 'bgp-rr', 'bgp-aspath-filter', 'mpls-ldp', 'igp-metrics', 'sr-mpls', 'rsvp-te', 'ospf-mtu', 'port-security', 'hsrp-tracking', 'trunks', 'stp-root-guard', 'dhcp-snooping'];
 
+// ---------- lectures (v0.5) ----------
+// TODO: draft lectures (NetAcad-style structure) built from the TOPICS drafts above and expanded.
+// Replace with full Cisco NetAcad-level material later. Format per topic:
+//   { sections: [{ title, paras: [...], cmds?: [...], cp: { q, o, a, e } }], glossary: [{ t, d }] }
+// Every section ends with one mini-checkpoint (cp) that must be answered correctly to continue.
+// Checkpoint options are shuffled deterministically like the quiz; tests read .a from data.
+const LECTURES = {
+  'vlan-svi': {
+    sections: [
+      { title: 'VLAN и база VLAN', paras: ['VLAN — логический широковещательный домен на коммутаторе: кадры одного VLAN не попадают в другой без маршрутизации. Порт доступа (access) принадлежит одному VLAN, транк 802.1Q переносит несколько VLAN с тегами.', 'VLAN существует, только если он есть в базе VLAN коммутатора: его создают командой vlan <id> в глобальной конфигурации или получают по VTP. Удаление VLAN из базы выключает все порты и интерфейсы, которые от него зависят.'], cmds: ['vlan 10', 'name ISP-HANDOFF', 'show vlan brief'],
+        cp: { q: 'Где должен быть VLAN, чтобы им можно было пользоваться на коммутаторе?', o: ['В базе VLAN коммутатора (создан командой vlan <id> или пришёл по VTP)', 'Только в описании интерфейса', 'В таблице маршрутизации', 'В конфигурации DHCP-сервера'], a: 0, e: 'Без записи в базе VLAN порты и SVI этого VLAN не работают.' } },
+      { title: 'SVI — L3-интерфейс VLAN', paras: ['SVI (interface Vlan<id>) даёт VLAN IP-адрес: через него коммутатор маршрутизирует трафик VLAN или держит сессии управляющих протоколов, например BGP с соседом в этой подсети.', 'Line protocol SVI поднимается, только если VLAN есть в базе, активен и хотя бы один порт VLAN — access-порт или транк, на котором VLAN разрешён, — находится в up/forwarding. Иначе SVI в down, и всё, что на нём держится, перестаёт работать.'], cmds: ['interface vlan 10', 'ip address 192.0.2.1 255.255.255.252', 'show ip interface brief'],
+        cp: { q: 'SVI Vlan10 настроен, но в состоянии down/down. Какое условие стоит проверить в первую очередь?', o: ['Задан ли description на SVI', 'Есть ли VLAN 10 в базе и активен ли он хотя бы на одном работающем порту', 'Включён ли CDP', 'Совпадает ли hostname с DNS-именем'], a: 1, e: 'SVI зависит от существования и активности своего VLAN.' } },
+      { title: 'Диагностика цепочки VLAN → транк → SVI → протокол', paras: ['Если не работает протокол поверх SVI (сосед BGP в Idle), иди снизу вверх: есть ли VLAN в базе (show vlan brief), разрешён ли он на транке (show interfaces trunk), в каком состоянии SVI (show ip interface brief) и только потом смотри настройки протокола.', 'Типичная ошибка — менять настройки BGP или сбрасывать сессию, когда причина на L2: сессия не поднимется, пока нет связности на уровне VLAN.'], cmds: ['show vlan brief', 'show interfaces trunk', 'show ip interface brief', 'show ip bgp summary'],
+        cp: { q: 'BGP-сосед в подсети SVI в Idle, а VLAN этого SVI отсутствует в базе. Что даст clear ip bgp?', o: ['Сессия поднимется после сброса', 'Ничего: пока VLAN нет и SVI в down, сессия не установится', 'Сбросит VLAN-базу', 'Поднимет SVI'], a: 1, e: 'Сначала нужно восстановить VLAN; сброс BGP причину не устраняет.' } },
+    ],
+    glossary: [
+      { t: 'VLAN', d: 'Логический широковещательный домен на коммутаторе, идентифицируется номером 1–4094.' },
+      { t: 'База VLAN', d: 'Список VLAN, существующих на коммутаторе (vlan <id> или VTP).' },
+      { t: 'Access-порт', d: 'Порт коммутатора, принадлежащий одному VLAN; кадры без тега.' },
+      { t: 'Транк 802.1Q', d: 'Порт, передающий кадры нескольких VLAN с тегом 802.1Q.' },
+      { t: 'SVI', d: 'Switch Virtual Interface, interface Vlan<id> — L3-интерфейс VLAN.' },
+      { t: 'Line protocol', d: 'Состояние протокола интерфейса (up/down) в show ip interface brief.' },
+    ],
+  },
+  'bgp-prefix-limit': {
+    sections: [
+      { title: 'Зачем ограничивать число префиксов', paras: ['Ошибка клиента или соседа (утечка полной таблицы, ошибочная редистрибуция) может прислать в десятки раз больше маршрутов, чем ожидалось, — это нагрузка на память и CPU и риск перенаправить чужой трафик.', 'neighbor <ip> maximum-prefix <max> [<порог %>] задаёт верхнюю границу числа префиксов от соседа и порог, после которого в журнал пишется предупреждение %BGP-4-MAXPFX.'], cmds: ['router bgp 64500', 'neighbor 198.51.100.2 maximum-prefix 500 80'],
+        cp: { q: 'Чем защищает neighbor X maximum-prefix?', o: ['От слишком большого числа маршрутов от соседа (утечки, ошибки редистрибуции)', 'От подбора пароля BGP', 'От потери пакетов на линке', 'От петель STP'], a: 0, e: 'Лимит ограничивает количество принимаемых от соседа префиксов.' } },
+      { title: 'Что происходит при превышении', paras: ['По умолчанию при превышении лимита BGP отправляет соседу NOTIFICATION 6/1 (Cease, Maximum Number of Prefixes Reached), разрывает сессию и оставляет её в Idle (PfxCt). Сама она не поднимется, пока её не сбросят вручную.', 'Опция warning-only оставляет сессию и только пишет предупреждения. Опция restart <мин> поднимает сессию автоматически через заданный интервал — если лимит всё ещё превышен, она снова разорвётся.'], cmds: ['show ip bgp summary', 'show ip bgp neighbors 198.51.100.2', 'show logging'],
+        cp: { q: 'В show ip bgp summary у соседа Idle (PfxCt). О чём говорит PfxCt?', o: ['О проблеме с паролем', 'Сессия разорвана из-за превышения лимита префиксов', 'Нет маршрута до соседа', 'Сосед в другой AS'], a: 1, e: 'PfxCt — Prefix Count: лимит maximum-prefix превышен.' } },
+      { title: 'Порядок исправления', paras: ['Сначала выясни, сколько префиксов сосед анонсирует и сколько договорено. Если рост легитимный — подними лимит (например, с запасом и порогом предупреждения 80%), если нет — пусть сосед исправит анонсы.', 'После изменения лимита сбрось сессию: clear ip bgp <ip>. Сброс без поднятия лимита бесполезен — сессия поднимется, получит те же префиксы и снова будет разорвана.'], cmds: ['neighbor 198.51.100.2 maximum-prefix 500 80', 'end', 'clear ip bgp 198.51.100.2'],
+        cp: { q: 'Лимит поднят. Что ещё нужно, чтобы сессия в Idle (PfxCt) поднялась без опции restart?', o: ['Ничего', 'Сбросить сессию вручную: clear ip bgp <ip>', 'Перезагрузить маршрутизатор', 'Удалить VLAN'], a: 1, e: 'Сессия, разорванная по лимиту, ждёт ручного сброса.' } },
+    ],
+    glossary: [
+      { t: 'maximum-prefix', d: 'Лимит числа префиксов, принимаемых от BGP-соседа.' },
+      { t: 'Порог (threshold)', d: 'Процент от лимита, после которого пишется предупреждение %BGP-4-MAXPFX.' },
+      { t: 'NOTIFICATION 6/1', d: 'BGP Cease, Maximum Number of Prefixes Reached — разрыв сессии по лимиту.' },
+      { t: 'Idle (PfxCt)', d: 'Состояние соседа после разрыва по лимиту префиксов.' },
+      { t: 'warning-only', d: 'Режим лимита: сессия не рвётся, пишется только предупреждение.' },
+      { t: 'restart <мин>', d: 'Автоматический подъём сессии через N минут после разрыва по лимиту.' },
+    ],
+  },
+  'bgp-rr': {
+    sections: [
+      { title: 'iBGP и правило split horizon', paras: ['Внутри одной AS маршрутизаторы обмениваются маршрутами по iBGP. Чтобы не было петель, маршрут, полученный по iBGP, не передаётся другим iBGP-соседям.', 'Из-за этого правила без дополнительных механизмов нужен full mesh — сессия между каждой парой маршрутизаторов AS, что плохо масштабируется: n·(n−1)/2 сессий.'],
+        cp: { q: 'Сколько iBGP-сессий нужно для full mesh из 5 маршрутизаторов?', o: ['5', '10', '20', '4'], a: 1, e: 'n·(n−1)/2 = 5·4/2 = 10.' } },
+      { title: 'Route reflector: клиенты и не-клиенты', paras: ['Route reflector (RR) нарушает split horizon по правилам: маршрут от клиента RR отражается всем — клиентам и не-клиентам; маршрут от не-клиента отражается только клиентам; маршруты от eBGP-соседей передаются всем.', 'Клиента объявляет RR: neighbor <ip> route-reflector-client. Сам клиент о своей роли не знает и настраивается как обычный iBGP-сосед. Для защиты от петель RR добавляет атрибуты ORIGINATOR_ID и CLUSTER_LIST.'], cmds: ['router bgp 64500', 'neighbor 192.0.2.12 route-reflector-client'],
+        cp: { q: 'RR получил маршрут от клиента PE1. Получит ли его не-клиент PE3?', o: ['Нет, не-клиентам ничего не отражается', 'Да: маршрут от клиента отражается всем', 'Только если PE3 в другой AS', 'Только после clear ip bgp'], a: 1, e: 'От клиента — всем; ограничение есть только для маршрутов от не-клиентов.' } },
+      { title: 'Диагностика RR', paras: ['Если маршрут есть на RR, но не доходит до PE, проверь роли соседей: show ip bgp neighbors <ip> (строка Route-Reflector Client) и что RR реально анонсирует: show ip bgp neighbors <ip> advertised-routes.', 'Частая ошибка — два PE настроены как обычные iBGP-соседи RR: маршруты одного не попадают к другому, хотя оба видят RR.'], cmds: ['show ip bgp neighbors 192.0.2.12', 'show ip bgp neighbors 192.0.2.13 advertised-routes'],
+        cp: { q: 'Какая команда покажет, какие маршруты RR отправляет конкретному PE?', o: ['show ip bgp neighbors <ip> advertised-routes', 'show ip route summary', 'show ip bgp regexp ^$', 'show running-config | include bgp'], a: 0, e: 'advertised-routes показывает анонсы RR этому соседу.' } },
+    ],
+    glossary: [
+      { t: 'iBGP', d: 'BGP-сессия между маршрутизаторами одной AS.' },
+      { t: 'Full mesh', d: 'Сессии iBGP между каждой парой маршрутизаторов AS.' },
+      { t: 'Route reflector (RR)', d: 'iBGP-маршрутизатор, отражающий маршруты по правилам клиент/не-клиент.' },
+      { t: 'RR-клиент', d: 'iBGP-сосед, объявленный на RR командой route-reflector-client.' },
+      { t: 'ORIGINATOR_ID', d: 'Атрибут с router-id источника маршрута внутри AS; защищает от петель отражения.' },
+      { t: 'CLUSTER_LIST', d: 'Список cluster-id RR, через которые прошёл маршрут; защищает от петель между RR.' },
+    ],
+  },
+  'bgp-aspath-filter': {
+    sections: [
+      { title: 'AS-path и регулярные выражения', paras: ['AS-path — список AS, через которые прошёл маршрут; при передаче eBGP-соседу AS отправителя добавляется слева. Пустой AS-path — маршрут порождён в своей AS.', 'ip as-path access-list <n> permit|deny <regex> сравнивает AS-path с регулярным выражением: ^ — начало, $ — конец, _ — разделитель (начало, конец, пробел, запятая), .* — что угодно. Пример: _64511$ — маршрут порождён в AS 64511.'], cmds: ['ip as-path access-list 10 permit ^64511$', 'show ip as-path-access-list'],
+        cp: { q: 'Что описывает выражение _64511$?', o: ['Маршруты, порождённые в AS 64511 (последняя AS в пути)', 'Маршруты, прошедшие через AS 64511 первой', 'Только пустой AS-path', 'Маршруты с next-hop 64511'], a: 0, e: 'Последняя AS в пути — источник маршрута; $ — конец строки.' } },
+      { title: 'Применение фильтра к соседу', paras: ['Фильтр применяется к соседу командой neighbor <ip> filter-list <n> in|out. Строки проверяются сверху вниз до первого совпадения; в конце — неявный deny, поэтому список из одной строки permit ^$ отбрасывает всё, кроме локальных маршрутов.', 'Чтобы разрешить ещё и маршруты клиента, добавь строку, например permit ^64512$. Порядок и полнота списка важнее отдельных строк.'], cmds: ['router bgp 64500', 'neighbor 192.0.2.12 filter-list 10 in'],
+        cp: { q: 'Список as-path access-list 10 содержит только permit ^$. Что будет с маршрутом с AS-path 64512?', o: ['Будет принят', 'Будет отброшен неявным deny', 'Будет принят с пониженным приоритетом', 'Фильтр не применяется к таким маршрутам'], a: 1, e: 'Совпадения нет — срабатывает неявный deny в конце списка.' } },
+      { title: 'Soft refresh после изменения политики', paras: ['Изменение входного фильтра не пересматривает маршруты, уже полученные от соседа. Чтобы применить новую политику, нужен soft refresh: clear ip bgp <ip> soft in — сосед повторно присылает маршруты (route refresh), сессия не рвётся.', 'Проверка результата: show ip bgp <prefix> и show ip bgp regexp <regex> — какие маршруты теперь в таблице.'], cmds: ['clear ip bgp 192.0.2.12 soft in', 'show ip bgp regexp ^64512$'],
+        cp: { q: 'Чем clear ip bgp <ip> soft in лучше жёсткого сброса для применения нового фильтра?', o: ['Он сбрасывает все соседства', 'Маршруты запрашиваются заново без разрыва сессии', 'Он отключает фильтр', 'Он удаляет AS-path'], a: 1, e: 'Soft refresh применяет политику без потери сессии.' } },
+    ],
+    glossary: [
+      { t: 'AS-path', d: 'Атрибут BGP: последовательность AS, через которые прошёл маршрут.' },
+      { t: 'as-path access-list', d: 'Список регулярных выражений для фильтрации по AS-path.' },
+      { t: 'filter-list', d: 'Применение as-path access-list к соседу (in/out).' },
+      { t: 'Неявный deny', d: 'Запрет всего, что не совпало ни с одной строкой списка.' },
+      { t: 'Soft refresh', d: 'Повторная обработка маршрутов соседа без разрыва сессии (route refresh).' },
+    ],
+  },
+  'mpls-ldp': {
+    sections: [
+      { title: 'Пересылка по меткам', paras: ['MPLS пересылает пакеты по меткам. Входной PE навешивает стек меток: транспортную (до выходного PE) и, для L3VPN, сервисную VPN-метку. P-маршрутизаторы смотрят только на верхнюю метку и меняют её (swap).', 'Предпоследний маршрутизатор часто снимает транспортную метку (PHP, implicit-null), и выходной PE видит сразу VPN-метку.'],
+        cp: { q: 'Какую метку видит выходной PE при PHP в L3VPN?', o: ['Только транспортную', 'VPN (сервисную) метку — транспортную снял предпоследний узел', 'Никакой, только IP-заголовок', 'Метку LDP-сессии'], a: 1, e: 'При PHP транспортная метка снимается на предпоследнем хопе.' } },
+      { title: 'LDP: раздача транспортных меток', paras: ['LDP раздаёт метки для FEC — обычно префиксов loopback из таблицы IGP. Сессия LDP строится между соседями, если на интерфейсе включён mpls ip (или mpls ldp autoconfig в OSPF/IS-IS).', 'Нет LDP на одном линке — нет метки от соседа за этим линком: в show mpls forwarding-table для удалённого PE видно «No Label», и VPN-пакет уходит без транспортной метки и теряется.'], cmds: ['interface Te0/2', 'mpls ip', 'router ospf 1', 'mpls ldp autoconfig'],
+        cp: { q: 'Какой командой включить LDP на всех интерфейсах, где работает OSPF-процесс?', o: ['mpls ip в глобальной конфигурации', 'mpls ldp autoconfig в router ospf', 'ip ospf mpls на loopback', 'mpls traffic-eng tunnels'], a: 1, e: 'autoconfig включает LDP на интерфейсах IGP-процесса.' } },
+      { title: 'Диагностика транспорта меток', paras: ['Симптом «IGP в порядке, ping по IP проходит, VPN не работает» указывает на транспорт меток. Проверяй: show mpls ldp neighbor (со всеми ли соседями есть сессия), show mpls interfaces (где включён LDP), show mpls forwarding-table <prefix> (есть ли исходящая метка).', 'ping mpls ipv4 <prefix/len> проверяет сам LSP и показывает, где он рвётся.'], cmds: ['show mpls ldp neighbor', 'show mpls interfaces', 'show mpls forwarding-table 10.255.1.3 32', 'ping mpls ipv4 10.255.1.3/32'],
+        cp: { q: 'Что показывает show mpls interfaces?', o: ['На каких интерфейсах включён MPLS/LDP', 'Таблицу BGP', 'Соседей OSPF', 'Состояние VRRP'], a: 0, e: 'Список интерфейсов с MPLS и протоколом раздачи меток.' } },
+    ],
+    glossary: [
+      { t: 'Метка (label)', d: '20-битное значение в MPLS-заголовке, по которому пересылается пакет.' },
+      { t: 'FEC', d: 'Forwarding Equivalence Class — группа пакетов, пересылаемых одинаково (например, к одному префиксу).' },
+      { t: 'LDP', d: 'Label Distribution Protocol — раздача транспортных меток по таблице IGP.' },
+      { t: 'LSP', d: 'Label Switched Path — путь пакета по меткам от входного до выходного PE.' },
+      { t: 'PHP', d: 'Penultimate Hop Popping — снятие транспортной метки на предпоследнем узле.' },
+      { t: 'P / PE', d: 'Provider (транзитный) и Provider Edge (граничный) маршрутизаторы MPLS-сети.' },
+    ],
+  },
+  'igp-metrics': {
+    sections: [
+      { title: 'Стоимость OSPF', paras: ['OSPF выбирает путь с минимальной суммой стоимостей исходящих интерфейсов. Автоматическая стоимость = reference-bandwidth / bandwidth интерфейса, минимум 1.', 'При стандартном reference-bandwidth 100 Мбит/с все интерфейсы от 100M и выше получают стоимость 1 — 1G и 100G для OSPF равны.'],
+        cp: { q: 'reference-bandwidth 100000 Мбит/с. Какая авто-стоимость у 10G-интерфейса?', o: ['1', '10', '100', '1000'], a: 1, e: '100000 / 10000 = 10.' } },
+      { title: 'Настройка метрик', paras: ['auto-cost reference-bandwidth <Мбит/с> задают одинаково на всех маршрутизаторах области, иначе стоимости несогласованны. Ручная стоимость ip ospf cost <1-65535> на интерфейсе имеет приоритет над автоматической; no ip ospf cost возвращает авто.', 'Ошибочная ручная стоимость на быстром линке — частая причина «странных» путей после работ.'], cmds: ['router ospf 1', 'auto-cost reference-bandwidth 100000', 'interface Hu0/0', 'ip ospf cost 10'],
+        cp: { q: 'Как вернуть интерфейсу автоматическую стоимость OSPF?', o: ['ip ospf cost 0', 'no ip ospf cost', 'shutdown / no shutdown', 'clear ip ospf process'], a: 1, e: 'no ip ospf cost удаляет ручное значение.' } },
+      { title: 'Симптом и причина', paras: ['Если резервный медленный линк перегружен, а быстрый простаивает, сначала выясни, почему трафик идёт через резерв: show ip route <ip> покажет next-hop, show ip ospf interface brief — стоимости, traceroute — фактический путь.', 'Перегрузка резерва — следствие. Апгрейд резерва или его отключение не устраняют причину — неверную метрику.'], cmds: ['show ip route 10.255.2.9', 'show ip ospf interface brief', 'traceroute 10.255.2.9'],
+        cp: { q: 'Резерв перегружен из-за неверной стоимости 100G. Почему выключать резерв — плохое решение?', o: ['Это и есть исправление', 'Причина (метрика) останется, а резервирование пропадёт', 'OSPF перестанет работать', 'Отключится LDP'], a: 1, e: 'Исправлять нужно стоимость, а не симптом.' } },
+    ],
+    glossary: [
+      { t: 'Стоимость (cost)', d: 'Метрика OSPF интерфейса; путь выбирается по минимальной сумме.' },
+      { t: 'reference-bandwidth', d: 'Опорная полоса для расчёта авто-стоимости (в Мбит/с).' },
+      { t: 'ip ospf cost', d: 'Ручная стоимость интерфейса, приоритетнее авто-значения.' },
+      { t: 'ECMP', d: 'Equal-Cost Multi-Path — балансировка по путям с равной стоимостью.' },
+      { t: 'SPF', d: 'Алгоритм кратчайшего пути (Дейкстры), по которому OSPF строит дерево.' },
+    ],
+  },
+  'sr-mpls': {
+    sections: [
+      { title: 'Сегменты и SID', paras: ['Segment Routing кодирует путь как список сегментов в стеке меток. Prefix-SID — глобальный сегмент узла или префикса: метка = SRGB base + index; при одинаковом SRGB метка одна и та же на всех узлах.', 'Adjacency-SID — локальный сегмент конкретного линка; он нужен для явных путей (SR-TE).'],
+        cp: { q: 'SRGB начинается с 16000, prefix-SID index 25. Какая метка узла?', o: ['25', '16025', '16000', '1625'], a: 1, e: '16000 + 25 = 16025.' } },
+      { title: 'SR и IGP', paras: ['Prefix-SID анонсируют расширения OSPF/IS-IS, поэтому LDP для транспорта не нужен. Пакет с prefix-SID идёт к узлу по кратчайшему пути IGP — так же, как IP-трафик.', 'Следствие: ошибки IGP-метрик меняют путь и SR-трафика. Диагностика пути SR начинается с проверки IGP.'], cmds: ['show ip route 10.255.2.9', 'show mpls forwarding-table'],
+        cp: { q: 'Нужен ли LDP для транспортных меток в SR-MPLS сети?', o: ['Да, всегда', 'Нет: метки (SID) распространяет IGP', 'Только для IPv6', 'Только на PE'], a: 1, e: 'SR заменяет LDP: SID анонсируются IGP.' } },
+    ],
+    glossary: [
+      { t: 'Segment Routing', d: 'Маршрутизация от источника: путь задаётся списком сегментов.' },
+      { t: 'SID', d: 'Segment Identifier — идентификатор сегмента (в SR-MPLS — метка или индекс).' },
+      { t: 'Prefix-SID', d: 'Глобальный сегмент префикса/узла: метка = SRGB base + index.' },
+      { t: 'Adjacency-SID', d: 'Локальный сегмент конкретного линка/соседства.' },
+      { t: 'SRGB', d: 'Segment Routing Global Block — диапазон меток для глобальных SID.' },
+    ],
+  },
+  'rsvp-te': {
+    sections: [
+      { title: 'TE-туннель и CSPF', paras: ['MPLS TE строит туннели (LSP) по пути, который вычисляет CSPF на head-end с учётом ограничений: доступной полосы, admin-group, TE-метрики.', 'Данные для CSPF приходят из IGP: OSPF распространяет TE-атрибуты линков (mpls traffic-eng area <n>, mpls traffic-eng router-id). Нет IGP-соседства на линке — нет его TE-атрибутов в базе.'],
+        cp: { q: 'Откуда head-end берёт TE-топологию для CSPF?', o: ['Из IGP (OSPF/IS-IS) с TE-расширениями', 'Из таблицы ARP', 'Из LDP', 'Из BGP-таблицы VPN'], a: 0, e: 'IGP распространяет TE-атрибуты линков.' } },
+      { title: 'RSVP-TE и резервирование полосы', paras: ['RSVP-TE сигнализирует туннель по вычисленному пути и резервирует полосу на каждом интерфейсе. Резервируемая полоса интерфейса задаётся ip rsvp bandwidth <кбит/с>, полоса туннеля — tunnel mpls traffic-eng bandwidth <кбит/с>.', 'Если туннелю нужно больше, чем доступно на всех путях, CSPF пишет «No path … (bw)». Уменьшать полосу туннеля ниже требований сервиса — обходной путь, а не исправление.'], cmds: ['interface Te0/1', 'ip rsvp bandwidth 10000000', 'interface Tunnel10', 'tunnel mpls traffic-eng bandwidth 2000000'],
+        cp: { q: 'Туннелю нужно 2 Гбит/с, на единственном пути ip rsvp bandwidth 100000. Что напишет CSPF?', o: ['Tunnel up', 'No path … (bw) — не хватает резервируемой полосы', 'MTU mismatch', 'LDP down'], a: 1, e: '100 Мбит/с < 2 Гбит/с — путь не проходит по полосе.' } },
+      { title: 'Диагностика TE', paras: ['show mpls traffic-eng tunnels [brief] — состояние и последняя ошибка CSPF (PCALC), show ip rsvp interface — разрешённая и занятая полоса, show ip ospf neighbor — есть ли соседство на нужных линках.', '«No path to destination» без (bw) чаще означает, что на линке нет TE-информации (соседство не поднято, TE не включён).'], cmds: ['show mpls traffic-eng tunnels brief', 'show ip rsvp interface', 'show ip ospf neighbor'],
+        cp: { q: 'Какая команда покажет разрешённую для RSVP полосу на интерфейсах?', o: ['show ip rsvp interface', 'show interfaces counters', 'show mpls ldp bindings', 'show ip bgp summary'], a: 0, e: 'show ip rsvp interface: allocated / i/f max.' } },
+    ],
+    glossary: [
+      { t: 'MPLS TE', d: 'Traffic Engineering — управление путями трафика с учётом ограничений.' },
+      { t: 'CSPF', d: 'Constrained SPF — расчёт пути туннеля с ограничениями на head-end.' },
+      { t: 'RSVP-TE', d: 'Протокол сигнализации TE-туннелей и резервирования полосы.' },
+      { t: 'Head-end', d: 'Маршрутизатор, на котором начинается TE-туннель.' },
+      { t: 'ip rsvp bandwidth', d: 'Полоса, которую RSVP может резервировать на интерфейсе.' },
+      { t: 'PCALC', d: 'Сообщения расчёта пути CSPF в выводе туннеля (Last Error).' },
+    ],
+  },
+  'ospf-mtu': {
+    sections: [
+      { title: 'Состояния соседства OSPF', paras: ['Соседство проходит состояния Down → Init → 2-Way → ExStart → Exchange → Loading → Full. В ExStart соседи выбирают master/slave, в Exchange обмениваются DBD-пакетами с описанием баз.', 'В DBD указан MTU интерфейса. Если MTU соседа больше своего, DBD отвергаются, и соседство застревает в EXSTART/EXCHANGE.'],
+        cp: { q: 'В каком состоянии OSPF-соседи обмениваются описанием баз (DBD)?', o: ['Init', 'Exchange (после выбора master/slave в ExStart)', 'Full', '2-Way'], a: 1, e: 'ExStart — выбор master/slave, Exchange — обмен DBD.' } },
+      { title: 'Исправление и обходной путь', paras: ['Правильное исправление — одинаковый MTU на обоих концах линка (interface → mtu <n>). На MPLS-линках MTU берут с запасом под метки.', 'ip ospf mtu-ignore отключает проверку MTU в DBD: соседство поднимется, но несовпадение останется — крупные пакеты будут теряться. Это допустимо как временная мера, а не как решение.'], cmds: ['interface Te0/1', 'mtu 9216', 'show interfaces Te0/1', 'debug ip ospf adj'],
+        cp: { q: 'После ip ospf mtu-ignore соседство в FULL. Какая проблема осталась?', o: ['Никакой', 'MTU на концах всё ещё разный: крупные пакеты теряются', 'Сломалась аутентификация OSPF', 'Изменилась стоимость'], a: 1, e: 'mtu-ignore скрывает несовпадение, но не устраняет его.' } },
+    ],
+    glossary: [
+      { t: 'MTU', d: 'Maximum Transmission Unit — максимальный размер пакета на интерфейсе.' },
+      { t: 'DBD', d: 'Database Description — пакеты OSPF с описанием LSDB, содержат MTU.' },
+      { t: 'ExStart', d: 'Состояние OSPF: выбор master/slave перед обменом DBD.' },
+      { t: 'Exchange', d: 'Состояние OSPF: обмен DBD-пакетами.' },
+      { t: 'mtu-ignore', d: 'Отключение проверки MTU в DBD (обходной путь).' },
+    ],
+  },
+  'port-security': {
+    sections: [
+      { title: 'Ограничение MAC-адресов на порту', paras: ['Port security ограничивает число MAC-адресов, изучаемых на access-порту: switchport port-security включает функцию, maximum <n> задаёт лимит (по умолчанию 1).', 'Адреса бывают статическими, динамическими и sticky (запоминаются в конфигурации).'], cmds: ['interface Gi1/0/12', 'switchport port-security', 'switchport port-security maximum 2'],
+        cp: { q: 'Какой лимит MAC-адресов действует, если включить port security без maximum?', o: ['1', '2', '128', 'Без ограничений'], a: 0, e: 'Значение по умолчанию — 1 адрес.' } },
+      { title: 'Режимы нарушения', paras: ['При превышении лимита работает violation: shutdown (по умолчанию) переводит порт в err-disabled; restrict отбрасывает кадры, пишет лог и увеличивает счётчик; protect отбрасывает молча.', 'IP-телефон с ПК за ним — минимум два MAC-адреса, поэтому лимит 1 на таком порту приведёт к нарушению.'],
+        cp: { q: 'Какой режим нарушения выключает порт (err-disabled)?', o: ['protect', 'restrict', 'shutdown', 'Ни один'], a: 2, e: 'shutdown — режим по умолчанию, порт уходит в err-disabled.' } },
+      { title: 'Восстановление порта', paras: ['Сначала устрани причину (подними maximum под реальные устройства), затем подними порт: shutdown, затем no shutdown, или настрой errdisable recovery.', 'Отключение port security ради связи — не исправление: защита пропадает. Проверка: show port-security interface <if>, show interfaces status, show logging.'], cmds: ['shutdown', 'no shutdown', 'show port-security interface Gi1/0/12', 'show interfaces status'],
+        cp: { q: 'В каком порядке восстанавливать err-disabled порт после нарушения port security?', o: ['Сначала поднять maximum, потом shutdown / no shutdown', 'Сначала shutdown / no shutdown, лимит не трогать', 'Выключить port security', 'Только перезагрузка'], a: 0, e: 'Без исправления лимита порт снова уйдёт в err-disabled.' } },
+    ],
+    glossary: [
+      { t: 'Port security', d: 'Ограничение числа и списка MAC-адресов на порту коммутатора.' },
+      { t: 'maximum', d: 'Максимальное число MAC-адресов на защищённом порту.' },
+      { t: 'violation', d: 'Реакция на нарушение: shutdown, restrict или protect.' },
+      { t: 'err-disabled', d: 'Состояние порта, выключенного защитным механизмом.' },
+      { t: 'Sticky MAC', d: 'Динамически изученный адрес, записанный в конфигурацию.' },
+    ],
+  },
+  'hsrp-tracking': {
+    sections: [
+      { title: 'Резервирование шлюза', paras: ['HSRP (Cisco) и VRRP (стандарт, RFC 5798) дают нескольким маршрутизаторам общий виртуальный IP-шлюз. Активным (HSRP Active / VRRP Master) становится маршрутизатор с наибольшим приоритетом, по умолчанию 100.', 'Preempt разрешает маршрутизатору с более высоким приоритетом забрать роль у текущего активного. В VRRP preempt включён по умолчанию, в HSRP его включают явно.'], cmds: ['interface Vlan20', 'standby 20 ip 10.20.0.1', 'standby 20 priority 110', 'standby 20 preempt'],
+        cp: { q: 'Как называется активный маршрутизатор в VRRP?', o: ['Active', 'Master', 'Primary', 'Root'], a: 1, e: 'В VRRP роли Master/Backup, в HSRP — Active/Standby.' } },
+      { title: 'Отслеживание аплинка', paras: ['HSRP знает только о своём интерфейсе. Если упал аплинк к ядру, маршрутизатор остаётся Active, виртуальный шлюз отвечает на ping, а трафик дальше не идёт.', 'Решение — tracking: track <n> interface <аплинк> line-protocol, затем standby <grp> track <n> decrement <d>. Декремент выбирают так, чтобы приоритет стал строго ниже приоритета соседа.'], cmds: ['track 1 interface Gi1/0/1 line-protocol', 'interface Vlan20', 'standby 20 track 1 decrement 20'],
+        cp: { q: 'Priority 120, у соседа 100 с preempt. Какой минимальный декремент гарантирует передачу роли?', o: ['10', '20', '21', '0'], a: 2, e: '120 − 21 = 99 < 100; при 20 приоритеты равны.' } },
+      { title: 'Проверка', paras: ['show standby brief — роль, приоритет, наличие preempt; show track — состояние объектов; show ip route — есть ли маршрут в сторону ядра.', 'Ручное снижение priority при аварии — временный обход: при восстановлении аплинка роль автоматически не вернётся.'], cmds: ['show standby brief', 'show track', 'show ip route'],
+        cp: { q: 'Какая команда покажет состояние объекта отслеживания аплинка?', o: ['show track', 'show standby counters', 'show ip arp', 'show vlan brief'], a: 0, e: 'show track выводит Up/Down каждого track-объекта.' } },
+    ],
+    glossary: [
+      { t: 'HSRP', d: 'Hot Standby Router Protocol (Cisco) — резервирование шлюза.' },
+      { t: 'VRRP', d: 'Virtual Router Redundancy Protocol (RFC 5798) — стандартное резервирование шлюза.' },
+      { t: 'Виртуальный IP', d: 'Общий адрес шлюза группы, который обслуживает активный маршрутизатор.' },
+      { t: 'Priority', d: 'Приоритет в группе (по умолчанию 100); выше — шанс стать активным.' },
+      { t: 'Preempt', d: 'Право забрать роль активного при более высоком приоритете.' },
+      { t: 'Track', d: 'Объект отслеживания (интерфейс, маршрут, IP SLA), уменьшающий приоритет при падении.' },
+    ],
+  },
+  'trunks': {
+    sections: [
+      { title: 'Тегирование 802.1Q', paras: ['Транк передаёт кадры нескольких VLAN, добавляя тег 802.1Q с номером VLAN. Кадры native VLAN идут без тега; native VLAN должен совпадать на обоих концах.', 'По умолчанию на транке разрешены все VLAN (1–4094).'],
+        cp: { q: 'Как передаются кадры native VLAN на транке 802.1Q?', o: ['С тегом native', 'Без тега', 'Не передаются', 'В отдельном туннеле'], a: 1, e: 'Native VLAN — нетегированные кадры транка.' } },
+      { title: 'Список разрешённых VLAN', paras: ['switchport trunk allowed vlan <список> заменяет список целиком; add <список> добавляет VLAN, remove — удаляет. Перезапись без add незаметно отрезает остальные VLAN.', 'Если VLAN нет в allowed-листе аплинка, его трафик, включая широковещательные DHCP DISCOVER, дальше коммутатора не уходит.'], cmds: ['interface Gi1/0/48', 'switchport trunk allowed vlan add 30', 'switchport trunk allowed vlan remove 99'],
+        cp: { q: 'Как убрать VLAN 99 с транка, не трогая остальные VLAN?', o: ['switchport trunk allowed vlan 99', 'switchport trunk allowed vlan remove 99', 'no vlan 99', 'switchport access vlan 99'], a: 1, e: 'remove удаляет VLAN из текущего списка.' } },
+      { title: 'Проверка транков', paras: ['show interfaces trunk: режим, native VLAN, allowed, allowed and active (VLAN существует) и forwarding (не заблокирован STP).', 'VLAN может быть в allowed, но не в forwarding — тогда смотри STP.'], cmds: ['show interfaces trunk', 'show vlan brief'],
+        cp: { q: 'VLAN 30 есть в allowed, но отсутствует в колонке forwarding. Что проверить?', o: ['STP: порт может быть заблокирован для VLAN 30', 'DNS', 'Пароль enable', 'NTP'], a: 0, e: 'forwarding — VLAN, не заблокированные STP.' } },
+    ],
+    glossary: [
+      { t: '802.1Q', d: 'Стандарт тегирования VLAN в Ethernet-кадре (4-байтовый тег).' },
+      { t: 'Native VLAN', d: 'VLAN, кадры которого на транке идут без тега.' },
+      { t: 'Allowed VLAN', d: 'Список VLAN, разрешённых на транке.' },
+      { t: 'allowed vlan add', d: 'Добавление VLAN к списку без перезаписи.' },
+      { t: 'DTP', d: 'Dynamic Trunking Protocol (Cisco) — автосогласование режима транка.' },
+    ],
+  },
+  'stp-root-guard': {
+    sections: [
+      { title: 'Дерево STP/RSTP', paras: ['STP строит дерево без петель: корнем становится коммутатор с наименьшим Bridge ID (priority + MAC). Каждый некорневой коммутатор выбирает root port — лучший путь к корню, на сегментах выбирается designated port, остальные порты блокируются.', 'Коммутаторы обмениваются BPDU; «superior BPDU» — BPDU с лучшим (меньшим) Bridge ID корня.'],
+        cp: { q: 'У двух коммутаторов priority 32768. Кто станет корнем?', o: ['С большим MAC', 'С меньшим MAC-адресом (меньший Bridge ID)', 'С большим числом портов', 'Первым включённый'], a: 1, e: 'При равном priority решает MAC: меньший Bridge ID побеждает.' } },
+      { title: 'Root guard', paras: ['Root guard запрещает порту становиться root port: если на нём получен superior BPDU, порт переходит в root-inconsistent (ROOT_Inc, BKN) для этого VLAN. Когда superior BPDU перестают приходить, порт восстанавливается сам.', 'Root guard ставят на порты к нижестоящим коммутаторам. На аплинке к настоящему корню superior BPDU — норма, и root guard заблокирует нужный путь.'], cmds: ['interface Gi1/0/10', 'spanning-tree guard root', 'no spanning-tree guard root'],
+        cp: { q: 'Root guard стоит на аплинке к корню. Что будет после появления VLAN на этом аплинке?', o: ['Ничего', 'Порт уйдёт в root-inconsistent для этого VLAN и перестанет пересылать трафик', 'Коммутатор станет корнем всей сети', 'Порт перейдёт в err-disabled навсегда'], a: 1, e: 'Superior BPDU от корня на порту с root guard → ROOT_Inc.' } },
+      { title: 'Диагностика', paras: ['show spanning-tree vlan <id> — роли и состояния портов (BKN*, ROOT_Inc), show spanning-tree inconsistentports — список заблокированных защитой портов, show logging — %SPANTREE-2-ROOTGUARD_BLOCK.', 'Если коммутатор вдруг считает себя корнем для VLAN, проверь, не блокирует ли root guard путь к настоящему корню.'], cmds: ['show spanning-tree vlan 30', 'show spanning-tree inconsistentports', 'show logging'],
+        cp: { q: 'Какое сообщение журнала указывает на блокировку root guard?', o: ['%SPANTREE-2-ROOTGUARD_BLOCK', '%LINK-3-UPDOWN', '%BGP-5-ADJCHANGE', '%SYS-5-CONFIG_I'], a: 0, e: 'ROOTGUARD_BLOCK / ROOTGUARD_UNBLOCK.' } },
+    ],
+    glossary: [
+      { t: 'Root bridge', d: 'Корень дерева STP — коммутатор с наименьшим Bridge ID.' },
+      { t: 'Bridge ID', d: 'Priority + MAC-адрес коммутатора.' },
+      { t: 'BPDU', d: 'Служебный кадр STP для обмена информацией о дереве.' },
+      { t: 'Root port', d: 'Порт некорневого коммутатора с лучшим путём к корню.' },
+      { t: 'Root guard', d: 'Защита: порт не может стать root port; при superior BPDU — ROOT_Inc.' },
+      { t: 'ROOT_Inc', d: 'Root-inconsistent — порт заблокирован root guard для VLAN.' },
+    ],
+  },
+  'dhcp-snooping': {
+    sections: [
+      { title: 'Доверенные и недоверенные порты', paras: ['DHCP snooping защищает от поддельных DHCP-серверов. Все порты по умолчанию untrusted: на них пропускаются клиентские сообщения (DISCOVER, REQUEST), а серверные (OFFER, ACK) отбрасываются.', 'Порт к настоящему серверу или аплинк в его сторону делают trusted: ip dhcp snooping trust.'], cmds: ['interface Gi1/0/48', 'ip dhcp snooping trust'],
+        cp: { q: 'Какое сообщение будет отброшено на untrusted-порту?', o: ['DHCPDISCOVER от клиента', 'DHCPOFFER от сервера', 'DHCPREQUEST от клиента', 'ARP-запрос'], a: 1, e: 'Серверные сообщения допустимы только с trusted-портов.' } },
+      { title: 'Включение и база привязок', paras: ['Snooping включают глобально (ip dhcp snooping) и для нужных VLAN (ip dhcp snooping vlan <список>). Коммутатор строит базу привязок MAC — IP — VLAN — порт, которую используют IP Source Guard и Dynamic ARP Inspection.', 'Опция 82 (ip dhcp snooping information option) добавляет в запрос сведения о коммутаторе и порте; сервер должен уметь с ней работать.'], cmds: ['ip dhcp snooping', 'ip dhcp snooping vlan 30', 'show ip dhcp snooping binding'],
+        cp: { q: 'Что хранится в базе привязок DHCP snooping?', o: ['MAC, IP, VLAN и порт клиента', 'Таблица BGP', 'Пароли пользователей', 'Список VLAN на транке'], a: 0, e: 'Привязки используют IPSG и DAI.' } },
+      { title: 'Диагностика', paras: ['show ip dhcp snooping — включён ли snooping, на каких VLAN и какие порты trusted; show ip dhcp snooping statistics — сколько пакетов отброшено; show logging — DHCP_SNOOPING_UNTRUSTED_PORT.', 'Выключение snooping «чинит» выдачу адресов, но снимает защиту. Правильно — назначить trusted нужный порт.'], cmds: ['show ip dhcp snooping', 'show ip dhcp snooping statistics', 'show logging'],
+        cp: { q: 'Клиенты не получают адреса, в логе DHCP_SNOOPING_UNTRUSTED_PORT с OFFER на аплинке. Что сделать?', o: ['ip dhcp snooping trust на аплинке к серверу', 'no ip dhcp snooping', 'Перезагрузить сервер', 'Удалить VLAN'], a: 0, e: 'OFFER приходит с аплинка — он должен быть trusted.' } },
+    ],
+    glossary: [
+      { t: 'DHCP snooping', d: 'Контроль DHCP на коммутаторе: серверные сообщения только с trusted-портов.' },
+      { t: 'Trusted-порт', d: 'Порт, с которого разрешены серверные DHCP-сообщения.' },
+      { t: 'Untrusted-порт', d: 'Порт по умолчанию: серверные DHCP-сообщения отбрасываются.' },
+      { t: 'Binding table', d: 'База привязок MAC — IP — VLAN — порт клиента.' },
+      { t: 'Опция 82', d: 'DHCP Relay Agent Information — сведения о коммутаторе и порте в запросе.' },
+      { t: 'DAI', d: 'Dynamic ARP Inspection — проверка ARP по базе привязок snooping.' },
+    ],
+  },
+};
+// Checkpoint options get the same deterministic shuffle as the quiz (seed prefix 'cp:')
+function shuffleCheckpoints() {
+  Object.keys(LECTURES).forEach(tid => LECTURES[tid].sections.forEach((sec, si) => {
+    const q = sec.cp;
+    let x = seedOf('cp:' + tid + '#' + si) || 1;
+    const idx = q.o.map((_, k) => k);
+    for (let k = idx.length - 1; k > 0; k--) {
+      x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0;   // xorshift32
+      const jj = x % (k + 1);
+      const t = idx[k]; idx[k] = idx[jj]; idx[jj] = t;
+    }
+    q.o = idx.map(k => q.o[k]);
+    q.a = idx.indexOf(q.a);
+  }));
+}
+shuffleCheckpoints();
+
 // ---------- fault components, wrong fixes and topic attribution ----------
 // comps:  { name: state -> bool } — true when this part of the fault is fixed (key order = fault order).
 // topics: { compName: topicId } — the theory topic behind each fault component.
@@ -2569,37 +2911,53 @@ const FIX = {
   },
 };
 
-// ---------- persistent progress (localStorage) ----------
-// One namespaced key, JSON. Schema (v: 1):
-//   { v: 1,
-//     topics: { <topicId>: 'passed' | 'not' | 'retake' },            // 14 entries
+// ---------- persistent progress (localStorage, schema v2) ----------
+// One namespaced key (kept as 'netdrill.v1' so old saves are found), JSON. Schema v2:
+//   { v: 2,
+//     topics: { <topicId>: { lecture: true | false,                       // lecture checkpoints done
+//                            quiz: 'passed' | 'not' | 'retake' } },        // 14 entries
 //     scenes: { <sceneId>: { status: 'new' | 'progress' | 'blocked' | 'passed', topic?: <topicId> } } }
-//   'blocked' carries the topic that must be retaken. Unknown / malformed entries fall back to defaults.
+//   'blocked' carries the topic that must be redone (lecture checkpoints + quiz).
+//   quiz 'passed' implies lecture true (normalized on load).
+// MIGRATION v1 -> v2 (v1: topics: { <topicId>: 'passed' | 'not' | 'retake' }, same scenes):
+//   'passed' -> { lecture: true,  quiz: 'passed' }   (a passed v1 topic counts as lecture + quiz done)
+//   'not'    -> { lecture: false, quiz: 'not' }
+//   'retake' -> { lecture: false, quiz: 'retake' }   (v2 retake means: redo the lecture, then the quiz)
+//   scenes are copied with the same validation; the migrated object is written back as v2 at once.
+// Any other version, malformed JSON or bad fields fall back to defaults field by field.
 // Access is wrapped in try/catch: on file:// or in private mode localStorage may be missing or throw,
-// then progress lives in memory for this page only.
-// The in-progress incident itself (scene state, terminal, score) is kept in memory only (live{}),
-// so after a page reload a blocked or in-progress scene restarts from the beginning.
+// then progress lives in memory for this page only. The running incident itself (scene state,
+// terminal, score) and the position inside a lecture are kept in memory only.
 const STORE_KEY = 'netdrill.v1';
+const STORE_VERSION = 2;
 const TOPIC_ST = ['passed', 'not', 'retake'];
 const SCENE_ST = ['new', 'progress', 'blocked', 'passed'];
 function defaultProgress() {
-  const p = { v: 1, topics: {}, scenes: {} };
-  TOPIC_ORDER.forEach(t => { p.topics[t] = 'not'; });
+  const p = { v: STORE_VERSION, topics: {}, scenes: {} };
+  TOPIC_ORDER.forEach(t => { p.topics[t] = { lecture: false, quiz: 'not' }; });
   SCENES.forEach(sc => { p.scenes[sc.id] = { status: 'new' }; });
   return p;
 }
+const V1_TOPIC = { passed: { lecture: true, quiz: 'passed' }, not: { lecture: false, quiz: 'not' }, retake: { lecture: false, quiz: 'retake' } };
+let migratedFrom = 0;   // 1 when the last load migrated a v1 save
 // Validate the parsed object field by field; anything unexpected is replaced with the default
 function sanitizeProgress(raw) {
   const p = defaultProgress();
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || raw.v !== 1) return p;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || (raw.v !== 1 && raw.v !== 2)) return p;
   const tp = raw.topics, sp = raw.scenes;
-  if (tp && typeof tp === 'object') TOPIC_ORDER.forEach(t => { if (TOPIC_ST.indexOf(tp[t]) >= 0) p.topics[t] = tp[t]; });
-  if (sp && typeof sp === 'object') SCENES.forEach(sc => {
+  if (tp && typeof tp === 'object' && !Array.isArray(tp)) TOPIC_ORDER.forEach(t => {
+    const r = tp[t];
+    if (raw.v === 1) { if (V1_TOPIC[r]) p.topics[t] = { lecture: V1_TOPIC[r].lecture, quiz: V1_TOPIC[r].quiz }; return; }
+    if (!r || typeof r !== 'object') return;
+    const quiz = TOPIC_ST.indexOf(r.quiz) >= 0 ? r.quiz : 'not';
+    p.topics[t] = { lecture: quiz === 'passed' ? true : r.lecture === true, quiz };
+  });
+  if (sp && typeof sp === 'object' && !Array.isArray(sp)) SCENES.forEach(sc => {
     const r = sp[sc.id];
     if (!r || typeof r !== 'object' || SCENE_ST.indexOf(r.status) < 0) return;
     if (r.status === 'blocked') {
-      // blocked needs a valid topic that still has to be retaken, otherwise it is just in progress
-      p.scenes[sc.id] = (TOPICS[r.topic] && p.topics[r.topic] !== 'passed') ? { status: 'blocked', topic: r.topic } : { status: 'progress' };
+      // blocked needs a valid topic that still has to be redone, otherwise it is just in progress
+      p.scenes[sc.id] = (TOPICS[r.topic] && p.topics[r.topic].quiz !== 'passed') ? { status: 'blocked', topic: r.topic } : { status: 'progress' };
     } else p.scenes[sc.id] = { status: r.status };
   });
   return p;
@@ -2617,25 +2975,43 @@ function storageSet(text) {
   } catch (e) { storageOk = false; }
 }
 function loadProgress() {
+  migratedFrom = 0;
   const text = storageGet();
   if (typeof text !== 'string') return defaultProgress();
-  try { return sanitizeProgress(JSON.parse(text)); } catch (e) { return defaultProgress(); }
+  let raw;
+  try { raw = JSON.parse(text); } catch (e) { return defaultProgress(); }
+  const p = sanitizeProgress(raw);
+  if (raw && raw.v === 1) { migratedFrom = 1; storageSet(JSON.stringify(p)); }   // write back as v2
+  return p;
 }
 let prog = loadProgress();
 function saveProgress() { storageSet(JSON.stringify(prog)); }
 
-// In-memory per-scene runtime: saved incident for resume after a theory retake
+// In-memory per-scene runtime: saved incident for resume after a retake
 const live = {};
 function liveOf(id) { return live[id] || (live[id] = { saved: null, resume: false }); }
+// In-memory lecture position: which checkpoints are answered in the current pass
+const lecMem = {};
+function lecOf(tid) { return lecMem[tid] || (lecMem[tid] = { cp: LECTURES[tid].sections.map(() => false) }); }
 
 const SCENE_LABEL = { new: 'не начата', progress: 'в процессе', blocked: 'заблокирована теорией', passed: 'пройдена' };
 const TOPIC_LABEL = { passed: 'пройдена', not: 'не пройдена', retake: 'нужно перепройти' };
+const QUIZ_LABEL = { passed: 'квиз пройден', not: 'квиз не пройден', retake: 'нужно перепройти' };
 function statusOf(id) { return SCENE_LABEL[prog.scenes[id].status]; }
-function topicStatusOf(t) { return TOPIC_LABEL[prog.topics[t]]; }
+function topicStatusOf(t) { return TOPIC_LABEL[prog.topics[t].quiz]; }
+function lectureDone(t) { return prog.topics[t].lecture === true; }
+function quizPassed(t) { return prog.topics[t].quiz === 'passed'; }
+function topicDetail(t) { return (lectureDone(t) ? 'лекция пройдена' : 'лекция не пройдена') + ' · ' + QUIZ_LABEL[prog.topics[t].quiz]; }
 function setSceneStatus(id, status, topic) { prog.scenes[id] = topic ? { status, topic } : { status }; saveProgress(); }
-function theoryCount() { return TOPIC_ORDER.filter(t => prog.topics[t] === 'passed').length; }
-function practiceUnlocked() { return theoryCount() === TOPIC_ORDER.length; }
-function nextOpenTopic() { return TOPIC_ORDER.find(t => prog.topics[t] === 'retake') || TOPIC_ORDER.find(t => prog.topics[t] !== 'passed') || null; }
+function theoryCount() { return TOPIC_ORDER.filter(quizPassed).length; }
+function lectureCount() { return TOPIC_ORDER.filter(lectureDone).length; }
+// Per-scene gate: a scene opens when the quizzes of all ITS topics (SCENE_TOPICS) are passed
+function missingTopics(id) { return SCENE_TOPICS[id].filter(t => !quizPassed(t)); }
+function sceneUnlocked(id) { return missingTopics(id).length === 0; }
+function openSceneCount() { return SCENES.filter(sc => sceneUnlocked(sc.id)).length; }
+function practiceUnlocked() { return theoryCount() === TOPIC_ORDER.length; }   // all 14 passed (info only)
+function nextOpenTopic() { return TOPIC_ORDER.find(t => prog.topics[t].quiz === 'retake') || TOPIC_ORDER.find(t => !quizPassed(t)) || null; }
+function topicTitles(list) { return list.map(t => '«' + TOPICS[t].title + '»').join(', '); }
 
 // ---------- fail streak ----------
 // FAIL RULE (consecutive failed attempts, per scene; unchanged from v0.3):
@@ -2655,14 +3031,15 @@ function nextOpenTopic() { return TOPIC_ORDER.find(t => prog.topics[t] === 'reta
 //                   (FIX[id].comps in key order, mapped through FIX[id].topics).
 //   * After FAIL_LIMIT (3) consecutive fails the blamed topic is the most frequent topic among the
 //     fails of the streak; on a tie, the most recent one. That topic becomes 'retake'
-//     («нужно перепройти»), the scene becomes 'blocked', practice is locked (it needs 14/14), and
-//     the quiz of that topic opens. The incident is saved in memory and resumes after the retake.
+//     («нужно перепройти»): its lecture must be redone (checkpoints; sections may be skimmed) and then
+//     its quiz. The scene becomes 'blocked'; only scenes whose SCENE_TOPICS include that topic are
+//     locked. The incident is saved in memory and resumes after the retake.
 const FAIL_LIMIT = 3;
 let fails = 0;             // consecutive fail streak of the current scene
 let failTopics = [];       // topic of every fail in the current streak
-let quizOpen = false;      // theory/quiz panel shown (blocks CLI input)
+let quizOpen = false;      // lecture/quiz panel shown (blocks CLI input)
 let quizShownAt = 0;
-let quiz = null;           // { tid, phase: 'read'|'q'|'fb'|'done', i, pick, retakeScene, blame, enter, esc }
+let quiz = null;           // panel state: { tid, phase, sec, cpPick, i, pick, prev, retakeScene, blame, enter, esc, left, right, gloss }
 
 function updFails() {
   const el = $('fails');
@@ -2678,7 +3055,7 @@ function saveCurrent() {
   if (!scene || !st) return;
   liveOf(scene.id).saved = stats.solved ? null : {
     st: cloneState(st), score: stats.score, hints: stats.hints, start: stats.start,
-    term: term.children.map(d => [d.textContent, d.className]),
+    term: Array.from(term.children).map(d => [d.textContent, d.className]),   // HTMLCollection -> array (v0.5 fix)
   };
 }
 
@@ -2729,32 +3106,39 @@ function judgeAttempt(raw, before, linesOut, wonNow) {
   if (fails >= FAIL_LIMIT) blockToTheory(blameTopic(failTopics));
 }
 
-// 3 fails: blame a topic, lock practice, save the incident, open that topic's quiz
+// 3 fails: blame a topic, lock the scenes that depend on it, save the incident, open that topic.
+// The topic must be redone completely: lecture checkpoints (sections can be skimmed) + quiz.
 function blockToTheory(tid) {
   const id = scene.id;
-  prog.topics[tid] = 'retake';
+  prog.topics[tid] = { lecture: false, quiz: 'retake' };
+  delete lecMem[tid];
   setSceneStatus(id, 'blocked', tid);
-  line('NETDRILL: ' + FAIL_LIMIT + ' ошибки подряд. Тема, где ошибка: «' + TOPICS[tid].title + '». Перепройди квиз этой темы — затем вернёшься к инциденту с того же места.', 'err');
+  const dep = SCENES.filter(sc => SCENE_TOPICS[sc.id].indexOf(tid) >= 0).map(sc => '«' + sc.title + '»');
+  line('NETDRILL: ' + FAIL_LIMIT + ' ошибки подряд. Тема, где ошибка: «' + TOPICS[tid].title + '». Пройди заново лекцию (контрольные вопросы) и квиз этой темы — затем вернёшься к инциденту с того же места. Закрыты до повтора: ' + dep.join(', ') + '.', 'err');
   resetStreak();
   saveCurrent();
   liveOf(id).resume = true;
   openTopic(tid, { retakeScene: id, blame: true });
 }
 
-// ---------- theory + quiz panel ----------
+// ---------- lecture + quiz panel ----------
+// FLOW per topic: lecture (2–5 sections, one checkpoint after each) -> quiz (unlocked after the lecture).
+// CHECKPOINT RULE: the next section opens only after a correct answer; a wrong answer shows feedback
+// with an explanation and the same checkpoint can be answered again.
 // QUIZ RULE: a topic is passed only when ALL its questions are answered correctly in one run.
 // A wrong answer shows the correct option and the explanation, and the quiz restarts from question 1.
-const QUIZ_RULE = 'Правило: тема пройдена, только если на все вопросы ответить верно. При ошибке покажем правильный ответ и пояснение, и квиз начнётся заново с первого вопроса.';
-
+const QUIZ_RULE = 'Правило: квиз пройден, только если на все вопросы ответить верно. При ошибке покажем правильный ответ и пояснение, и квиз начнётся заново с первого вопроса.';
+// Panel phases: hub (topic overview) | sec (lecture section) | cp / cpfb (checkpoint / its feedback)
+//   | gloss (glossary) | lecdone (lecture finished) | qintro | q | fb | done (quiz)
 function openTopic(tid, opts) {
-  if (!TOPICS[tid] || !QUIZ[tid]) return;
+  if (!TOPICS[tid] || !QUIZ[tid] || !LECTURES[tid]) return;
   opts = opts || {};
   let ret = opts.retakeScene || null;
   if (!ret) {   // opened from the menu: offer to return to a scene blocked on this topic
     const b = SCENES.find(sc => prog.scenes[sc.id].status === 'blocked' && prog.scenes[sc.id].topic === tid && liveOf(sc.id).saved);
     if (b) ret = b.id;
   }
-  quiz = { tid, phase: 'read', i: 0, pick: null, retakeScene: ret, blame: !!opts.blame, enter: null, esc: null };
+  quiz = { tid, phase: 'hub', sec: 0, cpPick: null, i: 0, pick: null, prev: null, retakeScene: ret, blame: !!opts.blame, enter: null, esc: null, left: null, right: null, gloss: null };
   if (!quizOpen) quizShownAt = Date.now();
   quizOpen = true;
   $('quiz').style.display = '';
@@ -2770,7 +3154,60 @@ function closeQuizPanel() {
   quizShownAt = 0;
 }
 function quizExit() { closeQuizPanel(); showMenu(); }
-function quizStart() { quiz.phase = 'q'; quiz.i = 0; quiz.pick = null; renderQuiz(); }
+function toHub() { if (!quiz) return; quiz.phase = 'hub'; quiz.cpPick = null; quiz.pick = null; renderQuiz(); }
+// lecture navigation
+function secOpen(tid, k) { return k === 0 || lecOf(tid).cp[k - 1]; }   // section k needs checkpoint k-1
+function lecStart() {
+  if (!quiz) return;
+  const cp = lecOf(quiz.tid).cp, k = cp.indexOf(false);
+  lecGo(k < 0 ? 0 : k);
+}
+function lecGo(k) {
+  if (!quiz) return false;
+  const n = LECTURES[quiz.tid].sections.length;
+  if (!(k >= 0 && k < n) || !secOpen(quiz.tid, k)) return false;
+  quiz.sec = k; quiz.phase = 'sec'; quiz.cpPick = null;
+  renderQuiz();
+  return true;
+}
+function lecPrev() { if (quiz && quiz.sec > 0) lecGo(quiz.sec - 1); }
+// forward: to the checkpoint of this section, or past it when it is already answered
+function lecNext() {
+  if (!quiz) return;
+  const L = LECTURES[quiz.tid], cp = lecOf(quiz.tid).cp;
+  if (quiz.phase === 'sec' && !cp[quiz.sec]) { quiz.phase = 'cp'; quiz.cpPick = null; renderQuiz(); return; }
+  if (!cp[quiz.sec]) return;   // checkpoint not answered correctly yet: no way forward
+  if (quiz.sec < L.sections.length - 1) lecGo(quiz.sec + 1);
+  else { quiz.phase = 'lecdone'; renderQuiz(); }
+}
+function cpPick(k) {
+  if (!quiz || quiz.phase !== 'cp') return;
+  const c = LECTURES[quiz.tid].sections[quiz.sec].cp;
+  if (!(k >= 0 && k < c.o.length)) return;
+  quiz.cpPick = k;
+  quiz.phase = 'cpfb';
+  if (k === c.a) {
+    const m = lecOf(quiz.tid);
+    m.cp[quiz.sec] = true;
+    if (m.cp.every(Boolean) && !lectureDone(quiz.tid)) { prog.topics[quiz.tid].lecture = true; saveProgress(); }
+  }
+  renderQuiz();
+}
+function cpNext() {
+  if (!quiz || quiz.phase !== 'cpfb') return;
+  const c = LECTURES[quiz.tid].sections[quiz.sec].cp;
+  if (quiz.cpPick !== c.a) { quiz.phase = 'cp'; quiz.cpPick = null; renderQuiz(); return; }   // retry the same checkpoint
+  lecNext();
+}
+function showGloss() { if (!quiz || quiz.phase === 'gloss') return; quiz.prev = quiz.phase; quiz.phase = 'gloss'; renderQuiz(); }
+function glossBack() { if (!quiz || quiz.phase !== 'gloss') return; quiz.phase = quiz.prev || 'hub'; quiz.prev = null; renderQuiz(); }
+// quiz (locked until the lecture is done)
+function quizIntro() { if (!quiz || !lectureDone(quiz.tid)) return false; quiz.phase = 'qintro'; quiz.i = 0; quiz.pick = null; renderQuiz(); return true; }
+function quizStart() {
+  if (!quiz || !lectureDone(quiz.tid)) return false;
+  quiz.phase = 'q'; quiz.i = 0; quiz.pick = null; renderQuiz();
+  return true;
+}
 function quizPick(k) {
   if (!quiz || quiz.phase !== 'q') return;
   const q = QUIZ[quiz.tid][quiz.i];
@@ -2790,9 +3227,9 @@ function quizNext() {
   renderQuiz();
 }
 function passTopic(tid) {
-  prog.topics[tid] = 'passed';
-  // once practice is open again, scenes blocked by theory become resumable («в процессе»)
-  if (practiceUnlocked()) SCENES.forEach(sc => { if (prog.scenes[sc.id].status === 'blocked') prog.scenes[sc.id] = { status: 'progress' }; });
+  prog.topics[tid] = { lecture: true, quiz: 'passed' };
+  // scenes blocked by theory become resumable («в процессе») once all their topics are passed
+  SCENES.forEach(sc => { if (prog.scenes[sc.id].status === 'blocked' && sceneUnlocked(sc.id)) prog.scenes[sc.id] = { status: 'progress' }; });
   saveProgress();
 }
 // Back to the incident after a retake: the scene is either still underneath or resumed from memory
@@ -2813,17 +3250,130 @@ function renderQuiz() {
   const acts = document.createElement('div');
   acts.className = 'qz-acts';
   const btn = (text, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'qz-btn' + (cls ? ' ' + cls : ''); b.textContent = text; b.addEventListener('click', fn); acts.appendChild(b); return b; };
-  const tp = TOPICS[quiz.tid], qs = QUIZ[quiz.tid];
-  quiz.enter = null; quiz.esc = quizExit;
-  add('div', 'th-scene', 'Тема ' + (TOPIC_ORDER.indexOf(quiz.tid) + 1) + '/' + TOPIC_ORDER.length + ' · статус: ' + topicStatusOf(quiz.tid) + ' · теория: ' + theoryCount() + '/' + TOPIC_ORDER.length);
+  const tid = quiz.tid, tp = TOPICS[tid], qs = QUIZ[tid], L = LECTURES[tid], cp = lecOf(tid).cp;
+  const ph = quiz.phase;
+  quiz.enter = null; quiz.esc = toHub; quiz.left = null; quiz.right = null; quiz.gloss = showGloss;
+  add('div', 'th-scene', 'Тема ' + (TOPIC_ORDER.indexOf(tid) + 1) + '/' + TOPIC_ORDER.length + ' · ' + topicDetail(tid) + ' · квизов пройдено: ' + theoryCount() + '/' + TOPIC_ORDER.length);
   add('h2', 'th-title', tp.title);
-  if (quiz.blame && quiz.retakeScene) {
+  if (quiz.blame && quiz.retakeScene && prog.topics[tid].quiz !== 'passed') {
     const sc = SCENES.find(x => x.id === quiz.retakeScene);
-    add('div', 'qz-blame', 'На практике ' + FAIL_LIMIT + ' ошибки подряд (сцена «' + sc.title + '»). Тема, где ошибка: «' + tp.title + '». Перепройди квиз этой темы, чтобы вернуться к практике. Инцидент сохранён.');
+    add('div', 'qz-blame', 'На практике ' + FAIL_LIMIT + ' ошибки подряд (сцена «' + sc.title + '»). Тема, где ошибка: «' + tp.title + '». Пройди заново лекцию — хотя бы контрольные вопросы, разделы можно пролистать — и квиз. Инцидент сохранён.');
   }
+  // lecture table of contents with section progress (shown in every lecture phase and in the hub)
+  const toc = () => {
+    const done = cp.filter(Boolean).length;
+    add('div', 'lc-prog', 'Лекция: контрольных вопросов ' + done + '/' + L.sections.length + (lectureDone(tid) ? ' · лекция пройдена' : ''));
+    const ol = document.createElement('ol');
+    ol.className = 'lc-toc';
+    L.sections.forEach((s, k) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      const cur = (ph === 'sec' || ph === 'cp' || ph === 'cpfb') && quiz.sec === k;
+      b.className = 'lc-tocb' + (cur ? ' cur' : '') + (cp[k] ? ' ok' : '');
+      b.textContent = (cp[k] ? '✓ ' : cur ? '▶ ' : '· ') + (k + 1) + '. ' + s.title;
+      b.disabled = !secOpen(tid, k);
+      b.addEventListener('click', () => lecGo(k));
+      li.appendChild(b);
+      ol.appendChild(li);
+    });
+    body.appendChild(ol);
+  };
+  const glossList = parent => {
+    const dl = document.createElement('dl');
+    dl.className = 'lc-gloss';
+    L.glossary.forEach(g => { add('dt', '', g.t, dl); add('dd', '', g.d, dl); });
+    (parent || body).appendChild(dl);
+  };
+  const options = (list, phaseQ, pickVal, right, onPick) => {
+    const box = document.createElement('div');
+    box.className = 'qz-opts';
+    let first = null;
+    list.forEach((o, k) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      const fb = ph !== phaseQ;
+      b.className = 'qz-opt' + (fb ? (k === right && pickVal === right ? ' right' : k === pickVal ? (k === right ? ' right' : ' wrong') : '') : '');
+      b.textContent = (k + 1) + '. ' + o;
+      b.disabled = fb;
+      b.addEventListener('click', () => onPick(k));
+      box.appendChild(b);
+      if (k === 0 && !fb) first = b;
+    });
+    body.appendChild(box);
+    return first;
+  };
   let focusBtn = null;
-  if (quiz.phase === 'read') {
-    tp.paragraphs.forEach(p => add('p', 'th-p', p));
+  if (ph === 'hub') {
+    tp.paragraphs.slice(0, 1).forEach(p => add('p', 'th-p', p));
+    toc();
+    add('div', 'qz-rule', 'Порядок: лекция (' + L.sections.length + ' разд., после каждого — контрольный вопрос) → квиз (' + qs.length + ' вопр.). Квиз откроется после лекции.');
+    const lecLabel = lectureDone(tid) ? 'Повторить лекцию' : (cp.some(Boolean) ? 'Продолжить лекцию' : 'Начать лекцию');
+    if (!lectureDone(tid)) { focusBtn = btn(lecLabel + ' (Enter)', lecStart, 'main'); quiz.enter = lecStart; }
+    else btn(lecLabel, () => lecGo(0));
+    const qb = btn(!lectureDone(tid) ? 'Квиз — после лекции' : (quizPassed(tid) ? 'Пройти квиз ещё раз (Enter)' : 'К квизу (Enter)'), quizIntro, lectureDone(tid) ? 'main' : '');
+    qb.disabled = !lectureDone(tid);
+    if (lectureDone(tid)) { focusBtn = qb; quiz.enter = quizIntro; }
+    btn('Глоссарий (g)', showGloss);
+    btn('В меню (Esc)', quizExit);
+    quiz.esc = quizExit;
+  } else if (ph === 'sec') {
+    const s = L.sections[quiz.sec];
+    toc();
+    add('div', 'qz-num', 'Раздел ' + (quiz.sec + 1) + ' из ' + L.sections.length);
+    add('h3', 'lc-h', s.title);
+    s.paras.forEach(p => add('p', 'th-p', p));
+    if (s.cmds && s.cmds.length) {
+      add('div', 'th-kc', 'Команды:');
+      const ul = document.createElement('ul');
+      ul.className = 'th-list';
+      s.cmds.forEach(k => add('li', '', k, ul));
+      body.appendChild(ul);
+    }
+    if (quiz.sec > 0) btn('← Назад', lecPrev);
+    if (cp[quiz.sec]) focusBtn = btn(quiz.sec < L.sections.length - 1 ? 'Следующий раздел → (Enter)' : 'Завершить лекцию → (Enter)', lecNext, 'main');
+    else focusBtn = btn('Контрольный вопрос → (Enter)', lecNext, 'main');
+    btn('Глоссарий (g)', showGloss);
+    btn('К обзору темы (Esc)', toHub);
+    quiz.enter = lecNext; quiz.right = lecNext; quiz.left = lecPrev;
+  } else if (ph === 'cp' || ph === 'cpfb') {
+    const c = L.sections[quiz.sec].cp;
+    toc();
+    add('div', 'qz-num', 'Контрольный вопрос к разделу ' + (quiz.sec + 1) + ' из ' + L.sections.length);
+    add('div', 'qz-q', c.q);
+    const first = options(c.o, 'cp', quiz.cpPick, c.a, cpPick);
+    quiz.left = () => lecGo(quiz.sec);
+    if (ph === 'cp') {
+      focusBtn = first;
+      add('div', 'qz-rule', 'Клавиши 1–' + c.o.length + ' — выбор ответа. Следующий раздел откроется после верного ответа.');
+      btn('← К разделу', () => lecGo(quiz.sec));
+      quiz.esc = () => lecGo(quiz.sec);
+    } else {
+      const right = quiz.cpPick === c.a;
+      if (right) add('div', 'qz-ok', 'Верно.');
+      else add('div', 'qz-bad', 'Неверно. Перечитай раздел или попробуй ещё раз.');
+      add('div', 'qz-expl', 'Пояснение: ' + c.e);
+      if (right) { focusBtn = btn(quiz.sec < L.sections.length - 1 ? 'Следующий раздел → (Enter)' : 'Завершить лекцию → (Enter)', cpNext, 'main'); quiz.right = cpNext; }
+      else { focusBtn = btn('Ответить ещё раз (Enter)', cpNext, 'main'); btn('← К разделу', () => lecGo(quiz.sec)); }
+      quiz.enter = cpNext;
+      quiz.esc = () => lecGo(quiz.sec);
+    }
+    btn('Глоссарий (g)', showGloss);
+  } else if (ph === 'gloss') {
+    add('h3', 'lc-h', 'Глоссарий темы (' + L.glossary.length + ' терминов)');
+    glossList();
+    focusBtn = btn('← Назад (Esc)', glossBack, 'main');
+    quiz.enter = glossBack; quiz.esc = glossBack; quiz.gloss = glossBack;
+  } else if (ph === 'lecdone') {
+    toc();
+    add('div', 'qz-ok', 'Лекция пройдена: все ' + L.sections.length + ' контрольных вопроса(ов) — верно. Квиз открыт.');
+    add('h3', 'lc-h', 'Глоссарий');
+    glossList();
+    focusBtn = btn((quizPassed(tid) ? 'Пройти квиз ещё раз' : 'К квизу') + ' (Enter)', quizIntro, 'main');
+    btn('← Последний раздел', () => lecGo(L.sections.length - 1));
+    btn('К обзору темы (Esc)', toHub);
+    quiz.enter = quizIntro; quiz.left = () => lecGo(L.sections.length - 1);
+  } else if (ph === 'qintro') {
     add('div', 'th-kc', 'Ключевые команды:');
     const ul = document.createElement('ul');
     ul.className = 'th-list';
@@ -2831,29 +3381,30 @@ function renderQuiz() {
     body.appendChild(ul);
     add('div', 'qz-rule', QUIZ_RULE + ' Вопросов: ' + qs.length + '.');
     focusBtn = btn('Начать квиз (Enter)', quizStart, 'main');
-    btn('В меню (Esc)', quizExit);
+    btn('К обзору темы (Esc)', toHub);
     quiz.enter = quizStart;
-  } else if (quiz.phase === 'q' || quiz.phase === 'fb') {
+  } else if (ph === 'q' || ph === 'fb') {
     const q = qs[quiz.i];
     add('div', 'qz-num', 'Вопрос ' + (quiz.i + 1) + ' из ' + qs.length);
     add('div', 'qz-q', q.q);
-    const opts = document.createElement('div');
-    opts.className = 'qz-opts';
+    // quiz feedback always marks the correct option
+    const box = document.createElement('div');
+    box.className = 'qz-opts';
     q.o.forEach((o, k) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'qz-opt' + (quiz.phase === 'fb' ? (k === q.a ? ' right' : k === quiz.pick ? ' wrong' : '') : '');
+      b.className = 'qz-opt' + (ph === 'fb' ? (k === q.a ? ' right' : k === quiz.pick ? ' wrong' : '') : '');
       b.textContent = (k + 1) + '. ' + o;
-      b.disabled = quiz.phase === 'fb';
+      b.disabled = ph === 'fb';
       b.addEventListener('click', () => quizPick(k));
-      opts.appendChild(b);
-      if (k === 0 && quiz.phase === 'q') focusBtn = b;
+      box.appendChild(b);
+      if (k === 0 && ph === 'q') focusBtn = b;
     });
-    body.appendChild(opts);
-    quiz.esc = () => { quiz.phase = 'read'; quiz.i = 0; quiz.pick = null; renderQuiz(); };
-    if (quiz.phase === 'q') {
+    body.appendChild(box);
+    quiz.esc = quizIntro;
+    if (ph === 'q') {
       add('div', 'qz-rule', 'Клавиши 1–' + q.o.length + ' — выбор ответа. Нужно ответить верно на все ' + qs.length + ' вопросов подряд.');
-      btn('К теории (Esc)', quiz.esc);
+      btn('Выйти из квиза (Esc)', quizIntro);
     } else {
       const right = quiz.pick === q.a;
       if (right) add('div', 'qz-ok', 'Верно.');
@@ -2862,15 +3413,16 @@ function renderQuiz() {
       if (!right) {
         add('div', 'qz-rule', 'Квиз начинается заново с первого вопроса.');
         focusBtn = btn('Начать квиз заново (Enter)', quizNext, 'main');
-        btn('Перечитать теорию (Esc)', quiz.esc);
+        btn('К обзору темы', toHub);
       } else focusBtn = btn(quiz.i === qs.length - 1 ? 'Завершить тему (Enter)' : 'Следующий вопрос (Enter)', quizNext, 'main');
       quiz.enter = quizNext;
     }
   } else {   // done
-    add('div', 'qz-ok', 'Тема пройдена: все ' + qs.length + ' ответов верные.');
-    add('div', 'qz-rule', practiceUnlocked() ? 'Теория: ' + theoryCount() + '/' + TOPIC_ORDER.length + ' — практика открыта.' : 'Теория: ' + theoryCount() + '/' + TOPIC_ORDER.length + ' — практика откроется после всех тем.');
+    add('div', 'qz-ok', 'Тема пройдена: лекция и все ' + qs.length + ' ответов квиза верные.');
+    const opened = SCENES.filter(sc => SCENE_TOPICS[sc.id].indexOf(tid) >= 0 && sceneUnlocked(sc.id)).map(sc => '«' + sc.title + '»');
+    add('div', 'qz-rule', 'Квизов пройдено: ' + theoryCount() + '/' + TOPIC_ORDER.length + '. Открыто сцен: ' + openSceneCount() + '/' + SCENES.length + (opened.length ? '. Эта тема открыла: ' + opened.join(', ') + '.' : '.'));
     const nxt = nextOpenTopic();
-    if (quiz.retakeScene && practiceUnlocked()) {
+    if (quiz.retakeScene && sceneUnlocked(quiz.retakeScene)) {
       const id = quiz.retakeScene;
       focusBtn = btn('Вернуться к инциденту (Enter)', () => returnToIncident(id), 'main');
       quiz.enter = () => returnToIncident(id);
@@ -2879,55 +3431,62 @@ function renderQuiz() {
       quiz.enter = () => openTopic(nxt);
     }
     btn('В меню (Esc)', quizExit);
+    quiz.esc = quizExit;
   }
   body.appendChild(acts);
   $('quiz').scrollTop = 0;
   if (focusBtn) focusBtn.focus();
 }
 
-// ---------- menu: theory list, practice lock, reset ----------
+// ---------- menu: topic list, per-scene gate, reset ----------
 function renderMenuStatus() {
   const list = $('topic-list');
   while (list.firstChild) list.removeChild(list.firstChild);
   TOPIC_ORDER.forEach((t, k) => {
     const b = document.createElement('button');
     b.type = 'button';
-    b.className = 'mbtn tbtn t-' + prog.topics[t];
+    b.className = 'mbtn tbtn t-' + prog.topics[t].quiz + (lectureDone(t) ? ' t-lec' : '');
     b.id = 'topic-' + t;
-    b.textContent = 'Т' + (k + 1) + '. ' + TOPICS[t].title + ' — ' + topicStatusOf(t) + ' (' + QUIZ[t].length + ' вопр.)';
+    b.textContent = 'Т' + (k + 1) + '. ' + TOPICS[t].title + ' — ' + topicDetail(t) + ' (' + LECTURES[t].sections.length + ' разд., ' + QUIZ[t].length + ' вопр.)';
     b.addEventListener('click', () => openTopic(t));
     list.appendChild(b);
   });
-  const n = theoryCount(), total = TOPIC_ORDER.length, open = practiceUnlocked();
-  const retake = TOPIC_ORDER.filter(t => prog.topics[t] === 'retake').length;
-  $('theory-count').textContent = 'теория: ' + n + '/' + total;
-  $('practice-state').textContent = open ? 'открыта' : 'закрыта — теория: ' + n + '/' + total + (retake ? ', нужно перепройти: ' + retake : '');
-  $('practice-state').className = open ? 'mst done' : 'mst block';
+  const n = theoryCount(), total = TOPIC_ORDER.length, open = openSceneCount();
+  const retake = TOPIC_ORDER.filter(t => prog.topics[t].quiz === 'retake').length;
+  $('theory-count').textContent = 'лекций: ' + lectureCount() + '/' + total + ' · квизов: ' + n + '/' + total + (retake ? ' · перепройти: ' + retake : '');
+  $('practice-state').textContent = 'открыто сцен: ' + open + '/' + SCENES.length;
+  $('practice-state').className = open === SCENES.length ? 'mst done' : open ? 'mst prog' : 'mst block';
   DEPTS.forEach((d, i) => {
-    const sts = SCENES.filter(x => x.dept === i).map(x => statusOf(x.id));
-    const passed = sts.filter(x => x === 'пройдена').length;
-    const blocked = sts.filter(x => x === 'заблокирована теорией').length;
+    const ids = SCENES.filter(x => x.dept === i).map(x => x.id);
+    const passed = ids.filter(id => prog.scenes[id].status === 'passed').length;
+    const blocked = ids.filter(id => prog.scenes[id].status === 'blocked').length;
+    const opn = ids.filter(sceneUnlocked).length;
     const el = $('dept-st-' + i);
-    el.textContent = (open ? 'открыта' : 'закрыта (теория: ' + n + '/' + total + ')') + ' · пройдено ' + passed + '/' + sts.length + (blocked ? ', заблокировано теорией: ' + blocked : '');
-    el.className = 'mst ' + (!open || blocked ? 'block' : passed === sts.length ? 'done' : 'prog');
-    $('dept-' + i).className = 'mbtn' + (open ? '' : ' locked');
+    el.textContent = 'открыто сцен: ' + opn + '/' + ids.length + ' · пройдено ' + passed + '/' + ids.length + (blocked ? ', заблокировано теорией: ' + blocked : '');
+    el.className = 'mst ' + (!opn || blocked ? 'block' : passed === ids.length ? 'done' : 'prog');
+    $('dept-' + i).className = 'mbtn' + (opn ? '' : ' locked');
   });
   LEVEL_ORDER.forEach(lv => {
     const sc = menuDept === null ? null : SCENES.find(x => x.dept === menuDept && x.level === lv);
-    if (sc) setStatusEl($('lvl-st-' + lv), statusOf(sc.id));
+    if (!sc) return;
+    const miss = missingTopics(sc.id), el = $('lvl-st-' + lv);
+    $('lvl-' + lv).className = 'mbtn' + (miss.length ? ' locked' : '');
+    $('lvl-label-' + lv).textContent = (LEVEL_ORDER.indexOf(lv) + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb + '\nТемы: ' + SCENE_TOPICS[sc.id].map(t => TOPICS[t].title + (quizPassed(t) ? ' ✓' : ' ✗')).join(', ');
+    if (miss.length) { el.textContent = '— закрыта: нужен квиз ' + topicTitles(miss) + (prog.scenes[sc.id].status !== 'new' ? ' · ' + statusOf(sc.id) : ''); el.className = 'mst block'; }
+    else setStatusEl(el, 'открыта · ' + statusOf(sc.id), STATUS_CLS[statusOf(sc.id)]);
   });
 }
-function lockedMsg() {
-  const n = theoryCount(), nxt = nextOpenTopic();
-  $('menu-msg').textContent = 'Практика закрыта: теория ' + n + '/' + TOPIC_ORDER.length + '. ' + (nxt ? 'Следующая тема: «' + TOPICS[nxt].title + '» (' + topicStatusOf(nxt) + ').' : '');
-  if (nxt) $('topic-' + nxt).focus();
+function lockedMsg(id) {
+  const miss = missingTopics(id);
+  $('level-msg').textContent = 'Сцена закрыта. Пройди лекцию и квиз: ' + topicTitles(miss) + '. Темы — в меню теории (Esc — назад).';
 }
 function resetProgress() {
-  const yes = typeof confirm === 'function' ? confirm('Сбросить весь прогресс: темы теории и статусы сцен?') : true;
+  const yes = typeof confirm === 'function' ? confirm('Сбросить весь прогресс: лекции, квизы и статусы сцен?') : true;
   if (!yes) return;
   prog = defaultProgress();
   storageSet(null);
   Object.keys(live).forEach(k => { delete live[k]; });
+  Object.keys(lecMem).forEach(k => { delete lecMem[k]; });
   scene = null; st = null;
   resetStreak();
   $('menu-msg').textContent = 'Прогресс сброшен.';
@@ -2935,9 +3494,347 @@ function resetProgress() {
   renderMenuStatus();
 }
 
+// ===================== command reference (v0.5) =====================
+// «Справочник команд»: always available, never gated by theory. Plain data rendered with
+// createElement/textContent only. Row: { c: command, d: what it does, ex: example, f?: family tag,
+// u?: true = syntax not confirmed in vendor docs (rendered with «проверить через ?») }.
+// Placeholders: 192.0.2.x / 198.51.100.x (RFC 5737), AS 64500–64511 (RFC 5398).
+// Sources checked: Cisco IOS/IOS-XE command references; Juniper Junos CLI reference (ELS for EX/QFX);
+// IP Infusion OcNOS docs (B4COM runs OcNOS) + repo B4COM guide; Eltex MES user manual 6.6.x and
+// ESR CLI/config guides (docs.eltex-co.ru); Qtech QSW-6910 command/config guides (ftp.qtech.ru).
+const REF_UNVERIFIED = 'проверить через ?';
+const REF = [
+  { id: 'cisco', name: 'Cisco', full: 'Cisco IOS / IOS-XE', note: 'Классический Cisco CLI: изменения применяются сразу, сохранение — write memory. Сокращения (sh, conf t, int) работают, если однозначны.', rows: [
+    { c: 'show ip interface brief', d: 'Краткий статус L3-интерфейсов: IP, status, protocol', ex: 'show ip interface brief' },
+    { c: 'show interfaces status', d: 'Порты коммутатора: VLAN, скорость, connected / err-disabled', ex: 'show interfaces status err-disabled' },
+    { c: 'show vlan brief', d: 'VLAN в базе и access-порты в них', ex: 'show vlan brief' },
+    { c: 'vlan <id>\nname <имя>', d: 'Создать VLAN в базе и задать имя', ex: 'vlan 10\nname USERS' },
+    { c: 'switchport mode access\nswitchport access vlan <id>', d: 'Сделать порт access-портом VLAN', ex: 'interface Gi1/0/5\nswitchport mode access\nswitchport access vlan 10' },
+    { c: 'switchport trunk allowed vlan add <список>', d: 'Добавить VLAN на транк, не перезаписывая список', ex: 'interface Gi1/0/48\nswitchport trunk allowed vlan add 30' },
+    { c: 'show interfaces trunk', d: 'Транки: native, allowed, active, forwarding VLAN', ex: 'show interfaces trunk' },
+    { c: 'interface vlan <id>\nip address <ip> <маска>', d: 'SVI — L3-интерфейс VLAN', ex: 'interface vlan 10\nip address 192.0.2.1 255.255.255.0' },
+    { c: 'ip route <сеть> <маска> <next-hop>', d: 'Статический маршрут', ex: 'ip route 0.0.0.0 0.0.0.0 192.0.2.254' },
+    { c: 'show ip route [<ip>]', d: 'Таблица маршрутизации / маршрут к адресу', ex: 'show ip route 198.51.100.10' },
+    { c: 'router bgp <AS>\nneighbor <ip> remote-as <AS>', d: 'Включить BGP и задать соседа', ex: 'router bgp 64500\nneighbor 198.51.100.2 remote-as 64501' },
+    { c: 'show ip bgp summary', d: 'Соседи BGP: состояние и число принятых префиксов', ex: 'show ip bgp summary' },
+    { c: 'neighbor <ip> maximum-prefix <max> [<порог %>]', d: 'Лимит префиксов от соседа', ex: 'neighbor 198.51.100.2 maximum-prefix 500 80' },
+    { c: 'clear ip bgp <ip> [soft in]', d: 'Сброс сессии или soft refresh входящих маршрутов', ex: 'clear ip bgp 198.51.100.2 soft in' },
+    { c: 'router ospf <pid>\nnetwork <сеть> <wildcard> area <n>', d: 'Включить OSPF на интерфейсах из диапазона', ex: 'router ospf 1\nnetwork 192.0.2.0 0.0.0.255 area 0' },
+    { c: 'show ip ospf neighbor', d: 'Соседи OSPF и их состояние (FULL, EXSTART…)', ex: 'show ip ospf neighbor' },
+    { c: 'mpls ip', d: 'Включить MPLS/LDP на интерфейсе', ex: 'interface Te0/1\nmpls ip' },
+    { c: 'show mpls ldp neighbor', d: 'LDP-сессии с соседями', ex: 'show mpls ldp neighbor' },
+    { c: 'standby <grp> ip <vip>\nstandby <grp> track <obj> decrement <n>', d: 'HSRP: виртуальный шлюз и снижение приоритета по track', ex: 'interface vlan 20\nstandby 20 ip 192.0.2.1\nstandby 20 track 1 decrement 20' },
+    { c: 'show standby brief', d: 'Роль HSRP (Active/Standby), приоритет, preempt', ex: 'show standby brief' },
+    { c: 'spanning-tree guard root', d: 'Root guard на порту к нижестоящим коммутаторам', ex: 'interface Gi1/0/10\nspanning-tree guard root' },
+    { c: 'show spanning-tree vlan <id>', d: 'Корень, роли и состояния портов STP в VLAN', ex: 'show spanning-tree vlan 30' },
+    { c: 'ip dhcp snooping\nip dhcp snooping vlan <список>\nip dhcp snooping trust', d: 'DHCP snooping: глобально, на VLAN, доверенный порт', ex: 'ip dhcp snooping\nip dhcp snooping vlan 30\ninterface Gi1/0/48\nip dhcp snooping trust' },
+    { c: 'switchport port-security\nswitchport port-security maximum <n>', d: 'Port security и лимит MAC-адресов на порту', ex: 'interface Gi1/0/12\nswitchport port-security\nswitchport port-security maximum 2' },
+    { c: 'write memory', d: 'Сохранить running-config в startup-config', ex: 'write memory' },
+  ] },
+  { id: 'juniper', name: 'Juniper', full: 'Juniper Junos', note: 'Junos: правки идут в candidate-конфигурацию (configure, set …) и применяются только командой commit. Синтаксис VLAN — ELS (EX/QFX); на MX/SRX L2 настраивается иначе.', rows: [
+    { c: 'show interfaces terse', d: 'Краткий статус интерфейсов и адреса', ex: 'show interfaces terse ge-0/0/1' },
+    { c: 'show vlans', d: 'VLAN и их порты', ex: 'show vlans USERS' },
+    { c: 'set vlans <имя> vlan-id <id>', d: 'Создать VLAN', ex: 'set vlans USERS vlan-id 10' },
+    { c: 'set interfaces <if> unit 0 family ethernet-switching interface-mode access vlan members <vlan>', d: 'Access-порт в VLAN', ex: 'set interfaces ge-0/0/5 unit 0 family ethernet-switching interface-mode access vlan members USERS' },
+    { c: 'set interfaces <if> unit 0 family ethernet-switching interface-mode trunk vlan members [ <vlan> … ]', d: 'Транк с перечнем VLAN', ex: 'set interfaces ge-0/0/47 unit 0 family ethernet-switching interface-mode trunk vlan members [ USERS VOICE ]' },
+    { c: 'show ethernet-switching table', d: 'Таблица MAC-адресов', ex: 'show ethernet-switching table' },
+    { c: 'set vlans <имя> l3-interface irb.<n>\nset interfaces irb unit <n> family inet address <ip/len>', d: 'IRB — L3-интерфейс VLAN (аналог SVI)', ex: 'set vlans USERS l3-interface irb.10\nset interfaces irb unit 10 family inet address 192.0.2.1/24' },
+    { c: 'set routing-options static route <префикс> next-hop <ip>', d: 'Статический маршрут', ex: 'set routing-options static route 0.0.0.0/0 next-hop 192.0.2.254' },
+    { c: 'show route [<префикс>]', d: 'Таблица маршрутизации', ex: 'show route 198.51.100.0/24' },
+    { c: 'set routing-options autonomous-system <AS>\nset protocols bgp group <g> type external peer-as <AS> neighbor <ip>', d: 'Своя AS и eBGP-сосед в группе', ex: 'set routing-options autonomous-system 64500\nset protocols bgp group EXT type external peer-as 64501 neighbor 198.51.100.2' },
+    { c: 'show bgp summary', d: 'Соседи BGP и число префиксов', ex: 'show bgp summary' },
+    { c: 'show bgp neighbor <ip>', d: 'Подробно о соседе BGP', ex: 'show bgp neighbor 198.51.100.2' },
+    { c: '… family inet unicast prefix-limit maximum <n> teardown <порог %>', d: 'Лимит префиксов: порог — предупреждение, при maximum сессия рвётся', ex: 'set protocols bgp group EXT neighbor 198.51.100.2 family inet unicast prefix-limit maximum 500 teardown 80' },
+    { c: 'set protocols ospf area <area> interface <if>', d: 'Включить OSPF на интерфейсе', ex: 'set protocols ospf area 0.0.0.0 interface ge-0/0/0.0' },
+    { c: 'show ospf neighbor', d: 'Соседи OSPF и состояние', ex: 'show ospf neighbor' },
+    { c: 'set protocols ldp interface <if>', d: 'LDP на интерфейсе (также нужны protocols mpls interface и family mpls)', ex: 'set interfaces ge-0/0/0 unit 0 family mpls\nset protocols mpls interface ge-0/0/0.0\nset protocols ldp interface ge-0/0/0.0' },
+    { c: 'show ldp neighbor', d: 'Соседи LDP', ex: 'show ldp neighbor' },
+    { c: '… family inet address <ip/len> vrrp-group <n> virtual-address <vip>', d: 'VRRP-группа на адресе интерфейса', ex: 'set interfaces ge-0/0/1 unit 0 family inet address 192.0.2.2/24 vrrp-group 1 virtual-address 192.0.2.1' },
+    { c: 'show vrrp summary', d: 'Состояние VRRP (master/backup)', ex: 'show vrrp summary' },
+    { c: 'set protocols rstp interface <if> no-root-port', d: 'Root protection: порт не может стать root port', ex: 'set protocols rstp interface ge-0/0/1 no-root-port' },
+    { c: 'set vlans <имя> forwarding-options dhcp-security group <g> overrides trusted interface <if>', d: 'DHCP security (snooping) на VLAN и доверенный порт', ex: 'set vlans USERS forwarding-options dhcp-security group UPLINK overrides trusted\nset vlans USERS forwarding-options dhcp-security group UPLINK interface ge-0/0/47.0' },
+    { c: 'set switch-options interface <if> interface-mac-limit <n>', d: 'Лимит MAC-адресов на порту (аналог port security)', ex: 'set switch-options interface ge-0/0/5.0 interface-mac-limit 2', u: true },
+    { c: 'commit [confirmed <мин>]', d: 'Применить candidate; confirmed — автооткат, если не подтвердить', ex: 'commit confirmed 5' },
+    { c: 'show | compare', d: 'Разница candidate и активной конфигурации (в режиме configure)', ex: 'show | compare' },
+    { c: 'show configuration | display set', d: 'Конфигурация в виде set-команд', ex: 'show configuration protocols bgp | display set' },
+  ] },
+  { id: 'b4com', name: 'B4COM', full: 'B4COM (OcNOS)', note: 'B4COM работает на OcNOS (IP Infusion). CLI транзакционный: изменения применяются командой commit, write сохраняет конфигурацию. L2 строится на bridge-group. Имена портов зависят от модели (xe1, eth1…).', rows: [
+    { c: 'show interface brief', d: 'Краткий статус интерфейсов', ex: 'show interface brief', u: true },
+    { c: 'show vlan brief', d: 'VLAN и их порты', ex: 'show vlan brief' },
+    { c: 'bridge <n> protocol rstp vlan-bridge', d: 'Создать VLAN-aware bridge с RSTP', ex: 'bridge 1 protocol rstp vlan-bridge' },
+    { c: 'vlan database\nvlan <id> bridge <n> state enable', d: 'Создать VLAN в bridge', ex: 'vlan database\nvlan 10 bridge 1 state enable', u: true },
+    { c: 'switchport\nbridge-group <n>\nswitchport mode access\nswitchport access vlan <id>', d: 'Access-порт в VLAN', ex: 'interface xe1\nswitchport\nbridge-group 1\nswitchport mode access\nswitchport access vlan 10' },
+    { c: 'switchport mode trunk\nswitchport trunk allowed vlan add <список>', d: 'Транк и добавление VLAN', ex: 'interface xe48\nswitchport mode trunk\nswitchport trunk allowed vlan add 10,20' },
+    { c: 'ip route <префикс/len> <next-hop>', d: 'Статический маршрут', ex: 'ip route 0.0.0.0/0 192.0.2.254', u: true },
+    { c: 'show ip route', d: 'Таблица маршрутизации', ex: 'show ip route' },
+    { c: 'router bgp <AS>\nneighbor <ip> remote-as <AS>', d: 'BGP и сосед', ex: 'router bgp 64500\nneighbor 198.51.100.2 remote-as 64501' },
+    { c: 'show ip bgp summary', d: 'Соседи BGP и префиксы', ex: 'show ip bgp summary' },
+    { c: 'show ip bgp neighbors <ip>', d: 'Подробно о соседе BGP', ex: 'show ip bgp neighbors 198.51.100.2' },
+    { c: 'router ospf <pid>\nnetwork <префикс/len> area <n>', d: 'OSPF на сетях из диапазона', ex: 'router ospf 1\nnetwork 192.0.2.0/24 area 0', u: true },
+    { c: 'show ip ospf neighbor', d: 'Соседи OSPF', ex: 'show ip ospf neighbor' },
+    { c: 'router ldp\nrouter-id <ip>\ntransport-address ipv4 <ip>', d: 'Глобальная настройка LDP', ex: 'router ldp\nrouter-id 192.0.2.11\ntransport-address ipv4 192.0.2.11' },
+    { c: 'label-switching\nenable-ldp ipv4', d: 'MPLS и LDP на интерфейсе', ex: 'interface xe2\nlabel-switching\nenable-ldp ipv4' },
+    { c: 'show ldp session', d: 'LDP-сессии', ex: 'show ldp session' },
+    { c: 'router vrrp <id> <if>\nvirtual-ip <vip> [owner]', d: 'VRRP-группа на интерфейсе (нужна ли отдельная команда enable — зависит от версии)', ex: 'router vrrp 1 xe1\nvirtual-ip 192.0.2.1' },
+    { c: 'show vrrp', d: 'Состояние VRRP', ex: 'show vrrp' },
+    { c: 'spanning-tree guard root', d: 'Root guard на порту', ex: 'interface xe5\nspanning-tree guard root' },
+    { c: 'show spanning-tree', d: 'Состояние STP/RSTP', ex: 'show spanning-tree' },
+    { c: 'ip dhcp snooping trust', d: 'Доверенный порт DHCP snooping', ex: 'interface xe48\nip dhcp snooping trust' },
+    { c: 'switchport port-security\nswitchport port-security maximum <n>', d: 'Port security и лимит MAC-адресов', ex: 'interface xe5\nswitchport port-security\nswitchport port-security maximum 2' },
+    { c: 'commit\nwrite', d: 'Применить транзакцию и сохранить конфигурацию', ex: 'commit\nwrite' },
+    { c: 'show transaction current\nabort transaction', d: 'Незакоммиченные изменения / отменить их', ex: 'show transaction current' },
+  ] },
+  { id: 'eltex', name: 'Eltex', full: 'Eltex (MES и ESR)', note: 'Две разные CLI. MES (коммутаторы) — Cisco-подобный CLI, изменения применяются сразу, сохранение copy running-config startup-config. ESR (маршрутизаторы) — candidate-конфигурация: commit, затем confirm (иначе откат по таймеру), save; на интерфейсах ESR учитывается зона безопасности или ip firewall disable.', rows: [
+    { c: 'show vlan', d: 'VLAN и их порты', ex: 'show vlan', f: 'MES' },
+    { c: 'vlan database\nvlan <id> [name <имя>]', d: 'Создать VLAN', ex: 'vlan database\nvlan 10 name USERS', f: 'MES' },
+    { c: 'switchport mode access\nswitchport access vlan <id>', d: 'Access-порт в VLAN', ex: 'interface gigabitethernet 1/0/5\nswitchport mode access\nswitchport access vlan 10', f: 'MES' },
+    { c: 'switchport mode trunk\nswitchport trunk allowed vlan add <список>', d: 'Транк и добавление VLAN', ex: 'interface gigabitethernet 1/0/24\nswitchport mode trunk\nswitchport trunk allowed vlan add 30', f: 'MES' },
+    { c: 'show interfaces switchport <if>', d: 'Режим порта и его VLAN', ex: 'show interfaces switchport gigabitethernet 1/0/24', f: 'MES' },
+    { c: 'spanning-tree guard root', d: 'Root guard на порту (варианты: root, loop, none)', ex: 'interface gigabitethernet 1/0/10\nspanning-tree guard root', f: 'MES' },
+    { c: 'ip dhcp snooping\nip dhcp snooping trust', d: 'DHCP snooping глобально и доверенный порт', ex: 'ip dhcp snooping\ninterface gigabitethernet 1/0/24\nip dhcp snooping trust', f: 'MES' },
+    { c: 'port security mode max-addresses\nport security max <n>\nport security', d: 'Port security: лимит MAC-адресов (по умолчанию 1)', ex: 'interface gigabitethernet 1/0/12\nport security mode max-addresses\nport security max 2\nport security', f: 'MES' },
+    { c: 'router ospf <pid>', d: 'OSPF-процесс (на моделях с L3-лицензией/функционалом)', ex: 'router ospf 1', f: 'MES' },
+    { c: 'show ip bgp neighbor', d: 'Соседи BGP (MES53xx и старше с поддержкой BGP)', ex: 'show ip bgp neighbor', f: 'MES' },
+    { c: 'ip route <сеть> <маска> <next-hop>', d: 'Статический маршрут', ex: 'ip route 0.0.0.0 0.0.0.0 192.0.2.254', f: 'MES', u: true },
+    { c: 'show ip route', d: 'Таблица маршрутизации', ex: 'show ip route', f: 'MES/ESR' },
+    { c: 'copy running-config startup-config', d: 'Сохранить конфигурацию', ex: 'copy running-config startup-config', f: 'MES', u: true },
+    { c: 'show interfaces status', d: 'Статус интерфейсов', ex: 'show interfaces status', f: 'ESR' },
+    { c: 'interface <if>\nip address <ip/len>', d: 'Адрес интерфейса (плюс security-zone или ip firewall disable)', ex: 'interface gigabitethernet 1/0/1\nip address 192.0.2.1/24\nip firewall disable', f: 'ESR' },
+    { c: 'ip route <префикс/len> <next-hop>', d: 'Статический маршрут', ex: 'ip route 0.0.0.0/0 192.0.2.254', f: 'ESR' },
+    { c: 'router bgp <AS>\nneighbor <ip>\nremote-as <AS>\naddress-family ipv4 unicast\nenable', d: 'BGP-сосед: настройки в подрежиме соседа, сосед и семейство включаются командой enable', ex: 'router bgp 64500\nneighbor 198.51.100.2\nremote-as 64501\naddress-family ipv4 unicast\nenable\nexit\nenable', f: 'ESR' },
+    { c: 'router ospf <pid>\narea <area>\nenable', d: 'OSPF-процесс и область; на интерфейсе: ip ospf instance / ip ospf area / ip ospf', ex: 'router ospf 1\narea 0.0.0.0\nenable\nexit\nenable\ninterface gigabitethernet 1/0/1\nip ospf instance 1\nip ospf area 0.0.0.0\nip ospf', f: 'ESR' },
+    { c: 'vrrp <id>\nip address <vip>\nenable', d: 'VRRP на интерфейсе (синтаксис новых версий ПО; в старых — vrrp id / vrrp ip)', ex: 'interface gigabitethernet 1/0/2\nvrrp 10\nip address 192.0.2.1/24\nenable', f: 'ESR' },
+    { c: 'show vrrp', d: 'Состояние VRRP', ex: 'show vrrp', f: 'ESR' },
+    { c: 'commit\nconfirm\nsave', d: 'Применить, подтвердить (иначе откат через 600 с по умолчанию) и сохранить', ex: 'commit\nconfirm\nsave', f: 'ESR' },
+    { c: 'show configuration changes\nshow candidate-config', d: 'Что изменено и ещё не применено', ex: 'show configuration changes', f: 'ESR' },
+    { c: 'rollback', d: 'Отменить незакоммиченные изменения candidate', ex: 'rollback', f: 'ESR' },
+  ] },
+  { id: 'qtech', name: 'Qtech', full: 'Qtech (QSW)', note: 'CLI Cisco-подобный, но у линеек разный синтаксис портов: QSW-6910 и похожие — interface gigabitethernet 1/1; QSW-3750/8270 — interface ethernet 1/0/8. Ниже — синтаксис QSW-6910.', rows: [
+    { c: 'show vlan [id <id>]', d: 'VLAN и их порты', ex: 'show vlan id 10' },
+    { c: 'vlan <id>\nname <имя>', d: 'Создать VLAN', ex: 'vlan 10\nname USERS', u: true },
+    { c: 'switchport access vlan <id>', d: 'Порт в VLAN (VLAN создаётся при необходимости)', ex: 'interface gigabitethernet 1/5\nswitchport access vlan 10' },
+    { c: 'switchport mode trunk\nswitchport trunk allowed vlan add <список>', d: 'Транк; список: add / remove / except / only', ex: 'interface gigabitethernet 1/24\nswitchport mode trunk\nswitchport trunk allowed vlan add 30' },
+    { c: 'show interfaces status', d: 'Статус портов', ex: 'show interfaces status', u: true },
+    { c: 'ip route <сеть> <маска> <next-hop>', d: 'Статический маршрут', ex: 'ip route 0.0.0.0 0.0.0.0 192.0.2.254', u: true },
+    { c: 'show ip route', d: 'Таблица маршрутизации', ex: 'show ip route' },
+    { c: 'router bgp <AS>\nneighbor <ip> remote-as <AS>', d: 'BGP и сосед', ex: 'router bgp 64500\nneighbor 198.51.100.2 remote-as 64501' },
+    { c: 'show ip bgp summary', d: 'Соседи BGP', ex: 'show ip bgp summary' },
+    { c: 'router ospf <pid>\nnetwork <сеть> <wildcard> area <n>', d: 'OSPF на сетях из диапазона', ex: 'router ospf 1\nnetwork 192.0.2.0 0.0.0.255 area 0' },
+    { c: 'show ip ospf neighbor', d: 'Соседи OSPF', ex: 'show ip ospf neighbor', u: true },
+    { c: 'vrrp <grp> ip <vip>\nvrrp <grp> priority <n>', d: 'VRRP на SVI', ex: 'interface vlan 10\nvrrp 1 ip 192.0.2.1\nvrrp 1 priority 120' },
+    { c: 'show vrrp', d: 'Состояние VRRP', ex: 'show vrrp', u: true },
+    { c: 'spanning-tree guard root', d: 'Root guard (несовместим с loop guard на том же порту)', ex: 'interface gigabitethernet 1/10\nspanning-tree guard root' },
+    { c: 'show spanning-tree', d: 'Состояние STP', ex: 'show spanning-tree', u: true },
+    { c: 'ip dhcp snooping\nip dhcp snooping trust', d: 'DHCP snooping глобально и доверенный порт', ex: 'ip dhcp snooping\ninterface gigabitethernet 1/24\nip dhcp snooping trust' },
+    { c: 'show ip dhcp snooping', d: 'Настройки DHCP snooping', ex: 'show ip dhcp snooping' },
+    { c: 'switchport port-security\nswitchport port-security maximum <n>\nswitchport port-security violation <protect|restrict|shutdown>', d: 'Port security: лимит 1–128 (по умолчанию 128) и реакция на нарушение', ex: 'interface gigabitethernet 1/12\nswitchport port-security\nswitchport port-security maximum 2\nswitchport port-security violation shutdown' },
+    { c: 'show port-security', d: 'Состояние port security', ex: 'show port-security' },
+    { c: 'write', d: 'Сохранить конфигурацию', ex: 'write', u: true },
+  ] },
+];
+
+// ---------- overlays: command reference + IP calculator ----------
+// Both are always available (menu, lecture, quiz, practice), never gated by theory, and do not touch
+// scene state, the quiz panel or stats. Only one overlay is open at a time; Esc closes it and focus
+// returns to where the user was. CLI input is ignored while an overlay is open.
+let overlay = null;          // 'ref' | 'calc' | null
+let overlayReturn = null;    // element focused before the overlay opened
+function overlayOpen() { return overlay; }
+function openOverlay(name) {
+  if (overlay === name) return;
+  if (overlay) $(overlay).style.display = 'none';
+  else overlayReturn = document.activeElement || null;
+  overlay = name;
+  $(name).style.display = '';
+}
+function closeOverlay() {
+  if (!overlay) return;
+  $(overlay).style.display = 'none';
+  overlay = null;
+  const r = overlayReturn;
+  overlayReturn = null;
+  if (stats.active && !quizOpen) input.focus();
+  else if (r && r.focus && r !== document.body) r.focus();
+}
+function closeRef() { if (overlay === 'ref') closeOverlay(); }
+function closeCalc() { if (overlay === 'calc') closeOverlay(); }
+
+// command reference UI
+let refVendor = 'cisco';
+function openRef() { openOverlay('ref'); renderRef(); $('ref-q').focus(); }
+function refPick(id) { if (REF.some(v => v.id === id)) { refVendor = id; renderRef(); } }
+function refRows(vendorId, query) {
+  const v = REF.find(x => x.id === vendorId);
+  const q = String(query || '').trim().toLowerCase();
+  if (!v) return [];
+  return q ? v.rows.filter(r => (r.c + ' ' + r.d + ' ' + r.ex + ' ' + (r.f || '')).toLowerCase().indexOf(q) >= 0) : v.rows.slice();
+}
+function renderRef() {
+  const v = REF.find(x => x.id === refVendor);
+  const tabs = $('ref-tabs');
+  while (tabs.firstChild) tabs.removeChild(tabs.firstChild);
+  REF.forEach(x => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'rf-tab' + (x.id === refVendor ? ' cur' : '');
+    b.textContent = x.name + ' (' + x.rows.length + ')';
+    b.setAttribute('role', 'tab');
+    b.setAttribute('aria-selected', x.id === refVendor ? 'true' : 'false');
+    b.addEventListener('click', () => refPick(x.id));
+    tabs.appendChild(b);
+  });
+  $('ref-vendor').textContent = v.full;
+  $('ref-note').textContent = v.note;
+  const rows = refRows(refVendor, $('ref-q').value);
+  $('ref-count').textContent = 'Команд: ' + rows.length + (rows.length !== v.rows.length ? ' из ' + v.rows.length : '');
+  const box = $('ref-table');
+  while (box.firstChild) box.removeChild(box.firstChild);
+  const tbl = document.createElement('table');
+  tbl.className = 'rf-tbl';
+  const thead = document.createElement('thead'), hr = document.createElement('tr');
+  ['Команда', 'Что делает', 'Пример'].forEach(h => { const th = document.createElement('th'); th.textContent = h; hr.appendChild(th); });
+  thead.appendChild(hr); tbl.appendChild(thead);
+  const tb = document.createElement('tbody');
+  rows.forEach(r => {
+    const tr = document.createElement('tr');
+    const cell = (label, text, cls) => { const td = document.createElement('td'); td.setAttribute('data-label', label); if (cls) td.className = cls; const s = document.createElement('span'); s.textContent = text; td.appendChild(s); tr.appendChild(td); return td; };
+    const c = cell('Команда', r.c, 'rf-c');
+    if (r.f) { const f = document.createElement('span'); f.className = 'rf-fam'; f.textContent = r.f; c.insertBefore ? c.insertBefore(f, c.firstChild) : c.appendChild(f); }
+    if (r.u) { const u = document.createElement('span'); u.className = 'rf-chk'; u.textContent = REF_UNVERIFIED; c.appendChild(u); }
+    cell('Что делает', r.d);
+    cell('Пример', r.ex, 'rf-ex');
+    tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);
+  box.appendChild(tbl);
+  if (!rows.length) { const p = document.createElement('div'); p.className = 'qz-rule'; p.textContent = 'Ничего не найдено — измени фильтр.'; box.appendChild(p); }
+}
+
+// ---------- IPv4 calculator: pure functions (no DOM), unsigned 32-bit math ----------
+function ipFromStr(str, what) {
+  const s = String(str).trim();
+  const name = what || 'адрес';
+  if (!s) return { error: 'Пустой ' + name + '.' };
+  const parts = s.split('.');
+  if (parts.length !== 4 || parts.some(p => !/^\d{1,3}$/.test(p))) return { error: 'Неверный ' + name + ' «' + s + '»: нужно четыре числа 0–255 через точку, например 192.0.2.10.' };
+  for (const p of parts) if (+p > 255) return { error: 'Октет «' + p + '» в ' + (what ? 'маске' : 'адресе') + ' «' + s + '» больше 255.' };
+  return { value: ((+parts[0]) * 16777216 + (+parts[1]) * 65536 + (+parts[2]) * 256 + (+parts[3])) >>> 0 };
+}
+function ipToStr(v) { v >>>= 0; return [v >>> 24, (v >>> 16) & 255, (v >>> 8) & 255, v & 255].join('.'); }
+function ipToBin(v) { v >>>= 0; const b = v.toString(2).padStart(32, '0'); return b.slice(0, 8) + '.' + b.slice(8, 16) + '.' + b.slice(16, 24) + '.' + b.slice(24); }
+function prefixToMask(p) { return p === 0 ? 0 : (0xFFFFFFFF << (32 - p)) >>> 0; }
+// -1 when the mask is not contiguous (ones from the left, then zeros)
+function maskToPrefix(m) {
+  m >>>= 0;
+  const inv = (~m) >>> 0;
+  if (((inv + 1) & inv) !== 0) return -1;
+  let p = 0;
+  for (let i = 31; i >= 0; i--) if ((m >>> i) & 1) p++;
+  return p;
+}
+function parseMask(str) {
+  let s = String(str == null ? '' : str).trim();
+  if (!s) return { error: 'Не указана маска: добавьте префикс к адресу (192.0.2.10/24) или заполните поле маски.' };
+  if (s[0] === '/') s = s.slice(1).trim();
+  if (/^\d+$/.test(s)) {
+    const n = +s;
+    if (n > 32) return { error: 'Префикс /' + s + ' вне диапазона 0–32.' };
+    return { prefix: n };
+  }
+  if (s.indexOf('.') >= 0) {
+    const r = ipFromStr(s, 'маска');
+    if (r.error) return r;
+    const p = maskToPrefix(r.value);
+    if (p < 0) {
+      if (maskToPrefix((~r.value) >>> 0) >= 0) return { error: 'Маска «' + s + '» несмежная — похоже на wildcard-маску. Введите обычную маску (например, 255.255.255.0) или префикс /24; wildcard калькулятор покажет сам.' };
+      return { error: 'Маска «' + s + '» несмежная: единицы должны идти подряд слева, без разрывов (например, 255.255.255.0).' };
+    }
+    return { prefix: p };
+  }
+  return { error: 'Неверная маска «' + s + '»: укажите префикс (/24) или маску вида 255.255.255.0.' };
+}
+// ipStr: "192.0.2.10", "192.0.2.10/24" or "192.0.2.10 255.255.255.0"; maskStr: optional mask field
+function parseIpInput(ipStr, maskStr) {
+  let s = String(ipStr == null ? '' : ipStr).trim();
+  let m = String(maskStr == null ? '' : maskStr).trim();
+  if (!s) return { error: 'Введите IPv4-адрес, например 192.0.2.10/24.' };
+  let inline = null;
+  if (s.indexOf('/') >= 0) {
+    const k = s.indexOf('/');
+    inline = s.slice(k + 1).trim(); s = s.slice(0, k).trim();
+    if (inline.indexOf('/') >= 0 || !inline) return { error: 'Неверная запись «' + String(ipStr).trim() + '»: после адреса нужен один префикс, например /24.' };
+  } else if (/\s/.test(s)) {
+    const parts = s.split(/\s+/);
+    if (parts.length !== 2) return { error: 'Неверная запись «' + s + '»: укажите адрес и маску, например 192.0.2.10 255.255.255.0.' };
+    s = parts[0]; inline = parts[1];
+  }
+  if (inline !== null && m) return { error: 'Маска указана дважды — в адресе и в поле маски. Оставьте одну.' };
+  const ip = ipFromStr(s);
+  if (ip.error) return ip;
+  const mk = parseMask(inline !== null ? inline : m);
+  if (mk.error) return mk;
+  return { ip: ip.value, prefix: mk.prefix };
+}
+function ipcalc(ip, prefix) {
+  ip >>>= 0;
+  const mask = prefixToMask(prefix), wildcard = (~mask) >>> 0;
+  const network = (ip & mask) >>> 0, last = (network | wildcard) >>> 0;
+  const total = Math.pow(2, 32 - prefix);
+  const r = { ip, prefix, mask, wildcard, network, total, broadcast: null, first: null, lastHost: null, usable: 0, note: '' };
+  if (prefix === 32) { r.first = r.lastHost = ip; r.usable = 1; r.note = '/32 — один адрес: маршрут к хосту или адрес loopback. Широковещательного адреса нет.'; }
+  else if (prefix === 31) { r.first = network; r.lastHost = last; r.usable = 2; r.note = '/31 (RFC 3021) — линк точка-точка: оба адреса используются как хосты, адреса сети и широковещательного адреса нет.'; }
+  else {
+    r.broadcast = last; r.first = (network + 1) >>> 0; r.lastHost = (last - 1) >>> 0; r.usable = total - 2;
+    if (prefix === 0) r.note = '/0 — всё пространство IPv4 (0.0.0.0/0 — маршрут по умолчанию).';
+  }
+  return r;
+}
+// Text rows for the UI and tests: { error } or { rows: [[label, value], ...], res }
+function ipcalcRows(ipStr, maskStr) {
+  const p = parseIpInput(ipStr, maskStr);
+  if (p.error) return { error: p.error };
+  const r = ipcalc(p.ip, p.prefix);
+  const rows = [
+    ['Адрес', ipToStr(r.ip)],
+    ['Адрес (двоичный)', ipToBin(r.ip)],
+    ['Префикс', '/' + r.prefix],
+    ['Маска', ipToStr(r.mask)],
+    ['Маска (двоичная)', ipToBin(r.mask)],
+    ['Wildcard', ipToStr(r.wildcard)],
+    ['Сеть', ipToStr(r.network) + '/' + r.prefix],
+    ['Broadcast', r.broadcast === null ? 'нет' : ipToStr(r.broadcast)],
+    ['Диапазон хостов', r.first === r.lastHost ? ipToStr(r.first) : ipToStr(r.first) + ' – ' + ipToStr(r.lastHost)],
+    ['Хостов (usable)', String(r.usable)],
+    ['Всего адресов', String(r.total)],
+  ];
+  if (r.note) rows.push(['Пояснение', r.note]);
+  return { rows, res: r };
+}
+// IP calculator UI
+function openCalc() { openOverlay('calc'); $('calc-ip').focus(); }
+function runCalc() {
+  const out = $('calc-out'), err = $('calc-err');
+  while (out.firstChild) out.removeChild(out.firstChild);
+  const r = ipcalcRows($('calc-ip').value, $('calc-mask').value);
+  if (r.error) { err.textContent = r.error; return r; }
+  err.textContent = '';
+  const tbl = document.createElement('table');
+  tbl.className = 'cc-tbl';
+  const tb = document.createElement('tbody');
+  r.rows.forEach(row => {
+    const tr = document.createElement('tr');
+    const th = document.createElement('th'); th.textContent = row[0];
+    const td = document.createElement('td'); td.textContent = row[1];
+    tr.appendChild(th); tr.appendChild(td); tb.appendChild(tr);
+  });
+  tbl.appendChild(tb);
+  out.appendChild(tbl);
+  return r;
+}
+
 // ===================== wiring =====================
 input.addEventListener('keydown', e => {
-  if (e.key !== 'Enter') return;
+  if (e.key !== 'Enter' || overlay) return;   // CLI input is ignored while an overlay is open
   const raw = input.value;
   input.value = '';
   submit(raw);
@@ -2945,12 +3842,21 @@ input.addEventListener('keydown', e => {
 
 // Global keys: menu shortcuts (1-3, Esc) and the hint key 'h' outside the input
 document.addEventListener('keydown', e => {
-  // theory/quiz panel: 1-4 pick an answer, Enter = main action, Esc = back; other keys ignored
+  // overlays (reference / IP calculator) sit on top of everything: Esc closes, other keys go to their fields
+  if (overlay) {
+    if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); closeOverlay(); }
+    return;
+  }
+  // lecture/quiz panel: 1-4 answer, Enter = main action, Esc = back, arrows = sections, g = glossary
   if (quizOpen) {
     const pd = () => { if (e.preventDefault) e.preventDefault(); };
     if (/^[1-4]$/.test(e.key) && quiz && quiz.phase === 'q') { pd(); quizPick(+e.key - 1); }
+    else if (/^[1-4]$/.test(e.key) && quiz && quiz.phase === 'cp') { pd(); cpPick(+e.key - 1); }
     else if (e.key === 'Enter') { pd(); if (quiz && quiz.enter) quiz.enter(); }   // preventDefault: no double click on the focused button
     else if (e.key === 'Escape') { pd(); if (quiz && quiz.esc) quiz.esc(); }
+    else if (e.key === 'ArrowRight') { pd(); if (quiz && quiz.right) quiz.right(); }
+    else if (e.key === 'ArrowLeft') { pd(); if (quiz && quiz.left) quiz.left(); }
+    else if (e.key === 'g' || e.key === 'п') { pd(); if (quiz && quiz.gloss) quiz.gloss(); }
     else if (e.key !== 'Tab') pd();
     return;
   }
@@ -2976,8 +3882,12 @@ setInterval(() => {
 
 // Mobile fallback for autofocus: focus the input on the first tap inside a scene
 document.addEventListener('touchstart', () => {
-  if (stats.active && !quizOpen && !touchFocused && document.activeElement !== input) { touchFocused = true; input.focus(); }
+  if (stats.active && !quizOpen && !overlay && !touchFocused && document.activeElement !== input) { touchFocused = true; input.focus(); }
 }, { passive: true });
+
+// overlay fields: Enter in the calculator runs it, typing in the reference filter re-renders the table
+['calc-ip', 'calc-mask'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); runCalc(); } }));
+$('ref-q').addEventListener('input', () => renderRef());
 
 showMenu();
 </script>
