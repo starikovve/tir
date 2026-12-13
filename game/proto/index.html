@@ -652,15 +652,14 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
     <button class="mbtn back" id="lvl-back" type="button" onclick="menuBack()">← Назад к отделам</button>
   </div>
   <button class="mbtn back" id="reset-btn" type="button" onclick="resetProgress()">Сбросить прогресс</button>
-  <div class="mhelp">Клавиатура: t — следующий непройденный урок, 1–3 — отдел/сложность (когда практика открыта), Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий, c — примеры конфигов Cisco/Juniper. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Теория, справочник команд и IP-калькулятор — кнопки вверху, доступны всегда (из инцидента — с сохранением); Esc закрывает справочник и калькулятор. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется на этом устройстве; незавершённый инцидент и место в лекции — только до перезагрузки страницы. Схема хранения v3 (v0.6); сохранения v0.4–v0.5 переносятся автоматически.</div>
+  <div class="mhelp">Клавиатура: t — следующий непройденный урок, 1–3 — отдел/сложность (когда практика открыта), Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий, c — примеры конфигов Cisco/Juniper/Huawei. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Теория, справочник команд и IP-калькулятор — кнопки вверху, доступны всегда (из инцидента — с сохранением); Esc закрывает справочник и калькулятор. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется на этом устройстве; незавершённый инцидент и место в лекции — только до перезагрузки страницы. Схема хранения v3 (v0.6); сохранения v0.4–v0.5 переносятся автоматически.</div>
 </div>
 <div id="quiz" role="dialog" aria-modal="true" style="display:none">
   <div class="thbox">
     <div class="thhead">Урок: лекция и квиз</div>
-    <div class="thtodo">TODO: черновик, заменить на материал уровня Cisco NetAcad</div>
     <div class="thtools"><button class="hbtn tbtn-tool" type="button" onclick="openRef()">Справочник команд</button><button class="hbtn tbtn-tool" type="button" onclick="openCalc()">IP-калькулятор</button></div>
     <div id="quiz-body"></div>
-    <div class="thhelp">Клавиатура: 1–4 — выбрать ответ, Enter — далее, ←/→ — разделы лекции, g — глоссарий, c — конфиги Cisco/Juniper, Esc — назад.</div>
+    <div class="thhelp">Клавиатура: 1–4 — выбрать ответ, Enter — далее, ←/→ — разделы лекции, g — глоссарий, c — конфиги Cisco/Juniper/Huawei, Esc — назад.</div>
   </div>
 </div>
 <div id="ref" class="ovl" role="dialog" aria-modal="true" aria-label="Справочник команд" style="display:none">
@@ -5628,7 +5627,7 @@ function renderQuiz() {
     qb.disabled = !lectureDone(tid);
     if (lectureDone(tid)) { focusBtn = qb; quiz.enter = quizIntro; }
     btn('Глоссарий (g)', showGloss);
-    btn('Конфиги Cisco/Juniper (c)', showCfg);
+    btn('Конфиги Cisco/Juniper/Huawei (c)', showCfg);
     btn('В меню (Esc)', quizExit);
     quiz.esc = quizExit;
   } else if (ph === 'sec') {
