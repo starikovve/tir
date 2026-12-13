@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#08152b">
 <meta name="color-scheme" content="dark">
 <title>NETDRILL — тренажёр сетевых инцидентов для инженеров</title>
-<meta name="description" content="NETDRILL — браузерный тренажёр траблшутинга сети: теория уровня NetAcad, квизы, CLI-симулятор, 9 инцидентов (MPLS/SR, BGP, кампус), схемы топологий, справочник команд по 6 вендорам и IP-калькулятор. Без установки.">
+<meta name="description" content="NETDRILL — тренажёр и платформа для обучения сетевых инженеров траблшутингу: тест уровня, теория уровня NetAcad, квизы, CLI-симулятор, 9 инцидентов (MPLS/SR, BGP, кампус), схемы топологий, справочник команд по 6 вендорам и IP-калькулятор.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234ea8ff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2308152b'/%3E%3Crect x='7' y='7' width='18' height='18' rx='5' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>
   /* ===== NETDRILL landing — «Ocean» (tokens copied from index.html) ===== */
@@ -268,6 +268,77 @@
     .term-bar b { font-size:11px; }
   }
   @media (max-width:380px) { .term-bar em { display:none; } }
+
+  /* ---------- level test (section + dialog) ---------- */
+  .lt { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:clamp(20px,3vw,36px); align-items:center; background:radial-gradient(520px 240px at 0% 0%, rgba(78,168,255,.16), transparent 70%), linear-gradient(180deg,var(--card-bg),rgba(12,29,58,.92)); border:1px solid var(--accent-line); border-radius:var(--r-2xl); padding:clamp(22px,4vw,40px); box-shadow:var(--shadow-md); }
+  .lt h2 { font-size:clamp(24px,3.4vw,34px); margin:12px 0 12px; }
+  .lt-scale { list-style:none; display:grid; gap:10px; }
+  .lt-scale li { display:flex; align-items:center; gap:12px; padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); font-size:14.5px; color:var(--text-2); }
+  .lt-scale b { color:var(--text); font-weight:600; }
+  .lt-scale .lv { flex:none; min-width:76px; text-align:center; }
+  .lt-acts { display:flex; flex-wrap:wrap; gap:12px; margin-top:22px; }
+  .lt-saved { margin-top:18px; padding:14px 16px; border-radius:var(--r-lg); background:var(--ok-bg); border:1px solid var(--ok-line); color:var(--text); font-size:14.5px; }
+  .lt-saved[hidden] { display:none; }
+  .lt-saved b { color:var(--ok); }
+  .ltd { width:min(680px, calc(100% - 32px)); max-width:680px; max-height:calc(100dvh - 32px); margin:auto; padding:0; border:1px solid var(--line-strong); border-radius:var(--r-2xl); background:linear-gradient(180deg,#0e2244,#0a1a35); color:var(--text); box-shadow:var(--shadow-lg), 0 0 80px rgba(56,152,255,.18); overflow:hidden; }
+  .ltd[open] { display:flex; flex-direction:column; }
+  .ltd::backdrop { background:rgba(3,7,18,.72); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+  .ltd-head { display:flex; align-items:center; gap:12px; padding:14px 16px 14px 22px; border-bottom:1px solid var(--line); background:rgba(12,29,58,.8); flex:none; }
+  .ltd-head b { font:600 13px/1.2 var(--mono); letter-spacing:.6px; color:var(--accent2); text-transform:uppercase; }
+  .ltd-x { margin-left:auto; width:var(--tap); height:var(--tap); display:grid; place-items:center; border-radius:12px; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--text); cursor:pointer; font-size:22px; line-height:1; transition:background .18s, border-color .18s; }
+  .ltd-x:hover { background:var(--surface-3); border-color:var(--accent-line); }
+  .ltd-body { padding:22px; overflow-y:auto; flex:1 1 auto; }
+  .ltd-body h3 { font-size:clamp(20px,3vw,24px); line-height:1.25; margin-bottom:10px; outline:none; }
+  .ltd-body h3:focus-visible { outline:2px solid var(--accent2); outline-offset:4px; }
+  .ltd-body > p { font-size:15px; }
+  .ltd-meta { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin-bottom:12px; font-size:13px; color:var(--text-3); }
+  .ltd-bar { height:6px; border-radius:999px; background:var(--surface-3); overflow:hidden; margin-bottom:18px; }
+  .ltd-bar i { display:block; height:100%; width:0; background:var(--accent-grad); border-radius:999px; transition:width .25s ease; }
+  .ltd fieldset { border:0; min-width:0; }
+  .ltd legend { font-size:clamp(16.5px,2.2vw,18.5px); font-weight:600; line-height:1.45; color:var(--text); margin-bottom:14px; padding:0; }
+  .ltd-opt { display:flex; align-items:flex-start; gap:12px; min-height:var(--tap); padding:12px 14px; margin-top:10px; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface-2); cursor:pointer; font-size:15px; line-height:1.45; color:var(--text-2); transition:border-color .18s, background .18s, color .18s; }
+  .ltd-opt:hover { border-color:var(--accent-line); background:var(--surface-3); color:var(--text); }
+  .ltd-opt input { flex:none; width:20px; height:20px; margin-top:1px; accent-color:var(--accent); cursor:pointer; }
+  .ltd-opt input:focus-visible { outline:2px solid var(--accent2); outline-offset:3px; }
+  .ltd-opt:has(input:checked) { border-color:var(--accent); background:var(--accent-bg); color:var(--text); box-shadow:inset 0 0 0 1px var(--accent-line); }
+  .ltd-opt code, .ltd-rev code { font-family:var(--mono); font-size:.92em; color:var(--term-cmd); }
+  .ltd-foot { display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:14px 22px; border-top:1px solid var(--line); background:rgba(12,29,58,.8); flex:none; }
+  .ltd-foot .sp { flex:1 1 auto; }
+  .btn[disabled] { opacity:.45; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-link { background:transparent; border-color:transparent; color:var(--text-3); padding-left:10px; padding-right:10px; }
+  .btn-link:hover { color:var(--text); background:var(--surface-2); }
+  .ltd-res { text-align:center; padding-top:6px; }
+  .ltd-lvl { display:inline-flex; flex-direction:column; align-items:center; gap:4px; margin:6px 0 14px; }
+  .ltd-lvl b { font-size:clamp(34px,6vw,46px); line-height:1.05; letter-spacing:-.02em; background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .ltd-lvl span { font:600 12px/1 var(--mono); color:var(--accent2); background:var(--accent2-bg); border:1px solid rgba(34,211,238,.35); border-radius:999px; padding:5px 10px; }
+  .ltd-score { font-size:15px; color:var(--text-2); margin-bottom:10px; }
+  .ltd-score strong { color:var(--text); font-variant-numeric:tabular-nums; }
+  .ltd-res .ltd-bar { max-width:360px; margin:0 auto 18px; }
+  .ltd-res p { max-width:52ch; margin:0 auto 10px; font-size:15px; }
+  .ltd-rec { text-align:left; margin:16px auto 0; max-width:540px; padding:14px 16px; border-left:3px solid var(--accent2); background:var(--accent2-bg); border-radius:0 var(--r) var(--r) 0; font-size:14.5px; color:var(--text); }
+  .ltd-acts { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; margin-top:20px; }
+  .ltd-rev { text-align:left; margin-top:22px; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--surface); }
+  .ltd-rev summary { cursor:pointer; min-height:var(--tap); display:flex; align-items:center; padding:0 16px; font-weight:600; font-size:14.5px; color:var(--text-2); border-radius:var(--r-lg); }
+  .ltd-rev summary:hover { color:var(--text); }
+  .ltd-rev ol { list-style:none; padding:0 16px 14px; display:grid; gap:10px; }
+  .ltd-rev li { padding:10px 12px; border-radius:var(--r); border:1px solid var(--line); background:var(--surface-2); font-size:13.8px; line-height:1.5; color:var(--text-2); }
+  .ltd-rev li.ok { border-color:var(--ok-line); }
+  .ltd-rev li.bad { border-color:rgba(248,113,113,.5); }
+  .ltd-rev li b { display:block; color:var(--text); font-size:14px; margin-bottom:4px; }
+  .ltd-rev .mk { font:700 12px/1 var(--mono); margin-right:6px; }
+  .ltd-rev li.ok .mk { color:var(--ok); } .ltd-rev li.bad .mk { color:var(--red); }
+  .ltd-rev em { font-style:normal; color:var(--text); }
+  @media (max-width:700px) {
+    .lt { grid-template-columns:minmax(0,1fr); }
+    .lt-acts .btn { flex:1 1 100%; }
+    .ltd { width:100%; max-width:100%; height:100dvh; max-height:100dvh; border-radius:0; border:0; }
+    .ltd-body { padding:18px 16px; }
+    .ltd-head { padding:10px 12px 10px 16px; }
+    .ltd-foot { padding:12px 16px; }
+    .ltd-foot .btn { flex:1 1 auto; }
+    .ltd-foot .sp { display:none; }
+    .ltd-acts .btn { flex:1 1 100%; }
+  }
   @media (prefers-reduced-motion:reduce) {
     html { scroll-behavior:auto; }
     *, *::before, *::after { animation:none !important; transition:none !important; }
@@ -289,6 +360,7 @@
     <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></symbol>
     <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/></symbol>
+    <symbol id="i-gauge" viewBox="0 0 24 24"><path d="M4 18a8 8 0 1 1 16 0"/><path d="m12 18 4-6"/><path d="M8 18h8"/></symbol>
     <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
     <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
     <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
@@ -326,15 +398,15 @@
       <div>
         <span class="eyebrow"><i aria-hidden="true"></i>Тренажёр для сетевых инженеров</span>
         <h1>Учись разбирать <span class="grad">сетевые инциденты</span> как на реальной сети</h1>
-        <p class="lead">NETDRILL — браузерный тренажёр траблшутинга: сначала теория в формате курсов NetAcad с контрольными вопросами и квизами, затем инциденты в CLI-симуляторе — MPLS/SR, BGP, кампус. Находи root cause по <code style="font-family:var(--mono);font-size:.92em;color:var(--term-cmd)">show</code>-командам, а не по подсказке.</p>
+        <p class="lead">NETDRILL — тренажёр траблшутинга для сетевых инженеров: сначала теория в формате курсов NetAcad с контрольными вопросами и квизами, затем инциденты в CLI-симуляторе — MPLS/SR, BGP, кампус. Находи root cause по <code style="font-family:var(--mono);font-size:.92em;color:var(--term-cmd)">show</code>-командам, а не по подсказке.</p>
         <div class="hero-cta">
-          <a class="btn btn-primary btn-lg" href="index.html#theory">Начать обучение <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-primary btn-lg" href="#level-test" data-open-test>Начать обучение <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
           <a class="btn btn-ghost btn-lg" href="index.html">Открыть тренажёр</a>
         </div>
         <p class="hero-note">
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Без установки и регистрации</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Тест уровня за пару минут</span>
           <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Работает на телефоне</span>
-          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Прогресс сохраняется в браузере</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Прогресс сохраняется автоматически</span>
         </p>
       </div>
 
@@ -373,6 +445,29 @@ VLAN Name      Status
     </ul>
   </div>
 </div>
+
+<!-- ===== LEVEL TEST ===== -->
+<section id="level-test" aria-labelledby="h-level" style="padding-top:clamp(12px,3vw,24px)">
+  <div class="wrap">
+    <div class="lt">
+      <div>
+        <p class="kicker">Тест уровня</p>
+        <h2 id="h-level">С чего начать — подскажет короткий тест</h2>
+        <p>8 вопросов с нарастающей сложностью: от модели OSI и VLAN через STP, OSPF и ACL до BGP, MPLS L3VPN и диагностики. Вопросы сложнее весят больше. По результату порекомендуем начать с теории или сразу перейти к практике.</p>
+        <div class="lt-acts">
+          <button class="btn btn-primary btn-lg" type="button" data-open-test>Пройти тест уровня <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+          <a class="btn btn-ghost btn-lg" href="index.html">Пропустить тест</a>
+        </div>
+        <p class="lt-saved" id="lt-saved" hidden></p>
+      </div>
+      <ul class="lt-scale" aria-label="Уровни по результату теста">
+        <li><span class="lv easy">Джуниор</span><span><b>Сначала теория</b> — закрепить базу L2/L3</span></li>
+        <li><span class="lv medium">Мидл</span><span><b>Теория или практика</b> — зависит от результата</span></li>
+        <li><span class="lv hard">Сеньор</span><span><b>Сразу практика</b> — открыта без сдачи всех квизов</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
 
 <!-- ===== FEATURES ===== -->
 <section id="features" aria-labelledby="h-features">
@@ -419,7 +514,7 @@ VLAN Name      Status
       <article class="card">
         <div class="ico k"><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg></div>
         <h3>Прогресс и открытие уровней</h3>
-        <p>Практика открывается, когда сданы квизы всех уроков. Три ошибки подряд на инциденте — возврат к нужному уроку. Лекции, квизы и статусы сцен сохраняются в браузере.</p>
+        <p>Практика открывается, когда сданы квизы всех уроков, или сразу — по тесту уровня (крепкий мидл и сеньор). Три ошибки подряд на инциденте — возврат к нужному уроку. Лекции, квизы и статусы сцен сохраняются автоматически.</p>
       </article>
       <article class="card">
         <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></div>
@@ -427,9 +522,9 @@ VLAN Name      Status
         <p>Интерфейс рассчитан на телефон: крупные кнопки не меньше 44 px, быстрые команды вместо набора на клавиатуре, справочник карточками, схемы на весь экран.</p>
       </article>
       <article class="card">
-        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></div>
-        <h3>В браузере, без установки</h3>
-        <p>Открыл страницу и учишься: тренажёр — один HTML-файл без внешних зависимостей, шрифтов и CDN, поэтому работает и в закрытом контуре. Иллюстрации лежат рядом в папке <code style="font-family:var(--mono);font-size:.9em;color:var(--term-cmd)">img/</code>.</p>
+        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-gauge"/></svg></div>
+        <h3>Тест уровня</h3>
+        <p>8 вопросов от модели OSI и VLAN до BGP и MPLS L3VPN. Джуниору и мидлу с пробелами подскажем начать с теории, крепкому мидлу и сеньору — сразу открыть практику.</p>
       </article>
     </div>
   </div>
@@ -446,7 +541,7 @@ VLAN Name      Status
     <ol class="steps">
       <li class="step"><h3>Теория</h3><p>Лекция из разделов; после каждого — контрольный вопрос. Следующий раздел открывается после верного ответа.</p><small>25 уроков · 73 раздела</small></li>
       <li class="step"><h3>Квиз</h3><p>Квиз открывается после лекции. Он пройден, только если все ответы верны; при ошибке покажем объяснение и начнём заново.</p><small>5–6 вопросов на урок</small></li>
-      <li class="step"><h3>Практика на инциденте</h3><p>Когда сданы все квизы, открываются сцены. Выбери отдел и сложность, читай логи и ищи причину командами show.</p><small>3 отдела × 3 уровня</small></li>
+      <li class="step"><h3>Практика на инциденте</h3><p>Когда сданы все квизы (или тест уровня показал крепкого мидла либо сеньора), открываются сцены. Выбери отдел и сложность, читай логи и ищи причину командами show.</p><small>3 отдела × 3 уровня</small></li>
       <li class="step"><h3>Разбор</h3><p>После решения — разбор root cause: что сломалось и почему симптом выглядел именно так. Ошибся трижды подряд — вернёшься к уроку по теме.</p><small>root cause + повтор теории</small></li>
     </ol>
   </div>
@@ -647,9 +742,9 @@ VLAN Name      Status
   <div class="wrap">
     <div class="cta">
       <h2 id="h-cta">Готов разобрать первый инцидент?</h2>
-      <p>Начни с теории или сразу открой тренажёр: справочник, IP-калькулятор и схемы доступны в любой момент.</p>
+      <p>Пройди короткий тест уровня — подскажем, с чего начать: с теории или сразу с практики. Справочник, IP-калькулятор и схемы доступны в любой момент.</p>
       <div class="hero-cta">
-        <a class="btn btn-primary btn-lg" href="index.html#theory">Начать обучение <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-primary btn-lg" href="#level-test" data-open-test>Начать обучение <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <a class="btn btn-ghost btn-lg" href="index.html">Открыть тренажёр</a>
       </div>
     </div>
@@ -658,12 +753,19 @@ VLAN Name      Status
 
 </main>
 
+
+<dialog class="ltd" id="ltd" aria-labelledby="ltd-title">
+  <div class="ltd-head"><b id="ltd-title">Тест уровня</b><button class="ltd-x" type="button" id="ltd-close" aria-label="Закрыть тест">×</button></div>
+  <div class="ltd-body" id="ltd-body"></div>
+  <div class="ltd-foot" id="ltd-foot"></div>
+</dialog>
+
 <footer>
   <div class="wrap">
     <div class="foot">
       <div>
         <a class="logo" href="landing.html" aria-label="NETDRILL — наверх"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h5M14 12h5M12 5v5M12 14v5"/><circle cx="12" cy="12" r="2"/></svg></span>NETDRILL</a>
-        <p>Тренажёр сетевых инцидентов для инженеров: теория, CLI-симулятор, схемы и справочник в одном окне браузера.</p>
+        <p>Платформа для обучения сетевых инженеров: теория, CLI-симулятор, схемы и справочник в одном месте.</p>
       </div>
       <div>
         <h4>Тренажёр</h4>
@@ -705,6 +807,210 @@ VLAN Name      Status
   });
   var mq = window.matchMedia ? window.matchMedia('(min-width:961px)') : null;
   if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { if (e.matches) set(false); });
+})();
+</script>
+
+<script>
+/* ===== NETDRILL level test (v0.11) =====
+   8 questions, weights by difficulty: easy 1, mid 2, senior 3 (max 17).
+   Bounds: 0–4 junior, 5–7 mid-weak, 8–12 mid-strong, 13–17 senior.
+   Result -> localStorage 'netdrill.level' = { level, label, score, max, date }.
+   index.html reads it: mid-strong / senior open practice without the all-quizzes gate. */
+(function () {
+  'use strict';
+  var KEY = 'netdrill.level';
+  var W = { easy: 1, mid: 2, senior: 3 };
+  var DIFF = { easy: 'базовый', mid: 'средний', senior: 'продвинутый' };
+  var DIFF_CLS = { easy: 'easy', mid: 'medium', senior: 'hard' };
+  var Q = [
+    { d: 'easy', t: 'Модель OSI', q: 'На каком уровне модели OSI работает коммутатор, когда пересылает кадр по MAC-адресу назначения?',
+      o: ['Физический (L1)', 'Канальный (L2)', 'Сетевой (L3)', 'Транспортный (L4)'], a: 1,
+      e: 'Кадры и MAC-адреса — канальный уровень (L2). Решения по IP-адресу принимаются уже на L3.' },
+    { d: 'easy', t: 'VLAN', q: 'Порт коммутатора настроен как access в VLAN 10 (switchport mode access, switchport access vlan 10). Что верно?',
+      o: ['Порт передаёт кадры всех VLAN с тегами 802.1Q', 'Порт маршрутизирует трафик между VLAN', 'Кадры на порту идут без тега 802.1Q и относятся к VLAN 10', 'Кадры VLAN 10 уходят с тегом 802.1Q, остальные — без тега'], a: 2,
+      e: 'Access-порт принадлежит одному VLAN и передаёт кадры без тега. Теги 802.1Q используются на транках.' },
+    { d: 'mid', t: 'STP', q: 'Какую роль STP/RSTP получает порт некорневого коммутатора с наименьшей стоимостью пути до корневого моста?',
+      o: ['Root port', 'Designated port', 'Alternate port', 'Backup port'], a: 0,
+      e: 'На каждом некорневом коммутаторе один root port — порт с лучшим путём к корню. Designated — лучший порт сегмента в сторону от корня, alternate — запасной путь к корню.' },
+    { d: 'mid', t: 'OSPF', q: 'Какой тип LSA генерирует ABR, чтобы анонсировать префиксы одной области в другую (межобластные маршруты, O IA)?',
+      o: ['Type 1 — Router LSA', 'Type 2 — Network LSA', 'Type 3 — Summary LSA', 'Type 5 — AS External LSA'], a: 2,
+      e: 'Межобластные префиксы ABR передаёт в Type 3 (Summary LSA). Type 1 и 2 не выходят за пределы своей области, Type 5 генерирует ASBR для внешних маршрутов.' },
+    { d: 'mid', t: 'ACL и подсети', q: 'Какая строка ACL Cisco IOS разрешает трафик ровно из подсети 10.1.1.32/27?',
+      o: ['permit ip 10.1.1.32 255.255.255.224 any', 'permit ip 10.1.1.32 0.0.0.63 any', 'permit ip 10.1.1.0 0.0.0.31 any', 'permit ip 10.1.1.32 0.0.0.31 any'], a: 3,
+      e: '/27 — блок из 32 адресов: 10.1.1.32–10.1.1.63. В ACL указывается wildcard, а не маска: 255.255.255.224 → 0.0.0.31.' },
+    { d: 'senior', t: 'BGP best path', q: 'Cisco IOS: до 198.51.100.0/24 есть два пути от разных eBGP-соседей. Путь A: Weight 0, Local Preference 200, AS-path из 4 AS. Путь B: Weight 0, Local Preference 100, AS-path из 1 AS. Какой путь станет лучшим?',
+      o: ['B — у него короче AS-path', 'A — Local Preference сравнивается раньше длины AS-path, и большее значение лучше', 'B — меньшее значение Local Preference предпочтительнее', 'Оба: по умолчанию BGP балансирует трафик между ними'], a: 1,
+      e: 'Порядок выбора на Cisco: Weight → Local Preference → локально созданный маршрут → длина AS-path → … LP 200 больше 100, до сравнения AS-path дело не доходит. maximum-paths по умолчанию равен 1.' },
+    { d: 'senior', t: 'MPLS L3VPN', q: 'MPLS L3VPN: чем Route Distinguisher (RD) отличается от Route Target (RT)?',
+      o: ['RD делает префикс уникальным в VPNv4 (RD:IPv4), а RT — extended community, по которому PE решают, в какие VRF импортировать маршрут', 'RT делает префикс уникальным, а RD определяет, в какие VRF импортировать маршрут', 'RD — это VPN-метка MPLS, а RT — next hop маршрута', 'Это одно и то же значение, его просто называют по-разному'], a: 0,
+      e: 'RD добавляется к IPv4-префиксу, чтобы одинаковые адреса разных клиентов не конфликтовали в VPNv4. Импорт и экспорт задают RT: маршрут попадает в VRF, если его RT совпадает с route-target import.' },
+    { d: 'senior', t: 'Диагностика', q: 'R1 получает 203.0.113.0/24 по eBGP от провайдера (next hop 192.0.2.1 — адрес на стыке) и передаёт его по iBGP на R2. На R2 маршрут есть в show ip bgp, но не выбран лучшим (нет «>») и не попадает в таблицу маршрутизации. Наиболее вероятная причина?',
+      o: ['На R2 выключен ip routing', 'Префикс отфильтрован prefix-list на R1', 'iBGP-сессия R1–R2 не установлена', 'Next hop 192.0.2.1 недоступен с R2: на R1 нет next-hop-self, а сеть стыка не анонсирована в IGP'], a: 3,
+      e: 'iBGP не меняет next hop внешнего маршрута. Если R2 не знает маршрута до 192.0.2.1, путь недействителен. Решение — neighbor … next-hop-self на R1 или анонс сети стыка в IGP. При фильтре или упавшей сессии маршрута на R2 не было бы вовсе.' }
+  ];
+  var MAX = Q.reduce(function (s, q) { return s + W[q.d]; }, 0);
+  var BOUNDS = [[13, 'senior'], [8, 'mid-strong'], [5, 'mid-weak'], [0, 'junior']];
+  var LEVELS = {
+    junior: { label: 'Джуниор', tag: 'начальный уровень', theory: true,
+      text: 'Базу стоит закрепить: модель OSI, VLAN, STP и адресацию — на них держится вся диагностика.',
+      rec: 'Начни с теории: модули идут от Ethernet и VLAN к OSPF, BGP и MPLS. Практика откроется после квизов всех уроков.' },
+    'mid-weak': { label: 'Мидл', tag: 'базовый мидл', theory: true,
+      text: 'Основы есть, но в маршрутизации и протоколах L2/L3 остались пробелы.',
+      rec: 'Рекомендуем сначала теорию: пройди уроки по темам, где были ошибки (их можно брать в любом порядке). Практика откроется после квизов всех уроков.' },
+    'mid-strong': { label: 'Мидл', tag: 'уверенный мидл', theory: false,
+      text: 'Уверенная база L2/L3; продвинутые темы ещё стоит подтянуть.',
+      rec: 'Можно сразу в практику: по результату теста она открыта без сдачи всех квизов. Теория доступна в любой момент — загляни в уроки по BGP и MPLS.' },
+    senior: { label: 'Сеньор', tag: 'продвинутый уровень', theory: false,
+      text: 'Уверенно отвечаешь и на продвинутые вопросы: выбор пути BGP, MPLS L3VPN, диагностика.',
+      rec: 'Сразу к практике: по результату теста она открыта. Начни со сложных инцидентов, теория и справочник всегда под рукой.' }
+  };
+  function levelOf(score) { for (var i = 0; i < BOUNDS.length; i++) if (score >= BOUNDS[i][0]) return BOUNDS[i][1]; return 'junior'; }
+  function scoreOf(ans) { return Q.reduce(function (s, q, i) { return s + (ans[i] === q.a ? W[q.d] : 0); }, 0); }
+  function save(level, score) {
+    var o = { level: level, label: LEVELS[level].label, score: score, max: MAX, date: new Date().toISOString() };
+    try { window.localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) { /* storage unavailable: result is only shown */ }
+    return o;
+  }
+  function load() {
+    try { var o = JSON.parse(window.localStorage.getItem(KEY) || 'null'); return o && LEVELS[o.level] ? o : null; } catch (e) { return null; }
+  }
+  window.NETDRILL_LEVEL = { KEY: KEY, QUESTIONS: Q, WEIGHTS: W, MAX: MAX, BOUNDS: BOUNDS, LEVELS: LEVELS, levelOf: levelOf, scoreOf: scoreOf, load: load };
+
+  var dlg = document.getElementById('ltd'), body = document.getElementById('ltd-body'), foot = document.getElementById('ltd-foot');
+  if (!dlg || !body || !foot) return;
+  var idx = -1, ans = [], opener = null;
+
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function link(href, cls, text) { var a = el('a', cls, text); a.href = href; return a; }
+  function btn(cls, text, fn) { var b = el('button', cls, text); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function clear() { body.textContent = ''; foot.textContent = ''; body.scrollTop = 0; }
+  function heading(text) { var h = el('h3', null, text); h.id = 'ltd-h'; h.tabIndex = -1; return h; }
+  function fmtDate(iso) { var d = new Date(iso); if (isNaN(d)) return ''; var p = function (n) { return (n < 10 ? '0' : '') + n; }; return p(d.getDate()) + '.' + p(d.getMonth() + 1) + '.' + d.getFullYear(); }
+
+  function renderIntro() {
+    idx = -1; clear();
+    var h = heading('Определим твой уровень');
+    body.appendChild(h);
+    body.appendChild(el('p', null, Q.length + ' вопросов: 2 базовых, 3 средних и 3 продвинутых. Таймера нет, подсказок тоже — отвечай как на работе. Базовый вопрос даёт 1 балл, средний — 2, продвинутый — 3 (всего ' + MAX + ').'));
+    var ul = el('ul', 'lt-scale'); ul.style.marginTop = '16px';
+    [['easy', 'Джуниор', '0–4 балла', 'начать с теории'], ['medium', 'Мидл', '5–12 баллов', 'теория или практика — по результату'], ['hard', 'Сеньор', '13–17 баллов', 'сразу практика']].forEach(function (r) {
+      var li = el('li'); li.appendChild(el('span', 'lv ' + r[0], r[1])); var s = el('span'); s.appendChild(el('b', null, r[2])); s.appendChild(document.createTextNode(' — ' + r[3])); li.appendChild(s); ul.appendChild(li);
+    });
+    body.appendChild(ul);
+    foot.appendChild(link('index.html', 'btn btn-link btn-sm', 'Пропустить тест'));
+    foot.appendChild(el('span', 'sp'));
+    var go = btn('btn btn-primary', 'Начать тест', function () { renderQ(0); });
+    foot.appendChild(go);
+    go.focus();
+  }
+
+  function renderQ(i) {
+    idx = i; clear();
+    var q = Q[i];
+    var meta = el('div', 'ltd-meta');
+    meta.appendChild(el('span', null, 'Вопрос ' + (i + 1) + ' из ' + Q.length));
+    meta.appendChild(el('span', 'lv ' + DIFF_CLS[q.d], DIFF[q.d] + ' · ' + W[q.d] + (W[q.d] === 1 ? ' балл' : ' балла')));
+    meta.appendChild(el('span', null, q.t));
+    body.appendChild(meta);
+    var bar = el('div', 'ltd-bar'); bar.setAttribute('role', 'progressbar'); bar.setAttribute('aria-label', 'Прогресс теста');
+    bar.setAttribute('aria-valuemin', '0'); bar.setAttribute('aria-valuemax', String(Q.length)); bar.setAttribute('aria-valuenow', String(i));
+    var fill = el('i'); fill.style.width = (i / Q.length * 100) + '%'; bar.appendChild(fill); body.appendChild(bar);
+    var form = el('form'); form.id = 'ltd-form'; form.noValidate = true;
+    var fs = el('fieldset'); var lg = el('legend', null, q.q); lg.id = 'ltd-q'; fs.appendChild(lg);
+    var first = null, checked = null;
+    q.o.forEach(function (txt, k) {
+      var lab = el('label', 'ltd-opt'); var r = el('input'); r.type = 'radio'; r.name = 'ltq'; r.value = String(k); r.id = 'ltq-' + i + '-' + k;
+      if (ans[i] === k) { r.checked = true; checked = r; }
+      r.addEventListener('change', function () { ans[i] = k; next.disabled = false; });
+      lab.appendChild(r); lab.appendChild(el('span', null, txt)); fs.appendChild(lab);
+      if (!first) first = r;
+    });
+    form.appendChild(fs);
+    form.addEventListener('submit', function (e) { e.preventDefault(); if (ans[i] != null) advance(); });
+    form.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.name === 'ltq') { e.preventDefault(); if (ans[i] != null) advance(); } });
+    body.appendChild(form);
+    foot.appendChild(link('index.html', 'btn btn-link btn-sm', 'Пропустить тест'));
+    foot.appendChild(el('span', 'sp'));
+    foot.appendChild(btn('btn btn-ghost', 'Назад', function () { if (i === 0) renderIntro(); else renderQ(i - 1); }));
+    var next = btn('btn btn-primary', i === Q.length - 1 ? 'Показать результат' : 'Далее', advance);
+    next.id = 'ltd-next';
+    next.disabled = ans[i] == null;
+    foot.appendChild(next);
+    function advance() { if (ans[i] == null) return; if (i < Q.length - 1) renderQ(i + 1); else renderResult(); }
+    (checked || first).focus();
+  }
+
+  function renderResult() {
+    idx = Q.length; clear();
+    var score = scoreOf(ans), level = levelOf(score), L = LEVELS[level], saved = save(level, score);
+    var right = Q.filter(function (q, i) { return ans[i] === q.a; }).length;
+    var wrap = el('div', 'ltd-res');
+    var h = heading('Результат теста'); wrap.appendChild(h);
+    var lv = el('div', 'ltd-lvl'); lv.id = 'ltd-level'; lv.setAttribute('data-level', level);
+    lv.appendChild(el('b', null, L.label)); lv.appendChild(el('span', null, L.tag)); wrap.appendChild(lv);
+    var sc = el('p', 'ltd-score'); sc.id = 'ltd-score';
+    sc.appendChild(el('strong', null, score + ' из ' + MAX)); sc.appendChild(document.createTextNode(' баллов · верных ответов ' + right + ' из ' + Q.length));
+    wrap.appendChild(sc);
+    var bar = el('div', 'ltd-bar'); var f = el('i'); f.style.width = Math.round(score / MAX * 100) + '%'; bar.appendChild(f); bar.setAttribute('aria-hidden', 'true'); wrap.appendChild(bar);
+    wrap.appendChild(el('p', null, L.text));
+    var rec = el('div', 'ltd-rec'); rec.appendChild(el('b', null, 'Рекомендация: ')); rec.appendChild(document.createTextNode(L.rec)); wrap.appendChild(rec);
+    var acts = el('div', 'ltd-acts'); acts.id = 'ltd-acts';
+    var th = link('index.html#theory', 'btn btn-lg', 'Начать с теории'); th.id = 'ltd-theory';
+    var pr = link('index.html#practice', 'btn btn-lg', 'Сразу к практике'); pr.id = 'ltd-practice';
+    var primary = L.theory ? th : pr, secondary = L.theory ? pr : th;
+    primary.className += ' btn-primary'; secondary.className += ' btn-ghost';
+    acts.appendChild(primary); acts.appendChild(secondary);
+    wrap.appendChild(acts);
+    var det = el('details', 'ltd-rev'); det.appendChild(el('summary', null, 'Разбор ответов'));
+    var ol = el('ol');
+    Q.forEach(function (q, i) {
+      var good = ans[i] === q.a; var li = el('li', good ? 'ok' : 'bad');
+      var b = el('b'); b.appendChild(el('span', 'mk', good ? '✓' : '✕')); b.appendChild(document.createTextNode((i + 1) + '. ' + q.q)); li.appendChild(b);
+      if (!good) { li.appendChild(document.createTextNode('Твой ответ: ' + (ans[i] != null ? q.o[ans[i]] : '—') + '. ')); }
+      li.appendChild(document.createTextNode('Верно: ')); li.appendChild(el('em', null, q.o[q.a])); li.appendChild(document.createTextNode('. ' + q.e));
+      ol.appendChild(li);
+    });
+    det.appendChild(ol); wrap.appendChild(det);
+    body.appendChild(wrap);
+    foot.appendChild(btn('btn btn-ghost btn-sm', 'Пройти заново', function () { ans = []; renderQ(0); }));
+    foot.appendChild(el('span', 'sp'));
+    foot.appendChild(btn('btn btn-link btn-sm', 'Закрыть', close));
+    updateSaved(saved);
+    h.focus();
+  }
+
+  function updateSaved(o) {
+    o = o || load();
+    var p = document.getElementById('lt-saved'); if (!p) return;
+    if (!o) { p.hidden = true; return; }
+    var L = LEVELS[o.level];
+    p.textContent = '';
+    p.appendChild(document.createTextNode('Твой результат: '));
+    p.appendChild(el('b', null, L.label + ' (' + L.tag + ')'));
+    p.appendChild(document.createTextNode(', ' + o.score + ' из ' + o.max + (fmtDate(o.date) ? ' · ' + fmtDate(o.date) : '') + '. ' + (L.theory ? 'Рекомендуем начать с теории.' : 'Практика открыта по результату теста.')));
+    p.hidden = false;
+    document.querySelectorAll('.lt-acts [data-open-test]').forEach(function (b) { b.firstChild.nodeValue = 'Пройти тест заново '; });
+  }
+
+  function open(e) {
+    if (e) e.preventDefault();
+    opener = document.activeElement;
+    ans = [];
+    renderIntro();
+    document.documentElement.style.overflow = 'hidden';
+    if (typeof dlg.showModal === 'function') dlg.showModal(); else dlg.setAttribute('open', '');
+    var go = foot.querySelector('.btn-primary'); if (go) go.focus();
+  }
+  function close() { if (typeof dlg.close === 'function') dlg.close(); else { dlg.removeAttribute('open'); onClose(); } }
+  function onClose() {
+    document.documentElement.style.overflow = '';
+    if (opener && opener.focus) opener.focus();
+  }
+  dlg.addEventListener('close', onClose);
+  document.getElementById('ltd-close').addEventListener('click', close);
+  document.querySelectorAll('[data-open-test]').forEach(function (b) { b.addEventListener('click', open); });
+  window.NETDRILL_LEVEL.open = open;
+  updateSaved();
 })();
 </script>
 </body>

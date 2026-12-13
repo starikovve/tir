@@ -566,16 +566,45 @@
     .topo-tag { font-size:11px; padding:0 7px; }
     .about-link { min-height:44px; padding:4px 12px; }
   }
+
+  /* ===== v0.11: three equal primary sections (header + menu), level test badge/note ===== */
+  .hnav { display:inline-flex; align-items:center; gap:6px; padding-right:10px; margin-right:2px; border-right:1px solid var(--line); }
+  .hb-main { font-weight:600; }
+  .mtabs { display:flex; flex-wrap:nowrap; }
+  .mtab { flex:1 1 0; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; text-align:center; min-height:64px; padding:10px 12px; }
+  .mtab-t { font-size:17px; font-weight:700; line-height:1.2; color:var(--text-2); }
+  .mtab-s { font-size:12.5px; font-weight:500; line-height:1.3; color:var(--text-3); }
+  .mtab:hover .mtab-t, .mtab.cur .mtab-t { color:var(--text); }
+  .mtab.cur .mtab-s { color:var(--accent-hi); }
+  .mtab-sep { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .mhead-r { flex:none; display:flex; flex-wrap:wrap; justify-content:flex-end; align-items:center; gap:8px; }
+  .level-badge { display:inline-flex; align-items:center; min-height:36px; margin-top:2px; padding:4px 14px; border-radius:999px; font-size:var(--fs-sm); font-weight:600; text-decoration:none; white-space:nowrap; color:var(--accent-hi); background:var(--accent-bg); border:1px solid var(--accent-line); transition:background-color .18s ease, border-color .18s ease; }
+  .level-badge.lvl-mid-strong, .level-badge.lvl-senior { color:var(--ok); background:var(--ok-bg); border-color:var(--ok-line); }
+  .level-badge:hover { border-color:var(--accent); }
+  .level-badge:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  .level-note { margin:var(--s2) 0; padding:var(--s2) var(--s3); border-radius:var(--r-sm); background:var(--ok-bg); border:1px solid var(--ok-line); color:var(--text); font-size:var(--fs-sm); }
+  .level-note::before { content:"✓ "; color:var(--ok); font-weight:700; }
+  @media (max-width: 600px) {
+    #stats .hnav { display:flex; width:100%; gap:6px; padding:0; margin:0; border:0; }
+    #stats .hnav .hbtn { flex:1 1 0; min-width:0; }
+    #stats .hb-tool { flex:1 1 calc(50% - 6px); }
+    .mtabs { gap:3px; padding:3px; }
+    .mtab { padding:8px 4px; min-height:58px; }
+    .mtab-t { font-size:15px; }
+    .mtab-s { font-size:11.5px; overflow-wrap:anywhere; }
+    .mhead-r { flex-direction:column; align-items:flex-end; gap:6px; }
+    .level-badge { min-height:44px; padding:4px 12px; }
+  }
 </style>
 </head>
 <body>
 <header>
   <div id="title">NETDRILL v0.6 — меню</div>
-  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="theorybtn" class="hbtn" type="button" onclick="openTheory()">Теория</button> <button id="refbtn" class="hbtn" type="button" onclick="openRef()">Справочник команд</button> <button id="calcbtn" class="hbtn" type="button" onclick="openCalc()">IP-калькулятор</button> <button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
+  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><span id="mainnav" class="hnav" role="group" aria-label="Разделы"><button id="theorybtn" class="hbtn hb-main" type="button" onclick="openTheory()">Теория</button><button id="practicebtn" class="hbtn hb-main" type="button" onclick="openPractice()">Практика</button><button id="schemesbtn" class="hbtn hb-main" type="button" onclick="openSchemes()">Схемы</button></span> <button id="refbtn" class="hbtn hb-tool" type="button" onclick="openRef()">Справочник команд</button> <button id="calcbtn" class="hbtn hb-tool" type="button" onclick="openCalc()">IP-калькулятор</button> <button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
 </header>
 <div id="menu">
-  <div class="mhead"><div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div><a id="about-link" class="about-link" href="landing.html">О проекте</a></div>
-  <div id="menu-tabs" class="mtabs" role="tablist"><button id="tab-theory" class="mtab cur" type="button" role="tab" aria-selected="true" onclick="menuTab('theory')">Теория</button><button id="tab-practice" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('practice')">Практика</button><button id="tab-schemes" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('schemes')">Схемы</button></div>
+  <div class="mhead"><div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div><span class="mhead-r"><a id="level-badge" class="level-badge" href="landing.html#level-test" style="display:none"></a><a id="about-link" class="about-link" href="landing.html">О проекте</a></span></div>
+  <div id="menu-tabs" class="mtabs" role="tablist"><button id="tab-theory" class="mtab cur" type="button" role="tab" aria-selected="true" onclick="menuTab('theory')"><span class="mtab-t">Теория</span><span class="mtab-sep"> · </span><span class="mtab-s">квизов 0/25</span></button><button id="tab-practice" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('practice')"><span class="mtab-t">Практика</span><span class="mtab-sep"> · </span><span class="mtab-s">закрыта 0/25</span></button><button id="tab-schemes" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('schemes')"><span class="mtab-t">Схемы</span><span class="mtab-sep"> · </span><span class="mtab-s">топологии</span></button></div>
   <div id="migr-msg" class="mmsg"></div>
   <div id="menu-theory">
     <div class="msub">Теория: путь сетевого инженера от Ethernet до L3 и сервисов · <span id="theory-count">квизов: 0/25</span></div>
@@ -584,7 +613,8 @@
   </div>
   <div id="menu-dept" style="display:none">
     <div class="msub">Практика: сцены с инцидентами · <span id="practice-state" class="mst block">закрыта</span></div>
-    <div class="mrule">Практика открывается после квизов всех уроков теории. Три ошибки подряд на практике — возврат к уроку, где ошибка: лекция и квиз заново, практика снова закрыта до повторной сдачи, инцидент сохраняется.</div>
+    <div id="level-note" class="level-note" style="display:none"></div>
+    <div class="mrule">Практика открывается после квизов всех уроков теории (или сразу — по тесту уровня на странице «О проекте», если результат «крепкий мидл» или «сеньор»). Три ошибки подряд на практике — возврат к уроку, где ошибка: лекция и квиз заново, практика снова закрыта до повторной сдачи, инцидент сохраняется.</div>
     <div id="menu-msg" class="mmsg"></div>
     <button class="mbtn" id="dept-0" type="button" onclick="pickDept(0)">1. Транспортная сеть
 MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики
@@ -613,7 +643,7 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
     <button class="mbtn back" id="lvl-back" type="button" onclick="menuBack()">← Назад к отделам</button>
   </div>
   <button class="mbtn back" id="reset-btn" type="button" onclick="resetProgress()">Сбросить прогресс</button>
-  <div class="mhelp">Клавиатура: t — следующий непройденный урок, 1–3 — отдел/сложность (когда практика открыта), Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий, c — примеры конфигов Cisco/Juniper. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Теория, справочник команд и IP-калькулятор — кнопки вверху, доступны всегда (из инцидента — с сохранением); Esc закрывает справочник и калькулятор. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется в этом браузере; незавершённый инцидент и место в лекции — только до перезагрузки страницы. Схема хранения v3 (v0.6); сохранения v0.4–v0.5 переносятся автоматически.</div>
+  <div class="mhelp">Клавиатура: t — следующий непройденный урок, 1–3 — отдел/сложность (когда практика открыта), Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий, c — примеры конфигов Cisco/Juniper. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Теория, справочник команд и IP-калькулятор — кнопки вверху, доступны всегда (из инцидента — с сохранением); Esc закрывает справочник и калькулятор. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется на этом устройстве; незавершённый инцидент и место в лекции — только до перезагрузки страницы. Схема хранения v3 (v0.6); сохранения v0.4–v0.5 переносятся автоматически.</div>
 </div>
 <div id="quiz" role="dialog" aria-modal="true" style="display:none">
   <div class="thbox">
@@ -906,7 +936,7 @@ function submit(raw) {
   stats.score = Math.max(0, stats.score - 2);
   const wasSolved = stats.solved;
   if (!stats.solved && scene.checkWin(st)) win();
-  // Array.from: term.children is a live HTMLCollection in browsers (no slice/map); fixed in v0.5
+  // Array.from: term.children is a live HTMLCollection in the DOM (no slice/map); fixed in v0.5
   if (!wasSolved) judgeAttempt(raw, before, Array.from(term.children).slice(outFrom).map(d => d.textContent), stats.solved);
   updStats();
 }
@@ -3845,6 +3875,36 @@ const FIX = {
   },
 };
 
+// ---------- v0.11: level test result from landing.html (isolated) ----------
+// landing.html stores localStorage 'netdrill.level' = { level, label, score, max, date }, level one of
+// junior | mid-weak | mid-strong | senior. mid-strong and senior open practice without the all-quizzes
+// gate (practiceUnlocked). Nothing else changes: theory/quiz progress, retakes and scene statuses work
+// as before; missing, invalid or lower-level data has no effect.
+const LEVEL_KEY = 'netdrill.level';
+const LEVEL_TITLE = { junior: 'Джуниор', 'mid-weak': 'Мидл (базовый)', 'mid-strong': 'Мидл (уверенный)', senior: 'Сеньор' };
+const LEVEL_OPENS = ['mid-strong', 'senior'];
+function levelResult() {
+  try {
+    const ls = globalThis.localStorage;
+    if (!ls) return null;
+    const raw = ls.getItem(LEVEL_KEY);
+    if (!raw) return null;
+    const o = JSON.parse(raw);
+    if (!o || typeof o !== 'object' || typeof o.level !== 'string' || !Object.prototype.hasOwnProperty.call(LEVEL_TITLE, o.level)) return null;
+    return o;
+  } catch (e) { return null; }
+}
+function levelOpensPractice() { const o = levelResult(); return !!o && LEVEL_OPENS.indexOf(o.level) >= 0; }
+function renderLevelInfo() {
+  const o = levelResult(), badge = $('level-badge'), note = $('level-note');
+  const sc = o && Number.isFinite(o.score) && Number.isFinite(o.max) ? ' · ' + o.score + '/' + o.max : '';
+  if (o) { badge.textContent = 'Уровень: ' + LEVEL_TITLE[o.level]; badge.style.display = ''; badge.className = 'level-badge lvl-' + o.level; }
+  else { badge.textContent = ''; badge.style.display = 'none'; }
+  const byTest = levelOpensPractice() && theoryCount() < LESSON_ORDER.length;
+  note.textContent = byTest ? 'Открыто по результату теста уровня: ' + LEVEL_TITLE[o.level] + sc + '. Теория и квизы доступны как обычно.' : '';
+  note.style.display = byTest ? '' : 'none';
+}
+
 // ---------- persistent progress (localStorage, schema v3) ----------
 // One namespaced key (kept as 'netdrill.v1' so old saves are found), JSON. Schema v3:
 //   { v: 3,
@@ -3946,7 +4006,7 @@ function setSceneStatus(id, status, topic) { prog.scenes[id] = topic ? { status,
 function theoryCount() { return LESSON_ORDER.filter(quizPassed).length; }   // passed quizzes over ALL lessons
 function lectureCount() { return LESSON_ORDER.filter(lectureDone).length; }
 // Practice gate (v0.6): practice (all scenes) opens only when the quizzes of ALL lessons are passed.
-function practiceUnlocked() { return theoryCount() === LESSON_ORDER.length; }
+function practiceUnlocked() { return theoryCount() === LESSON_ORDER.length || levelOpensPractice(); }   // v0.11: or level test (mid-strong / senior)
 function missingTopics(id) { return LESSON_ORDER.filter(t => !quizPassed(t)); }   // same list for every scene
 function sceneUnlocked(id) { return practiceUnlocked(); }
 function openSceneCount() { return practiceUnlocked() ? SCENES.length : 0; }
@@ -4428,6 +4488,25 @@ function applyMenuTab() {
     b.setAttribute('aria-selected', x === t ? 'true' : 'false');
   });
 }
+// v0.11: menu tab label = title + status line (spans); textContent stays «Теория · квизов n/25»
+function setMenuTab(id, title, sub) {
+  const b = $(id);
+  while (b.firstChild) b.removeChild(b.firstChild);
+  [['mtab-t', title], ['mtab-sep', ' · '], ['mtab-s', sub]].forEach(p => { const s = document.createElement('span'); s.className = p[0]; s.textContent = p[1]; b.appendChild(s); });
+}
+function schemesCount() { try { return TOPO.length; } catch (e) { return 0; } }
+// v0.11: header «Практика» / «Схемы» — same behaviour as «Теория» (an open incident is saved and resumes)
+function openMenuTab(name) {
+  if (overlay) closeOverlay();
+  if (quizOpen) closeQuizPanel();
+  if (stats.active && scene && !stats.solved) { saveCurrent(); liveOf(scene.id).resume = true; }
+  menuTabCur = name;
+  showMenu();
+  const b = $('tab-' + name);
+  if (b && b.focus) b.focus();
+}
+function openPractice() { openMenuTab('practice'); }
+function openSchemes() { openMenuTab('schemes'); }
 // Header «Теория»: from anywhere (also during an incident: it is saved and resumes from the menu)
 function openTheory() {
   if (overlay) closeOverlay();
@@ -4469,10 +4548,12 @@ function renderMenuStatus() {
   const n = theoryCount(), open = practiceUnlocked();
   const retake = LESSON_ORDER.filter(t => prog.topics[t].quiz === 'retake').length;
   $('theory-count').textContent = 'уроков: ' + total + ' · лекций: ' + lectureCount() + '/' + total + ' · квизов: ' + n + '/' + total + (retake ? ' · перепройти: ' + retake : '');
-  $('practice-state').textContent = open ? 'открыта: все ' + SCENES.length + ' сцен' : 'закрыта — ' + gateText();
+  $('practice-state').textContent = open ? (n < total ? 'открыта по тесту уровня: все ' : 'открыта: все ') + SCENES.length + ' сцен' : 'закрыта — ' + gateText();
   $('practice-state').className = open ? 'mst done' : 'mst block';
-  $('tab-theory').textContent = 'Теория · квизов ' + n + '/' + total;
-  $('tab-practice').textContent = 'Практика · ' + (open ? 'открыта' : 'закрыта ' + n + '/' + total);
+  setMenuTab('tab-theory', 'Теория', 'квизов ' + n + '/' + total);
+  setMenuTab('tab-practice', 'Практика', open ? (n < total ? 'открыта по тесту' : 'открыта') : 'закрыта ' + n + '/' + total);
+  setMenuTab('tab-schemes', 'Схемы', schemesCount() ? schemesCount() + ' топологий' : 'топологии');
+  renderLevelInfo();
   $('migr-msg').textContent = migratedFrom && !open ? 'Обновление v0.6: теория расширена до ' + total + ' уроков в ' + MODULES.length + ' модулях. Пройденные темы сохранены, но практика теперь открывается только после всех квизов теории (' + n + '/' + total + '). Новые уроки отмечены «квиз не пройден».' : '';
   DEPTS.forEach((d, i) => {
     const ids = SCENES.filter(x => x.dept === i).map(x => x.id);
