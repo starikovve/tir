@@ -53,6 +53,7 @@
   .th-scene { color:var(--dim); font-size:13px; margin-bottom:8px; }
   .th-title { font-size:17px; color:var(--term); margin:14px 0 6px; font-weight:bold; }
   .th-p { font-size:14px; line-height:1.5; margin:6px 0; }
+  .th-img { max-width:100%; height:auto; border-radius:6px; margin:10px 0; display:block; border:1px solid var(--dim); }
   .th-kc { color:var(--warn); margin-top:8px; font-size:13px; }
   .th-list { margin:4px 0 6px 22px; font-size:13px; line-height:1.5; }
   .qz-blame { border:1px solid var(--err); color:var(--err); padding:8px 10px; border-radius:6px; margin:8px 0; font-size:14px; }
@@ -202,9 +203,9 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
   <div class="ovbox">
     <div class="ovhead"><span>IP-калькулятор (IPv4)</span><button class="hbtn" type="button" onclick="closeCalc()">Закрыть (Esc)</button></div>
     <label class="ovlbl" for="calc-ip">IP-адрес — можно сразу с маской: 192.0.2.10/24 или 192.0.2.10 255.255.255.0</label>
-    <input id="calc-ip" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="decimal" placeholder="192.0.2.10/24">
+    <input id="calc-ip" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" placeholder="192.0.2.10/24">
     <label class="ovlbl" for="calc-mask">Маска, если не указана в адресе: /24, 24 или 255.255.255.0</label>
-    <input id="calc-mask" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="decimal" placeholder="255.255.255.0">
+    <input id="calc-mask" class="ovin" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" placeholder="255.255.255.0">
     <div><button id="calc-go" class="qz-btn main" type="button" onclick="runCalc()">Рассчитать (Enter)</button></div>
     <div id="calc-err" class="qz-bad" role="alert"></div>
     <div id="calc-out"></div>
@@ -2898,7 +2899,7 @@ const LECTURES = {
   },
   'trunks': {
     sections: [
-      { title: 'Тегирование 802.1Q', paras: ['Транк передаёт кадры нескольких VLAN, добавляя тег 802.1Q с номером VLAN. Кадры native VLAN идут без тега; native VLAN должен совпадать на обоих концах.', 'По умолчанию на транке разрешены все VLAN (1–4094).'],
+      { title: 'Тегирование 802.1Q', paras: ['Транк передаёт кадры нескольких VLAN, добавляя тег 802.1Q с номером VLAN. Кадры native VLAN идут без тега; native VLAN должен совпадать на обоих концах.', 'По умолчанию на транке разрешены все VLAN (1–4094).'], imgs: ['img/vlan-access-trunk.svg'],
         cp: { q: 'Как передаются кадры native VLAN на транке 802.1Q?', o: ['С тегом native', 'Без тега', 'Не передаются', 'В отдельном туннеле'], a: 1, e: 'Native VLAN — нетегированные кадры транка.' } },
       { title: 'Список разрешённых VLAN', paras: ['switchport trunk allowed vlan <список> заменяет список целиком; add <список> добавляет VLAN, remove — удаляет. Перезапись без add незаметно отрезает остальные VLAN.', 'Если VLAN нет в allowed-листе аплинка, его трафик, включая широковещательные DHCP DISCOVER, дальше коммутатора не уходит.'], cmds: ['interface Gi1/0/48', 'switchport trunk allowed vlan add 30', 'switchport trunk allowed vlan remove 99'],
         cp: { q: 'Как убрать VLAN 99 с транка, не трогая остальные VLAN?', o: ['switchport trunk allowed vlan 99', 'switchport trunk allowed vlan remove 99', 'no vlan 99', 'switchport access vlan 99'], a: 1, e: 'remove удаляет VLAN из текущего списка.' } },
@@ -2954,7 +2955,7 @@ const LECTURES = {
 const LECTURES_NEW = {
   'ethernet-basics': {
     sections: [
-      { title: 'Кадр Ethernet и MAC-адрес', paras: ['Кадр Ethernet II: MAC получателя (6 байт), MAC отправителя (6 байт), EtherType (2 байта), данные 46–1500 байт и FCS (4 байта, CRC). Заголовок с FCS добавляет 18 байт, с тегом 802.1Q — 22.', 'MAC-адрес — 48 бит; первые 24 бита — OUI производителя. EtherType показывает, что лежит внутри: 0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP, 0x8100 — тег 802.1Q.'], cmds: ['show interfaces GigabitEthernet1/0/1', 'show mac address-table'],
+      { title: 'Кадр Ethernet и MAC-адрес', paras: ['Кадр Ethernet II: MAC получателя (6 байт), MAC отправителя (6 байт), EtherType (2 байта), данные 46–1500 байт и FCS (4 байта, CRC). Заголовок с FCS добавляет 18 байт, с тегом 802.1Q — 22.', 'MAC-адрес — 48 бит; первые 24 бита — OUI производителя. EtherType показывает, что лежит внутри: 0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP, 0x8100 — тег 802.1Q.'], cmds: ['show interfaces GigabitEthernet1/0/1', 'show mac address-table'], imgs: ['img/ethernet-frame.svg'],
         cp: { q: 'Какое значение EtherType означает, что кадр несёт тег 802.1Q?', o: ['0x8100', '0x0800', '0x86DD', '0x0806'], a: 0, e: '0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP.' } },
       { title: 'Как коммутатор учит и пересылает', paras: ['Коммутатор записывает в таблицу MAC-адрес источника, входной порт и VLAN. Динамические записи стареют (на Cisco — 300 секунд по умолчанию).', 'Кадр на известный MAC уходит в один порт. Broadcast, неизвестный unicast и multicast без IGMP snooping рассылаются (flooding) во все порты того же VLAN, кроме входного. Коммутатор разделяет домены коллизий, но не широковещательный домен — его ограничивает VLAN или маршрутизатор.'], cmds: ['show mac address-table dynamic', 'show mac address-table aging-time', 'clear mac address-table dynamic'],
         cp: { q: 'Что сделает коммутатор с кадром на MAC, которого нет в таблице?', o: ['Разошлёт во все порты VLAN, кроме входного', 'Отбросит кадр', 'Отправит на шлюз по умолчанию', 'Пошлёт ARP-запрос'], a: 0, e: 'Это flooding неизвестного unicast.' } },
@@ -3008,7 +3009,7 @@ const LECTURES_NEW = {
   },
   'subnetting': {
     sections: [
-      { title: 'Размер подсети и шаг', paras: ['В подсети /n всего 2^(32−n) адресов, из них 2^(32−n)−2 доступны хостам (адрес сети и broadcast заняты). /24 — 254 хоста, /26 — 62, /27 — 30, /30 — 2.', 'Шаг (block size) в «интересном» октете = 256 − значение маски в нём. Для /27 (255.255.255.224) шаг 32: подсети .0, .32, .64, … Адрес сети кратен шагу.'], cmds: ['ip address 192.0.2.33 255.255.255.224'],
+      { title: 'Размер подсети и шаг', paras: ['В подсети /n всего 2^(32−n) адресов, из них 2^(32−n)−2 доступны хостам (адрес сети и broadcast заняты). /24 — 254 хоста, /26 — 62, /27 — 30, /30 — 2.', 'Шаг (block size) в «интересном» октете = 256 − значение маски в нём. Для /27 (255.255.255.224) шаг 32: подсети .0, .32, .64, … Адрес сети кратен шагу.'], cmds: ['ip address 192.0.2.33 255.255.255.224'], imgs: ['img/subnetting.svg'],
         cp: { q: 'Сколько хостов в подсети /27?', o: ['30', '32', '62', '14'], a: 0, e: '2^5 − 2 = 30.' } },
       { title: 'VLSM и линки точка-точка', paras: ['VLSM — подсети разного размера из одного блока. Выделяй от самой большой к самой маленькой, чтобы не возникло пересечений и дыр: из 192.0.2.0/24 — /25 на 100 хостов, /26 на 50, /27 на 20, остаток — на линки.', 'Линки между маршрутизаторами — /30 (2 хоста) или /31 (RFC 3021: оба адреса — хосты, broadcast нет). Loopback — /32.'], cmds: ['interface GigabitEthernet0/0', 'ip address 198.51.100.0 255.255.255.254'],
         cp: { q: 'В каком порядке выделять подсети при VLSM?', o: ['От самой большой к самой маленькой', 'От самой маленькой к самой большой', 'В алфавитном порядке VLAN', 'Порядок не важен'], a: 0, e: 'Так блоки выравниваются без пересечений.' } },
@@ -3046,7 +3047,7 @@ const LECTURES_NEW = {
         cp: { q: 'У соседей разные hello-интервалы (10 и 5 с). Что будет?', o: ['Соседство не установится', 'Установится, но медленно', 'Выберется меньший интервал', 'Сосед станет DR'], a: 0, e: 'Hello/dead должны совпадать.' } },
       { title: 'DR/BDR и типы сетей', paras: ['На broadcast-сегменте (Ethernet) выбираются DR и BDR: остальные (DROTHER) образуют Full только с ними, а между собой остаются в 2-Way — это нормально. Выборы по priority интерфейса, затем по router-id; без вытеснения.', 'На линке между двумя маршрутизаторами задают ip ospf network point-to-point: нет выборов DR, соседство поднимается быстрее, нет LSA type 2.'], cmds: ['interface GigabitEthernet0/1', 'ip ospf network point-to-point', 'ip ospf priority 0'],
         cp: { q: 'Два DROTHER на одном Ethernet-сегменте в состоянии 2-Way. Это…', o: ['Нормально', 'Ошибка MTU', 'Ошибка аутентификации', 'Разные области'], a: 0, e: 'Full устанавливается только с DR и BDR.' } },
-      { title: 'Области и LSA', paras: ['Все области подключаются к area 0. ABR стоит на границе областей и суммирует их, ASBR вносит внешние маршруты (редистрибуция).', 'Основные LSA: type 1 (router, внутри области), type 2 (network, от DR), type 3 (summary, от ABR между областями), type 5 (external, от ASBR). В таблице маршрутизации Cisco они видны как O, O IA и O E2/E1.'], cmds: ['show ip ospf database', 'show ip route ospf', 'show ip ospf border-routers'],
+      { title: 'Области и LSA', paras: ['Все области подключаются к area 0. ABR стоит на границе областей и суммирует их, ASBR вносит внешние маршруты (редистрибуция).', 'Основные LSA: type 1 (router, внутри области), type 2 (network, от DR), type 3 (summary, от ABR между областями), type 5 (external, от ASBR). В таблице маршрутизации Cisco они видны как O, O IA и O E2/E1.'], cmds: ['show ip ospf database', 'show ip route ospf', 'show ip ospf border-routers'], imgs: ['img/ospf-areas.svg'],
         cp: { q: 'Кто генерирует LSA type 3?', o: ['ABR', 'ASBR', 'DR', 'Любой DROTHER'], a: 0, e: 'Summary LSA описывают сети других областей.' } },
     ],
     glossary: [
@@ -3060,7 +3061,7 @@ const LECTURES_NEW = {
   },
   'bgp-basics': {
     sections: [
-      { title: 'Сессии eBGP и iBGP', paras: ['BGP устанавливает TCP-сессию на порт 179 с явно заданным соседом. Состояния: Idle → Connect/Active → OpenSent → OpenConfirm → Established. Долгое Active означает, что TCP не устанавливается.', 'eBGP — между разными AS (обычно на прямом линке, TTL 1). iBGP — внутри AS, обычно между loopback (update-source Loopback0). Маршрут от iBGP-соседа не передаётся другому iBGP-соседу — нужен full mesh или route reflector.'], cmds: ['router bgp 64500', 'neighbor 198.51.100.2 remote-as 64501', 'neighbor 192.0.2.2 remote-as 64500', 'neighbor 192.0.2.2 update-source Loopback0', 'show ip bgp summary'],
+      { title: 'Сессии eBGP и iBGP', paras: ['BGP устанавливает TCP-сессию на порт 179 с явно заданным соседом. Состояния: Idle → Connect/Active → OpenSent → OpenConfirm → Established. Долгое Active означает, что TCP не устанавливается.', 'eBGP — между разными AS (обычно на прямом линке, TTL 1). iBGP — внутри AS, обычно между loopback (update-source Loopback0). Маршрут от iBGP-соседа не передаётся другому iBGP-соседу — нужен full mesh или route reflector.'], cmds: ['router bgp 64500', 'neighbor 198.51.100.2 remote-as 64501', 'neighbor 192.0.2.2 remote-as 64500', 'neighbor 192.0.2.2 update-source Loopback0', 'show ip bgp summary'], imgs: ['img/bgp-peering.svg'],
         cp: { q: 'Сосед в remote-as совпадает с локальной AS. Какой это тип сессии?', o: ['iBGP', 'eBGP', 'Confederation', 'Multihop eBGP'], a: 0, e: 'iBGP — внутри одной AS.' } },
       { title: 'Анонс префиксов и next-hop', paras: ['Команда network на Cisco анонсирует префикс, только если в RIB есть маршрут с точно такой же маской; для агрегата добавляют статический маршрут в Null0. В Junos анонс делают экспортной политикой.', 'eBGP-маршруты передаются iBGP-соседям с исходным next-hop — внешним адресом. Если его нет в IGP, маршрут недействителен; на пограничном маршрутизаторе включают next-hop-self.'], cmds: ['network 203.0.113.0 mask 255.255.255.0', 'ip route 203.0.113.0 255.255.255.0 Null0', 'neighbor 192.0.2.2 next-hop-self', 'show ip bgp 203.0.113.0'],
         cp: { q: 'network 203.0.113.0 mask 255.255.255.0 настроен, но префикс не анонсируется. Что проверить?', o: ['Есть ли точно такой маршрут /24 в таблице маршрутизации', 'Включён ли STP', 'Совпадает ли hostname', 'Есть ли VLAN 1'], a: 0, e: 'network требует точного совпадения в RIB.' } },
@@ -3832,6 +3833,7 @@ function renderQuiz() {
     add('div', 'qz-num', 'Раздел ' + (quiz.sec + 1) + ' из ' + L.sections.length);
     add('h3', 'lc-h', s.title);
     s.paras.forEach(p => add('p', 'th-p', p));
+    if (s.imgs) s.imgs.forEach(src => { const img = document.createElement('img'); img.src = src; img.className = 'th-img'; img.alt = 'схема для визуализации'; img.loading = 'lazy'; body.appendChild(img); });
     if (s.cmds && s.cmds.length) {
       add('div', 'th-kc', 'Команды:');
       const ul = document.createElement('ul');

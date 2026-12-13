@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 860" width="520" height="860" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>Access-порты VLAN 10/20 и транк 802.1Q между двумя коммутаторами</title>
+  <rect x="0" y="0" width="520" height="860" fill="#0d1117"/>
+  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#ffb000">VLAN: access-порты и транк 802.1Q</text>
+
+  <!-- legend -->
+  <rect x="120" y="54" width="20" height="15" fill="#1f6feb"/><text x="146" y="67" font-size="15" fill="#e6edf3">VLAN 10</text>
+  <rect x="230" y="54" width="20" height="15" fill="#d29922"/><text x="256" y="67" font-size="15" fill="#e6edf3">VLAN 20</text>
+  <rect x="340" y="54" width="20" height="15" fill="#6e7681"/><text x="366" y="67" font-size="15" fill="#e6edf3">native</text>
+
+  <!-- switches + trunk -->
+  <rect x="20" y="90" width="170" height="76" rx="8" fill="#161b22" stroke="#00ff41" stroke-width="2"/>
+  <text x="105" y="124" text-anchor="middle" font-size="23" font-weight="bold" fill="#00ff41">SW1</text>
+  <text x="105" y="150" text-anchor="middle" font-size="15" fill="#9fd8a8">коммутатор</text>
+  <rect x="330" y="90" width="170" height="76" rx="8" fill="#161b22" stroke="#00ff41" stroke-width="2"/>
+  <text x="415" y="124" text-anchor="middle" font-size="23" font-weight="bold" fill="#00ff41">SW2</text>
+  <text x="415" y="150" text-anchor="middle" font-size="15" fill="#9fd8a8">коммутатор</text>
+  <line x1="190" y1="128" x2="330" y2="128" stroke="#ffb000" stroke-width="6"/>
+  <text x="260" y="112" text-anchor="middle" font-size="16" fill="#ffb000">транк 802.1Q</text>
+  <text x="260" y="152" text-anchor="middle" font-size="14" fill="#9fd8a8">VLAN 10, 20</text>
+  <text x="260" y="170" text-anchor="middle" font-size="14" fill="#9fd8a8">native 999</text>
+
+  <!-- access links -->
+  <line x1="60" y1="166" x2="60" y2="200" stroke="#1f6feb" stroke-width="3"/>
+  <line x1="160" y1="166" x2="160" y2="200" stroke="#d29922" stroke-width="3"/>
+  <line x1="360" y1="166" x2="360" y2="200" stroke="#1f6feb" stroke-width="3"/>
+  <line x1="460" y1="166" x2="460" y2="200" stroke="#d29922" stroke-width="3"/>
+
+  <g text-anchor="middle">
+    <rect x="8" y="200" width="118" height="76" rx="6" fill="#161b22" stroke="#1f6feb" stroke-width="2"/>
+    <text x="67" y="226" font-size="19" fill="#e6edf3">PC-A</text>
+    <text x="67" y="248" font-size="14" fill="#79c0ff">192.0.2.10</text>
+    <text x="67" y="267" font-size="14" fill="#79c0ff">VLAN 10</text>
+    <rect x="136" y="200" width="118" height="76" rx="6" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+    <text x="195" y="226" font-size="19" fill="#e6edf3">PC-B</text>
+    <text x="195" y="248" font-size="14" fill="#e3b341">192.0.2.20</text>
+    <text x="195" y="267" font-size="14" fill="#e3b341">VLAN 20</text>
+    <rect x="266" y="200" width="118" height="76" rx="6" fill="#161b22" stroke="#1f6feb" stroke-width="2"/>
+    <text x="325" y="226" font-size="19" fill="#e6edf3">PC-C</text>
+    <text x="325" y="248" font-size="14" fill="#79c0ff">192.0.2.11</text>
+    <text x="325" y="267" font-size="14" fill="#79c0ff">VLAN 10</text>
+    <rect x="394" y="200" width="118" height="76" rx="6" fill="#161b22" stroke="#d29922" stroke-width="2"/>
+    <text x="453" y="226" font-size="19" fill="#e6edf3">PC-D</text>
+    <text x="453" y="248" font-size="14" fill="#e3b341">192.0.2.21</text>
+    <text x="453" y="267" font-size="14" fill="#e3b341">VLAN 20</text>
+  </g>
+  <text x="260" y="296" text-anchor="middle" font-size="16" fill="#9fd8a8">access-порты: кадры без тега</text>
+
+  <!-- frames on the trunk -->
+  <text x="20" y="336" font-size="19" fill="#ffb000">Что идёт по транку:</text>
+  <g font-size="16" text-anchor="middle">
+    <rect x="20" y="350" width="110" height="42" fill="#21262d" stroke="#8b949e"/><text x="75" y="376" fill="#e6edf3">Dst MAC</text>
+    <rect x="130" y="350" width="110" height="42" fill="#21262d" stroke="#8b949e"/><text x="185" y="376" fill="#e6edf3">Src MAC</text>
+    <rect x="240" y="350" width="140" height="42" fill="#0d2a4a" stroke="#1f6feb" stroke-width="2"/><text x="310" y="376" fill="#79c0ff">тег: VLAN 10</text>
+    <rect x="380" y="350" width="120" height="42" fill="#21262d" stroke="#8b949e"/><text x="440" y="376" fill="#e6edf3">данные…</text>
+    <text x="20" y="416" text-anchor="start" font-size="16" fill="#e6edf3">кадр VLAN 10 — с тегом 802.1Q</text>
+
+    <rect x="20" y="434" width="110" height="42" fill="#21262d" stroke="#8b949e"/><text x="75" y="460" fill="#e6edf3">Dst MAC</text>
+    <rect x="130" y="434" width="110" height="42" fill="#21262d" stroke="#8b949e"/><text x="185" y="460" fill="#e6edf3">Src MAC</text>
+    <rect x="240" y="434" width="140" height="42" fill="#3a2e10" stroke="#d29922" stroke-width="2"/><text x="310" y="460" fill="#e3b341">тег: VLAN 20</text>
+    <rect x="380" y="434" width="120" height="42" fill="#21262d" stroke="#8b949e"/><text x="440" y="460" fill="#e6edf3">данные…</text>
+    <text x="20" y="500" text-anchor="start" font-size="16" fill="#e6edf3">кадр VLAN 20 — с тегом 802.1Q</text>
+
+    <rect x="20" y="518" width="110" height="42" fill="#21262d" stroke="#8b949e"/><text x="75" y="544" fill="#e6edf3">Dst MAC</text>
+    <rect x="130" y="518" width="110" height="42" fill="#21262d" stroke="#8b949e"/><text x="185" y="544" fill="#e6edf3">Src MAC</text>
+    <rect x="240" y="518" width="140" height="42" fill="#21262d" stroke="#6e7681" stroke-width="2" stroke-dasharray="6 4"/><text x="310" y="544" fill="#8b949e">без тега</text>
+    <rect x="380" y="518" width="120" height="42" fill="#21262d" stroke="#8b949e"/><text x="440" y="544" fill="#e6edf3">данные…</text>
+    <text x="20" y="584" text-anchor="start" font-size="16" fill="#e6edf3">кадр native VLAN 999 — без тега</text>
+  </g>
+
+  <text x="20" y="626" font-size="16" fill="#e6edf3">• Access-порт принадлежит одному VLAN; компьютер</text>
+  <text x="32" y="648" font-size="16" fill="#e6edf3">отправляет и получает кадры без тега.</text>
+  <text x="20" y="674" font-size="16" fill="#e6edf3">• Транк передаёт несколько VLAN: к кадру добавляется</text>
+  <text x="32" y="696" font-size="16" fill="#e6edf3">тег 802.1Q (4 байта) с номером VLAN; при выходе</text>
+  <text x="32" y="718" font-size="16" fill="#e6edf3">через access-порт тег снимается.</text>
+  <text x="20" y="744" font-size="16" fill="#e6edf3">• Кадры native VLAN (здесь 999) идут по транку без тега.</text>
+  <text x="20" y="770" font-size="16" fill="#e6edf3">• Native VLAN должен совпадать на обоих концах транка,</text>
+  <text x="32" y="792" font-size="16" fill="#e6edf3">иначе кадры попадут в чужой VLAN.</text>
+  <text x="20" y="818" font-size="16" fill="#e6edf3">• Разные VLAN (PC-A и PC-B) общаются только через</text>
+  <text x="32" y="840" font-size="16" fill="#e6edf3">маршрутизатор или L3-коммутатор.</text>
+</svg>
