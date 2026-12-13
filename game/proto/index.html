@@ -87,6 +87,16 @@
   .tbtn-tool { margin:0 6px 6px 0; }
   .tbtn.t-lec { border-left:3px solid var(--warn); }
   .tbtn.t-passed.t-lec { border-left-color:#4caf50; }
+  /* v0.6: menu tabs, theory modules, config snippets */
+  .mtabs { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 4px; max-width:680px; }
+  .mtab { flex:1 1 200px; background:#21262d; border:1px solid var(--dim); color:var(--term); font-family:inherit; font-size:14px; padding:10px 12px; border-radius:6px; cursor:pointer; text-align:left; }
+  .mtab.cur { border-color:var(--warn); color:var(--warn); }
+  .mtab:focus, .mtab:hover { outline:2px solid var(--term); }
+  .tmod { max-width:680px; margin:10px 0 4px; padding:6px 0 2px 10px; border-left:2px solid var(--dim); }
+  .tmod-h { color:var(--warn); font-size:13px; margin:2px 0; }
+  .tmod-h.done { color:#4caf50; }
+  .lc-vendor { color:var(--warn); font-size:13px; margin:10px 0 2px; }
+  .lc-pre { background:#0d1117; border:1px solid #2a3a2a; border-radius:4px; padding:8px 10px; margin:4px 0 8px; font-family:'Courier New',monospace; font-size:13px; line-height:1.4; color:#9fd8a8; white-space:pre; overflow-x:auto; max-width:100%; -webkit-overflow-scrolling:touch; }
   /* overlays: command reference + IP calculator */
   .ovl { position:fixed; left:0; top:0; right:0; bottom:0; background:rgba(13,17,23,0.98); z-index:70; overflow-y:auto; padding:16px; }
   .ovbox { max-width:1040px; margin:0 auto; background:var(--panel); border:1px solid var(--term); border-radius:8px; padding:16px 18px; }
@@ -121,23 +131,27 @@
   }
   @media (max-width: 600px) { #quiz { padding:8px; } .thbox { padding:12px; } .thhead { font-size:18px; } .th-p, .qz-q { font-size:13px; } .qz-opt { font-size:14px; padding:12px 10px; } .qz-btn { display:block; width:100%; margin:8px 0 0; font-size:16px; padding:12px; } .tbtn { font-size:12px; } }
   @media (max-width: 600px) { #cmd { font-size: 16px; } header { font-size: 11px; flex-direction: column; align-items:flex-start; } #stats span { margin-right: 8px; } #hint { font-size: 10px; } #terminal { padding: 8px; font-size: 12px; } #menu { padding:10px; } .mbtn { font-size:13px; padding:12px 10px; } }
+  @media (max-width: 600px) { .mtab { flex-basis:100%; font-size:13px; } .tmod { padding-left:6px; } .lc-pre { font-size:12px; padding:6px 8px; } }
   @media (min-width: 600px) { #quick { display: none; } }
 </style>
 </head>
 <body>
 <header>
-  <div id="title">NETDRILL v0.5 — меню</div>
-  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="refbtn" class="hbtn" type="button" onclick="openRef()">Справочник команд</button> <button id="calcbtn" class="hbtn" type="button" onclick="openCalc()">IP-калькулятор</button> <button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
+  <div id="title">NETDRILL v0.6 — меню</div>
+  <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="theorybtn" class="hbtn" type="button" onclick="openTheory()">Теория</button> <button id="refbtn" class="hbtn" type="button" onclick="openRef()">Справочник команд</button> <button id="calcbtn" class="hbtn" type="button" onclick="openCalc()">IP-калькулятор</button> <button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
 </header>
 <div id="menu">
   <div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div>
+  <div id="menu-tabs" class="mtabs" role="tablist"><button id="tab-theory" class="mtab cur" type="button" role="tab" aria-selected="true" onclick="menuTab('theory')">Теория</button><button id="tab-practice" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('practice')">Практика</button></div>
+  <div id="migr-msg" class="mmsg"></div>
   <div id="menu-theory">
-    <div class="msub">Шаг 1. Теория: лекция → квиз по каждой теме · <span id="theory-count">квизов: 0/14</span></div>
-    <div class="mrule">Каждая тема: лекция (2–5 разделов, после каждого — контрольный вопрос; следующий раздел открывается после верного ответа, есть глоссарий) → квиз (5–6 вопросов). Квиз открывается после лекции и пройден, только если ответить верно на все вопросы подряд.</div>
+    <div class="msub">Теория: путь сетевого инженера от Ethernet до L3 и сервисов · <span id="theory-count">квизов: 0/25</span></div>
+    <div class="mrule">Модули идут в рекомендуемом порядке (как в курсах Cisco NetAcad), но уроки можно проходить в любом порядке. Урок: лекция (разделы с контрольным вопросом после каждого, глоссарий, примеры конфигов Cisco и Juniper) → квиз (5–8 вопросов). Квиз открывается после лекции и пройден, только если ответить верно на все вопросы подряд. Практика откроется, когда сданы квизы всех уроков.</div>
     <div id="topic-list"></div>
   </div>
-  <div id="menu-dept">
-    <div class="msub">Шаг 2. Практика — сцена открывается, когда пройдены квизы её тем · <span id="practice-state" class="mst block">открыто сцен: 0/9</span></div>
+  <div id="menu-dept" style="display:none">
+    <div class="msub">Практика: сцены с инцидентами · <span id="practice-state" class="mst block">закрыта</span></div>
+    <div class="mrule">Практика открывается после квизов всех уроков теории. Три ошибки подряд на практике — возврат к уроку, где ошибка: лекция и квиз заново, практика снова закрыта до повторной сдачи, инцидент сохраняется.</div>
     <div id="menu-msg" class="mmsg"></div>
     <button class="mbtn" id="dept-0" type="button" onclick="pickDept(0)">1. Транспортная сеть
 MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики
@@ -148,7 +162,6 @@ BGP-пиринги, route-reflector, prefix-limit, фильтрация, AS-path
     <button class="mbtn" id="dept-2" type="button" onclick="pickDept(2)">3. Кампусная сеть
 VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
 <span class="mst new" id="dept-st-2"></span></button>
-    <button class="mbtn back" id="reset-btn" type="button" onclick="resetProgress()">Сбросить прогресс</button>
   </div>
   <div id="menu-level" style="display:none">
     <div class="msub" id="menu-dept-title">Практика — выбери сложность</div>
@@ -161,21 +174,22 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
 <span class="mst new" id="lvl-st-hard"></span></button>
     <button class="mbtn back" id="lvl-back" type="button" onclick="menuBack()">← Назад к отделам</button>
   </div>
-  <div class="mhelp">Клавиатура: t — следующая непройденная тема, 1–3 — отдел/сложность, Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Справочник команд и IP-калькулятор — кнопки вверху, доступны всегда; Esc закрывает. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется в этом браузере; незавершённый инцидент и место в лекции — только до перезагрузки страницы.</div>
+  <button class="mbtn back" id="reset-btn" type="button" onclick="resetProgress()">Сбросить прогресс</button>
+  <div class="mhelp">Клавиатура: t — следующий непройденный урок, 1–3 — отдел/сложность (когда практика открыта), Esc — назад, Tab/Enter — по кнопкам. В лекции: ←/→ — разделы, 1–4 — ответ на контрольный вопрос, g — глоссарий, c — примеры конфигов Cisco/Juniper. В квизе: 1–4 — ответ, Enter — далее, Esc — назад. Теория, справочник команд и IP-калькулятор — кнопки вверху, доступны всегда (из инцидента — с сохранением); Esc закрывает справочник и калькулятор. На телефоне — просто нажимай кнопки.<br>Сложность: лёгкий — одна явная ошибка; средний — обманчивый симптом или два шага; сложный — несколько неисправностей, причина на другом уровне.<br>Прогресс (лекции, квизы и статусы сцен) сохраняется в этом браузере; незавершённый инцидент и место в лекции — только до перезагрузки страницы. Схема хранения v3 (v0.6); сохранения v0.4–v0.5 переносятся автоматически.</div>
 </div>
 <div id="quiz" role="dialog" aria-modal="true" style="display:none">
   <div class="thbox">
-    <div class="thhead">Лекция и квиз</div>
+    <div class="thhead">Урок: лекция и квиз</div>
     <div class="thtodo">TODO: черновик, заменить на материал уровня Cisco NetAcad</div>
     <div class="thtools"><button class="hbtn tbtn-tool" type="button" onclick="openRef()">Справочник команд</button><button class="hbtn tbtn-tool" type="button" onclick="openCalc()">IP-калькулятор</button></div>
     <div id="quiz-body"></div>
-    <div class="thhelp">Клавиатура: 1–4 — выбрать ответ, Enter — далее, ←/→ — разделы лекции, g — глоссарий, Esc — назад.</div>
+    <div class="thhelp">Клавиатура: 1–4 — выбрать ответ, Enter — далее, ←/→ — разделы лекции, g — глоссарий, c — конфиги Cisco/Juniper, Esc — назад.</div>
   </div>
 </div>
 <div id="ref" class="ovl" role="dialog" aria-modal="true" aria-label="Справочник команд" style="display:none">
   <div class="ovbox">
     <div class="ovhead"><span>Справочник команд · <span id="ref-vendor">Cisco IOS / IOS-XE</span></span><button class="hbtn" type="button" onclick="closeRef()">Закрыть (Esc)</button></div>
-    <div class="ovnote">Синтаксис сверен с документацией производителей. Строки с пометкой «проверить через ?» не подтверждены — проверь на своей версии ПО встроенной справкой (?). Адреса и AS — документационные (192.0.2.x, 198.51.100.x, AS 64500–64511).</div>
+    <div class="ovnote">Синтаксис сверен с документацией производителей. Строки с пометкой «проверить через ?» не подтверждены — проверь на своей версии ПО встроенной справкой (?). Адреса и AS — документационные (192.0.2.x, 198.51.100.x, 203.0.113.x, AS 64500–64511), ключи — CHANGE_ME.</div>
     <div id="ref-tabs" role="tablist"></div>
     <div id="ref-note" class="ovnote"></div>
     <label class="ovlbl" for="ref-q">Фильтр (команда, описание, пример)</label>
@@ -205,7 +219,7 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
 </div>
 <script>
 'use strict';
-// ===================== NETDRILL v0.5 engine =====================
+// ===================== NETDRILL v0.6 engine =====================
 // Generic CLI engine: scenes are data objects, the engine handles modes,
 // IOS-style prefix resolution, scoring, hints, timer and the start menu.
 // Output is always written via textContent (never innerHTML).
@@ -511,7 +525,7 @@ function startScene(id, keepTerm) {
   $('menu').style.display = 'none';
   $('game').style.display = '';
   $('menubtn').style.display = '';
-  $('title').textContent = 'NETDRILL v0.5 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
+  $('title').textContent = 'NETDRILL v0.6 — ' + DEPTS[sc.dept] + ' · ' + LEVELS[sc.level] + ': «' + sc.title + '»';
   $('hintcmds').textContent = 'Команды: ' + sc.help.join(' | ') + ' | configure terminal';
   $('timer').textContent = '00:00';
   buildQuick();
@@ -542,18 +556,27 @@ function showMenu() {
   $('game').style.display = 'none';
   $('menu').style.display = '';
   $('menubtn').style.display = 'none';
-  $('title').textContent = 'NETDRILL v0.5 — меню';
+  $('title').textContent = 'NETDRILL v0.6 — меню';
   $('fails').style.display = 'none';
   menuBack();
   renderMenuStatus();
 }
-// Practice gate (v0.5): departments are always open; each scene opens when the quizzes of its own
-// topics (SCENE_TOPICS) are passed. The level step shows required / missing topics per scene.
+// Practice gate (v0.6): the departments and all scenes open only after the quizzes of ALL theory
+// lessons are passed (practiceUnlocked). Until then picking a department shows how many are left.
 function pickDept(i) {
   if (!DEPTS[i]) return;
+  if (!practiceUnlocked()) {
+    menuTabCur = 'practice'; menuDept = null;
+    $('menu-level').style.display = 'none';
+    applyMenuTab();
+    renderMenuStatus();
+    $('menu-msg').textContent = practiceLockedMsg();
+    return;
+  }
   menuDept = i;
   $('menu-theory').style.display = 'none';
   $('menu-dept').style.display = 'none';
+  $('menu-tabs').style.display = 'none';
   $('menu-level').style.display = '';
   $('level-msg').textContent = '';
   $('menu-dept-title').textContent = 'Практика · ' + DEPTS[i] + ' — выбери сложность';
@@ -573,9 +596,9 @@ function pickLevel(lv) {
 function menuBack() {
   menuDept = null;
   $('menu-level').style.display = 'none';
-  $('menu-theory').style.display = '';
-  $('menu-dept').style.display = '';
-  if (typeof openSceneCount === 'function' && !openSceneCount() && nextOpenTopic()) { const b = $('topic-' + nextOpenTopic()); if (b && b.focus) b.focus(); }
+  $('menu-tabs').style.display = '';
+  applyMenuTab();
+  if (!practiceUnlocked() && nextOpenTopic()) { const b = $('topic-' + nextOpenTopic()); if (b && b.focus) b.focus(); }
   else $('dept-0').focus();
 }
 
@@ -2530,9 +2553,151 @@ function shuffleQuiz() {
     q.a = idx.indexOf(q.a);
   }));
 }
+// ---------- curriculum v0.6: new lessons (TODO draft, same format as TOPICS / QUIZ) ----------
+// Merged into TOPICS and QUIZ before the deterministic shuffle; the original 14 entries stay untouched.
+const TOPICS_NEW = {
+  'ethernet-basics': { todo: true, title: 'Ethernet: кадры, MAC-адреса и коммутация', paragraphs: [
+    'Ethernet-кадр содержит MAC-адреса получателя и отправителя (по 48 бит), поле EtherType, данные (46–1500 байт) и контрольную сумму FCS. Коммутатор работает на L2: смотрит только на MAC-адреса и VLAN.',
+    'Коммутатор учит адреса по полю «источник» и пересылает по полю «получатель». Неизвестный unicast, broadcast и multicast без отслеживания рассылаются во все порты VLAN, кроме входного.'],
+    keyCommands: ['show mac address-table', 'show interfaces counters errors', 'show interfaces status'] },
+  'stp-basics': { todo: true, title: 'STP/RSTP: выбор корня и роли портов', paragraphs: [
+    'В Ethernet нет TTL, поэтому петля L2 приводит к широковещательному шторму. STP (802.1D) и RSTP (802.1w) строят дерево без петель и блокируют избыточные порты.',
+    'Корень — коммутатор с наименьшим Bridge ID (priority с шагом 4096 + MAC). Роли портов RSTP: root, designated, alternate, backup; edge-порты (PortFast) сразу переходят в forwarding.'],
+    keyCommands: ['spanning-tree mode rapid-pvst', 'spanning-tree vlan <id> priority 4096', 'spanning-tree portfast', 'spanning-tree bpduguard enable', 'show spanning-tree'] },
+  'ip-addressing': { todo: true, title: 'IPv4: адрес, маска и типы адресов', paragraphs: [
+    'IPv4-адрес — 32 бита, маска делит его на сетевую и хостовую части. Адрес сети — все хост-биты 0, broadcast — все хост-биты 1. Проверять расчёты удобно в IP-калькуляторе (кнопка вверху).',
+    'Хост сравнивает сеть получателя со своей: в своей сети он запрашивает по ARP MAC получателя, в чужой — MAC шлюза по умолчанию.'],
+    keyCommands: ['ip address 192.0.2.1 255.255.255.0', 'show ip interface brief', 'show arp'] },
+  'subnetting': { todo: true, title: 'Разбиение на подсети и VLSM', paragraphs: [
+    'В подсети /n — 2^(32−n) адресов и 2^(32−n)−2 хостов (кроме /31 и /32). Подсети начинаются на адресах, кратных шагу (block size = 256 − значение маски в «интересном» октете).',
+    'VLSM выделяет подсети разного размера по потребности, начиная с самой большой; линки точка-точка — /30 или /31 (RFC 3021). Wildcard — инверсия маски.'],
+    keyCommands: ['ip address 192.0.2.129 255.255.255.192', 'network 192.0.2.0 0.0.0.255 area 0'] },
+  'static-routing': { todo: true, title: 'Статическая маршрутизация, longest match и AD', paragraphs: [
+    'Маршрутизатор выбирает маршрут с самым длинным совпадающим префиксом (longest match). Административная дистанция (AD, в Junos — preference) сравнивается только для одного и того же префикса из разных источников.',
+    'Резервный (floating) статический маршрут задают с AD выше основного: он попадает в таблицу, только когда основной маршрут пропал.'],
+    keyCommands: ['ip route <сеть> <маска> <next-hop> [AD]', 'show ip route', 'show ip route <ip>'] },
+  'ospf-basics': { todo: true, title: 'OSPF: соседство, области и LSA', paragraphs: [
+    'OSPF — link-state протокол: маршрутизаторы области имеют одинаковую LSDB и считают кратчайшие пути алгоритмом SPF. Соседство требует совпадения области, таймеров hello/dead, подсети и аутентификации.',
+    'Area 0 — магистральная область; ABR соединяют остальные области с ней. На broadcast-сегменте выбираются DR/BDR, на линке point-to-point — нет.'],
+    keyCommands: ['router ospf 1', 'router-id 192.0.2.1', 'network <сеть> <wildcard> area 0', 'show ip ospf neighbor', 'show ip ospf database'] },
+  'bgp-basics': { todo: true, title: 'BGP: сессии, анонсы и выбор пути', paragraphs: [
+    'BGP — path-vector протокол поверх TCP 179. eBGP связывает разные AS, iBGP работает внутри AS. Рабочая сессия — в состоянии Established.',
+    'Путь выбирается по атрибутам: weight (Cisco), local preference, локальное происхождение, длина AS-path, origin, MED, eBGP лучше iBGP, ближайший IGP next-hop и далее.'],
+    keyCommands: ['router bgp 64500', 'neighbor <ip> remote-as <AS>', 'network <префикс> mask <маска>', 'show ip bgp summary', 'show ip bgp'] },
+  'qos-basics': { todo: true, title: 'QoS: классификация, маркировка и граница доверия', paragraphs: [
+    'QoS не добавляет полосы, а распределяет её при перегрузке. Трафик классифицируют и маркируют: CoS (3 бита PCP в теге 802.1Q) и DSCP (6 бит в IP-заголовке).',
+    'Граница доверия — место, где сеть начинает доверять маркировке (обычно access-порт с IP-телефоном). Маркировку с недоверенных портов перезаписывают.'],
+    keyCommands: ['class-map match-any CM-VOICE', 'match dscp ef', 'policy-map PM-MARK-IN', 'set dscp ef', 'service-policy input PM-MARK-IN'] },
+  'qos-queuing': { todo: true, title: 'QoS: очереди, policing и shaping', paragraphs: [
+    'На исходящем интерфейсе трафик раскладывается по очередям: приоритетная очередь (LLQ) для голоса, гарантированная полоса классам (CBWFQ), раннее отбрасывание WRED для TCP.',
+    'Policer отбрасывает или перемаркирует превышение, shaper буферизует и сглаживает (только на выходе). Если провайдер полисит, клиент шейпит исходящий трафик до той же скорости.'],
+    keyCommands: ['priority percent 20', 'shape average 50000000', 'police cir 10000000', 'service-policy output PM-SHAPE-50M'] },
+  'dai': { todo: true, title: 'Dynamic ARP Inspection (DAI)', paragraphs: [
+    'ARP не аутентифицирован: подменив соответствие IP шлюза своему MAC, атакующий перехватывает трафик (ARP-спуфинг, MITM).',
+    'DAI проверяет ARP на недоверенных портах по базе привязок DHCP snooping (или ARP ACL для статических адресов) и отбрасывает несоответствия. Аплинки делают доверенными.'],
+    keyCommands: ['ip arp inspection vlan <список>', 'ip arp inspection trust', 'show ip arp inspection statistics'] },
+  'mpls-overview': { todo: true, title: 'MPLS и Segment Routing: обзор', paragraphs: [
+    'MPLS пересылает пакеты по меткам и отделяет транспорт от сервисов (L3VPN, L2VPN, TE). Заголовок MPLS — 32 бита: метка 20 бит, TC 3 бита, бит S (дно стека) и TTL 8 бит.',
+    'Транспортные метки раздают LDP, RSVP-TE или Segment Routing (через IGP), сервисные VPN-метки — MP-BGP. P-маршрутизаторы не знают VPN-маршрутов клиентов.'],
+    keyCommands: ['mpls ip', 'show mpls forwarding-table', 'show mpls ldp neighbor'] },
+};
+const QUIZ_NEW = {
+  'ethernet-basics': [
+    { q: 'Сколько бит в MAC-адресе?', o: ['48', '32', '64', '128'], a: 0, e: 'MAC-адрес — 48 бит (6 байт), первые 24 бита — OUI производителя.' },
+    { q: 'По какому полю кадра коммутатор заполняет таблицу MAC-адресов?', o: ['MAC-адрес источника', 'MAC-адрес получателя', 'IP-адрес источника', 'EtherType'], a: 0, e: 'Коммутатор запоминает, за каким портом находится отправитель.' },
+    { q: 'Какой MAC-адрес — широковещательный?', o: ['ff:ff:ff:ff:ff:ff', '00:00:00:00:00:00', '01:00:5e:00:00:01', 'ff:ff:ff:00:00:00'], a: 0, e: 'Все 48 бит равны 1.' },
+    { q: 'Время старения динамической записи MAC на Cisco по умолчанию?', o: ['300 секунд', '30 секунд', '3600 секунд', '15 секунд'], a: 0, e: 'mac address-table aging-time по умолчанию 300 с.' },
+    { q: 'Что проверяет поле FCS?', o: ['Целостность кадра (CRC)', 'Порядок кадров', 'Номер VLAN', 'MTU интерфейса'], a: 0, e: 'FCS — 4-байтовая CRC; кадр с ошибкой FCS отбрасывается.' },
+    { q: 'Максимальная полезная нагрузка стандартного Ethernet-кадра?', o: ['1500 байт', '1518 байт', '9000 байт', '576 байт'], a: 0, e: 'Данные — до 1500 байт; весь кадр без тега — до 1518 байт.' },
+  ],
+  'stp-basics': [
+    { q: 'С каким шагом задаётся bridge priority?', o: ['4096', '1024', '1', '256'], a: 0, e: 'Младшие 12 бит заняты extended system ID (номер VLAN), поэтому шаг 4096.' },
+    { q: 'Какая роль порта RSTP — запасной путь к корню, находящийся в discarding?', o: ['Alternate', 'Designated', 'Root', 'Edge'], a: 0, e: 'Alternate-порт заменяет root-порт при отказе.' },
+    { q: 'Какие состояния портов определены в RSTP?', o: ['discarding, learning, forwarding', 'blocking, listening, learning, forwarding, disabled', 'up, down', 'init, 2-way, full'], a: 0, e: 'RSTP объединил blocking/listening/disabled в discarding.' },
+    { q: 'Что даёт spanning-tree portfast на порту к компьютеру?', o: ['Порт сразу переходит в forwarding', 'STP выключается во всём VLAN', 'Коммутатор становится корнем', 'Порт перестаёт учить MAC-адреса'], a: 0, e: 'Edge-порт не ждёт переходных состояний.' },
+    { q: 'Коммутатор A: priority 4096, MAC …ff. Коммутатор B: priority 32768, MAC …01. Кто корень?', o: ['A', 'B', 'Тот, у кого больше портов', 'Корня не будет'], a: 0, e: 'Сначала сравнивается priority, MAC — только при равенстве.' },
+    { q: 'Почему петли L2 особенно опасны?', o: ['В заголовке Ethernet нет TTL, кадры циркулируют бесконечно', 'Ethernet не поддерживает broadcast', 'Коммутаторы не умеют отбрасывать кадры', 'Из-за ARP-таймеров'], a: 0, e: 'Широковещательный шторм и нестабильность таблиц MAC.' },
+  ],
+  'ip-addressing': [
+    { q: 'Сколько бит в IPv4-адресе?', o: ['32', '48', '64', '128'], a: 0, e: '4 октета по 8 бит.' },
+    { q: 'Какой адрес относится к частным диапазонам RFC 1918?', o: ['172.20.1.1', '172.32.1.1', '192.169.1.1', '11.0.0.1'], a: 0, e: '172.16.0.0/12 — это 172.16.0.0–172.31.255.255.' },
+    { q: 'Маска /20 в десятичной записи?', o: ['255.255.240.0', '255.255.248.0', '255.255.224.0', '255.255.255.240'], a: 0, e: '20 единиц: 8+8+4 → третий октет 11110000 = 240.' },
+    { q: 'Как отправляется ARP-запрос?', o: ['Широковещательно', 'Unicast на шлюз', 'На multicast 224.0.0.5', 'Не отправляется, MAC берётся из DNS'], a: 0, e: 'Запрос — broadcast, ответ — unicast.' },
+    { q: 'Что обычно означает адрес 169.254.10.20 на хосте?', o: ['Link-local: DHCP-сервер не ответил', 'Частный адрес RFC 1918', 'Loopback', 'Multicast'], a: 0, e: '169.254.0.0/16 — link-local (APIPA).' },
+    { q: 'Broadcast-адрес сети 198.51.100.64/26?', o: ['198.51.100.127', '198.51.100.255', '198.51.100.64', '198.51.100.128'], a: 0, e: '/26 — блок 64: 64…127.' },
+  ],
+  'subnetting': [
+    { q: 'Сколько подсетей /28 помещается в /24?', o: ['16', '8', '14', '32'], a: 0, e: '2^(28−24) = 16.' },
+    { q: 'Wildcard для префикса /22?', o: ['0.0.3.255', '0.0.7.255', '0.0.1.255', '255.255.252.0'], a: 0, e: 'Маска 255.255.252.0, инверсия — 0.0.3.255.' },
+    { q: 'Самая маленькая подсеть, вмещающая 50 хостов?', o: ['/26', '/27', '/25', '/28'], a: 0, e: '/26 — 62 хоста; /27 — только 30.' },
+    { q: 'Какие две подсети суммируются в 203.0.113.0/24?', o: ['203.0.113.0/25 и 203.0.113.128/25', '203.0.113.0/25 и 203.0.113.64/26', '203.0.112.0/24 и 203.0.113.0/24', '203.0.113.0/26 и 203.0.113.128/26'], a: 0, e: 'Две половины /24 — это две /25.' },
+    { q: 'Последний адрес хоста в 192.0.2.32/27?', o: ['192.0.2.62', '192.0.2.63', '192.0.2.31', '192.0.2.64'], a: 0, e: 'Блок 32…63, broadcast .63, последний хост .62.' },
+    { q: 'Сколько адресов в подсети /29?', o: ['8', '6', '16', '4'], a: 0, e: '2^3 = 8 адресов, 6 хостов.' },
+  ],
+  'static-routing': [
+    { q: 'AD статического маршрута на Cisco по умолчанию?', o: ['1', '0', '5', '110'], a: 0, e: 'Connected — 0, static — 1.' },
+    { q: 'Preference статического маршрута в Junos по умолчанию?', o: ['5', '1', '10', '170'], a: 0, e: 'Junos: direct 0, static 5, OSPF internal 10, BGP 170.' },
+    { q: 'AD протокола OSPF на Cisco?', o: ['110', '90', '120', '20'], a: 0, e: '90 — EIGRP, 120 — RIP, 20 — eBGP.' },
+    { q: 'Есть 203.0.113.0/24 (OSPF) и 0.0.0.0/0 (static). Какой маршрут для 203.0.113.9?', o: ['203.0.113.0/24 — более длинный префикс', '0.0.0.0/0 — меньше AD', 'Оба, балансировка', 'Ни один'], a: 0, e: 'Longest match важнее AD.' },
+    { q: 'Когда AD сравнивается при выборе маршрута?', o: ['Для одного и того же префикса из разных источников', 'Всегда в первую очередь', 'Только для маршрута по умолчанию', 'Только внутри OSPF'], a: 0, e: 'Сначала длина префикса, затем AD, затем метрика.' },
+    { q: 'AD eBGP на Cisco?', o: ['20', '200', '110', '1'], a: 0, e: 'eBGP 20, iBGP 200.' },
+  ],
+  'ospf-basics': [
+    { q: 'Номер магистральной области OSPF?', o: ['0', '1', '255', 'Любой'], a: 0, e: 'Area 0 (0.0.0.0) — backbone.' },
+    { q: 'Какой router-id выберет Cisco без ручной настройки?', o: ['Наибольший адрес loopback', 'Наименьший адрес физического интерфейса', 'MAC-адрес шасси', '0.0.0.0'], a: 0, e: 'Если loopback нет — наибольший адрес активного интерфейса.' },
+    { q: 'Какой тип LSA несёт внешние (редистрибутированные) маршруты в обычной области?', o: ['Type 5', 'Type 1', 'Type 2', 'Type 3'], a: 0, e: 'Type 5 генерирует ASBR.' },
+    { q: 'Что НЕ должно совпадать у соседей OSPF?', o: ['Router-ID', 'Номер области', 'Таймеры hello/dead', 'Подсеть интерфейса'], a: 0, e: 'Router-ID обязан быть уникальным.' },
+    { q: 'На какой multicast-адрес отправляются OSPF Hello?', o: ['224.0.0.5', '224.0.0.10', '224.0.0.2', '255.255.255.255'], a: 0, e: '224.0.0.5 — AllSPFRouters, 224.0.0.6 — AllDRouters.' },
+    { q: 'Как убрать выборы DR/BDR на Ethernet-линке между двумя маршрутизаторами?', o: ['ip ospf network point-to-point', 'ip ospf priority 255', 'passive-interface', 'area 0 stub'], a: 0, e: 'Тип сети point-to-point — без DR, соседство быстрее.' },
+  ],
+  'bgp-basics': [
+    { q: 'Какое состояние BGP означает рабочую сессию?', o: ['Established', 'Active', 'OpenSent', 'Idle'], a: 0, e: 'Только в Established идёт обмен маршрутами.' },
+    { q: 'Local preference по умолчанию?', o: ['100', '0', '200', '32768'], a: 0, e: '32768 — weight локальных маршрутов на Cisco.' },
+    { q: 'Какой атрибут передаётся только внутри AS?', o: ['Local Preference', 'AS-path', 'MED', 'Next-hop'], a: 0, e: 'Local preference не передаётся eBGP-соседям.' },
+    { q: 'Сосед долго в состоянии Active. Что это значит?', o: ['TCP-сессия не устанавливается, BGP пытается подключиться', 'Сессия работает', 'Превышен лимит префиксов', 'Идёт обмен маршрутами'], a: 0, e: 'Проверь достижимость, AS, update-source, фильтры TCP 179.' },
+    { q: 'Что делает маршрутизатор с AS-path при анонсе eBGP-соседу?', o: ['Добавляет номер своей AS слева', 'Очищает AS-path', 'Добавляет AS соседа', 'Ничего'], a: 0, e: 'Так строится путь и предотвращаются петли.' },
+    { q: 'Зачем next-hop-self на iBGP-сессиях пограничного маршрутизатора?', o: ['Чтобы iBGP-соседи получали достижимый next-hop', 'Чтобы ускорить сессию', 'Чтобы отключить split horizon', 'Чтобы скрыть AS-path'], a: 0, e: 'Иначе next-hop — внешний адрес, которого может не быть в IGP.' },
+  ],
+  'qos-basics': [
+    { q: 'Сколько бит занимает DSCP?', o: ['6', '3', '8', '4'], a: 0, e: '6 бит поля DS — значения 0–63.' },
+    { q: 'Десятичное значение DSCP AF41?', o: ['34', '46', '41', '26'], a: 0, e: 'AFxy = 8x + 2y: 32 + 2 = 34.' },
+    { q: 'Где переносится значение CoS (802.1p)?', o: ['В поле PCP тега 802.1Q', 'В IP-заголовке', 'В MPLS-метке', 'В FCS'], a: 0, e: '3 бита PCP — только на тегированных кадрах.' },
+    { q: 'Для чего обычно используется DSCP CS6 (48)?', o: ['Для протоколов управления сетью', 'Для голоса', 'Для best-effort', 'Для резервного копирования'], a: 0, e: 'Маршрутизирующие протоколы (OSPF, BGP) часто маркируются CS6.' },
+    { q: 'Что означает вторая цифра y в AFxy?', o: ['Вероятность отбрасывания (drop precedence)', 'Номер очереди', 'Скорость класса', 'Номер VLAN'], a: 0, e: 'Чем больше y, тем раньше пакет отбрасывается при перегрузке.' },
+    { q: 'Какой параметр, кроме задержки, наиболее критичен для голоса?', o: ['Джиттер', 'MTU', 'Число VLAN', 'Размер таблицы ARP'], a: 0, e: 'Голосу нужны малые задержка, джиттер и потери.' },
+  ],
+  'qos-queuing': [
+    { q: 'В каком направлении применяется shaping?', o: ['Только на выходе интерфейса', 'Только на входе', 'В обоих', 'Только на loopback'], a: 0, e: 'Shaper буферизует исходящий трафик.' },
+    { q: 'Что базовый policer делает с трафиком сверх CIR?', o: ['Отбрасывает или перемаркирует', 'Буферизует', 'Шифрует', 'Пересылает через другой интерфейс'], a: 0, e: 'Буфера у policer нет.' },
+    { q: 'Для какого трафика предназначена LLQ (priority queue)?', o: ['Голос и другой трафик реального времени', 'Резервное копирование', 'Обновления ОС', 'Весь трафик по умолчанию'], a: 0, e: 'Приоритетная очередь обслуживается первой.' },
+    { q: 'Для какого трафика прежде всего полезен WRED?', o: ['TCP', 'UDP-голос', 'ARP', 'BPDU'], a: 0, e: 'TCP снижает скорость после ранних потерь, предотвращая глобальную синхронизацию.' },
+    { q: 'Что shaping добавляет к трафику?', o: ['Задержку из-за буферизации', 'Потери без буфера', 'Маркировку EF', 'Шифрование'], a: 0, e: 'Сглаживание оплачивается задержкой.' },
+    { q: 'Что такое CIR?', o: ['Договорная (гарантированная) скорость', 'Максимальный размер очереди', 'Число классов', 'Размер MTU'], a: 0, e: 'Committed Information Rate.' },
+  ],
+  'dai': [
+    { q: 'На каких портах DAI проверяет ARP-пакеты?', o: ['На недоверенных (untrusted)', 'На доверенных', 'Только на транках', 'Только на SVI'], a: 0, e: 'Trusted-порты не проверяются.' },
+    { q: 'Что нужно включить, чтобы DAI проверял ARP по динамическим адресам?', o: ['DHCP snooping на этом VLAN', 'Port security', 'STP', 'HSRP'], a: 0, e: 'DAI использует базу привязок DHCP snooping.' },
+    { q: 'Лимит ARP на untrusted-порту Cisco по умолчанию?', o: ['15 пакетов в секунду', '100 пакетов в секунду', 'Без лимита', '1 пакет в секунду'], a: 0, e: 'ip arp inspection limit rate 15 по умолчанию.' },
+    { q: 'Что происходит при превышении лимита ARP на Cisco?', o: ['Порт уходит в err-disabled', 'ARP пропускаются без проверки', 'Порт становится trusted', 'Перезагружается коммутатор'], a: 0, e: 'Восстановление — shutdown/no shutdown или errdisable recovery.' },
+    { q: 'Аплинк к коммутатору распределения для DAI должен быть:', o: ['trusted', 'untrusted', 'выключен', 'в отдельном VLAN'], a: 0, e: 'Иначе легитимные ARP из ядра будут отбрасываться.' },
+    { q: 'Как включить DAI для VLAN на Juniper EX (ELS)?', o: ['set vlans V10 forwarding-options dhcp-security arp-inspection', 'set protocols arp inspection vlan V10', 'set interfaces ge-0/0/1 arp-inspection', 'set system arp inspection'], a: 0, e: 'DAI — часть dhcp-security на уровне VLAN.' },
+  ],
+  'mpls-overview': [
+    { q: 'Сколько бит занимает MPLS-заголовок целиком?', o: ['32', '20', '16', '64'], a: 0, e: '20 бит метки + 3 TC + 1 S + 8 TTL.' },
+    { q: 'Значение метки implicit-null?', o: ['3', '0', '1', '16'], a: 0, e: 'Implicit-null (3) сигнализирует PHP; 0 — explicit-null.' },
+    { q: 'Какие значения меток зарезервированы?', o: ['0–15', '0–255', '16–1023', 'Никакие'], a: 0, e: 'Специальные метки — 0…15.' },
+    { q: 'Какой бит показывает дно стека меток?', o: ['S', 'TC', 'TTL', 'DE'], a: 0, e: 'S = 1 у последней метки стека.' },
+    { q: 'Где хранятся маршруты клиента L3VPN?', o: ['В VRF на PE-маршрутизаторе', 'На всех P-маршрутизаторах', 'В LDP', 'В STP'], a: 0, e: 'P-маршрутизаторы видят только транспортные метки.' },
+    { q: 'Что не требует отдельного протокола раздачи транспортных меток?', o: ['Segment Routing', 'LDP', 'RSVP-TE', 'Static LSP на каждом узле'], a: 0, e: 'SID распространяются расширениями IGP.' },
+  ],
+};
+// merge (original 14 topics keep their data; shuffle seeds are per topic id, so their order is unchanged)
+Object.keys(TOPICS_NEW).forEach(t => { TOPICS[t] = Object.assign({ id: t }, TOPICS_NEW[t]); });
+Object.assign(QUIZ, QUIZ_NEW);
 shuffleQuiz();
 
 // Theory topics in the order the menu shows them (ids are the TOPICS keys, no renames needed)
+// TOPIC_ORDER: the 14 scene topics (v0.4 order). The curriculum order of all lessons is LESSON_ORDER below.
 const TOPIC_ORDER = ['vlan-svi', 'bgp-prefix-limit', 'bgp-rr', 'bgp-aspath-filter', 'mpls-ldp', 'igp-metrics', 'sr-mpls', 'rsvp-te', 'ospf-mtu', 'port-security', 'hsrp-tracking', 'trunks', 'stp-root-guard', 'dhcp-snooping'];
 
 // ---------- lectures (v0.5) ----------
@@ -2785,6 +2950,329 @@ const LECTURES = {
     ],
   },
 };
+// Lectures of the new v0.6 lessons (same format as LECTURES; merged before shuffleCheckpoints)
+const LECTURES_NEW = {
+  'ethernet-basics': {
+    sections: [
+      { title: 'Кадр Ethernet и MAC-адрес', paras: ['Кадр Ethernet II: MAC получателя (6 байт), MAC отправителя (6 байт), EtherType (2 байта), данные 46–1500 байт и FCS (4 байта, CRC). Заголовок с FCS добавляет 18 байт, с тегом 802.1Q — 22.', 'MAC-адрес — 48 бит; первые 24 бита — OUI производителя. EtherType показывает, что лежит внутри: 0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP, 0x8100 — тег 802.1Q.'], cmds: ['show interfaces GigabitEthernet1/0/1', 'show mac address-table'],
+        cp: { q: 'Какое значение EtherType означает, что кадр несёт тег 802.1Q?', o: ['0x8100', '0x0800', '0x86DD', '0x0806'], a: 0, e: '0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP.' } },
+      { title: 'Как коммутатор учит и пересылает', paras: ['Коммутатор записывает в таблицу MAC-адрес источника, входной порт и VLAN. Динамические записи стареют (на Cisco — 300 секунд по умолчанию).', 'Кадр на известный MAC уходит в один порт. Broadcast, неизвестный unicast и multicast без IGMP snooping рассылаются (flooding) во все порты того же VLAN, кроме входного. Коммутатор разделяет домены коллизий, но не широковещательный домен — его ограничивает VLAN или маршрутизатор.'], cmds: ['show mac address-table dynamic', 'show mac address-table aging-time', 'clear mac address-table dynamic'],
+        cp: { q: 'Что сделает коммутатор с кадром на MAC, которого нет в таблице?', o: ['Разошлёт во все порты VLAN, кроме входного', 'Отбросит кадр', 'Отправит на шлюз по умолчанию', 'Пошлёт ARP-запрос'], a: 0, e: 'Это flooding неизвестного unicast.' } },
+      { title: 'Скорость, дуплекс и ошибки', paras: ['Обе стороны линка должны договориться о скорости и дуплексе (автосогласование) или быть настроены одинаково. При несовпадении дуплекса сторона в half-duplex видит late collisions, сторона в full-duplex — ошибки CRC/runts; линк работает, но медленно и с потерями.', 'Счётчики ошибок (CRC, input errors) указывают на L1/L2: кабель, оптика, дуплекс. Такие проблемы ищут до того, как трогать маршрутизацию.'], cmds: ['show interfaces status', 'show interfaces counters errors', 'show interfaces GigabitEthernet1/0/1 | include duplex'],
+        cp: { q: 'На одной стороне линка растут late collisions, на другой — CRC. Вероятная причина?', o: ['Несовпадение дуплекса', 'Неверная маска', 'Нет маршрута по умолчанию', 'Петля STP'], a: 0, e: 'Классический признак duplex mismatch.' } },
+    ],
+    glossary: [
+      { t: 'MAC-адрес', d: '48-битный адрес интерфейса на канальном уровне.' },
+      { t: 'OUI', d: 'Первые 24 бита MAC — идентификатор производителя.' },
+      { t: 'EtherType', d: 'Поле кадра с типом вложенного протокола (0x0800 — IPv4).' },
+      { t: 'FCS', d: 'Frame Check Sequence — CRC для обнаружения ошибок в кадре.' },
+      { t: 'Flooding', d: 'Рассылка кадра во все порты VLAN, кроме входного.' },
+      { t: 'Duplex mismatch', d: 'Разный режим дуплекса на концах линка.' },
+    ],
+  },
+  'stp-basics': {
+    sections: [
+      { title: 'Зачем нужен STP', paras: ['Резервные линки между коммутаторами нужны для отказоустойчивости, но создают петли. В заголовке Ethernet нет TTL, поэтому широковещательный кадр в петле множится бесконечно: шторм, нестабильная таблица MAC, перегрузка CPU.', 'STP (802.1D) логически блокирует часть портов, оставляя дерево без петель. RSTP (802.1w) сходится за секунды вместо 30–50 секунд у классического STP. Cisco Rapid PVST+ строит отдельный экземпляр RSTP для каждого VLAN.'], cmds: ['spanning-tree mode rapid-pvst', 'show spanning-tree summary'],
+        cp: { q: 'Почему петля L2 приводит к широковещательному шторму?', o: ['В Ethernet нет TTL, кадры не «умирают»', 'Коммутаторы не учат MAC-адреса', 'ARP не работает в VLAN', 'Из-за маршрута по умолчанию'], a: 0, e: 'Кадр в петле копируется и циркулирует бесконечно.' } },
+      { title: 'Выбор корня и стоимость пути', paras: ['Корнем становится коммутатор с наименьшим Bridge ID: приоритет (по умолчанию 32768, шаг 4096) плюс MAC. В PVST+ к приоритету добавляется номер VLAN (extended system ID), поэтому show spanning-tree показывает, например, 32778 для VLAN 10.', 'Каждый некорневой коммутатор выбирает root-порт с наименьшей стоимостью до корня; на каждом сегменте выбирается designated-порт. Корень назначают явно на ядре — иначе им станет коммутатор с наименьшим MAC, часто самый старый.'], cmds: ['spanning-tree vlan 10,20 priority 4096', 'spanning-tree vlan 10,20 root primary', 'show spanning-tree vlan 10'],
+        cp: { q: 'Какой коммутатор станет корнем при равных приоритетах?', o: ['С наименьшим MAC-адресом', 'С наибольшим MAC-адресом', 'С наибольшим числом портов', 'С наибольшим uptime'], a: 0, e: 'При равных priority решает MAC.' } },
+      { title: 'Роли портов RSTP, edge и BPDU guard', paras: ['Роли RSTP: root (к корню), designated (от корня на сегмент), alternate (запасной к корню, discarding), backup (запасной на тот же сегмент). Состояния: discarding, learning, forwarding.', 'Порты к конечным устройствам объявляют edge (Cisco PortFast): они сразу переходят в forwarding. BPDU guard выключает edge-порт, если на нём появляется BPDU — защита от подключённого по ошибке коммутатора.'], cmds: ['interface GigabitEthernet1/0/5', 'spanning-tree portfast', 'spanning-tree bpduguard enable', 'show spanning-tree interface GigabitEthernet1/0/5 detail'],
+        cp: { q: 'На порту с PortFast и BPDU guard появился BPDU. Что произойдёт?', o: ['Порт перейдёт в err-disabled', 'Порт станет root-портом', 'Коммутатор станет корнем', 'Ничего'], a: 0, e: 'BPDU guard защищает edge-порты от коммутаторов.' } },
+    ],
+    glossary: [
+      { t: 'Bridge ID', d: 'Приоритет + MAC; наименьший выигрывает выборы корня.' },
+      { t: 'Root-порт', d: 'Порт с наименьшей стоимостью до корня на некорневом коммутаторе.' },
+      { t: 'Designated-порт', d: 'Порт, пересылающий кадры на сегмент от корня.' },
+      { t: 'Alternate-порт', d: 'Запасной путь к корню в состоянии discarding.' },
+      { t: 'Edge / PortFast', d: 'Порт к конечному устройству, сразу в forwarding.' },
+      { t: 'BPDU guard', d: 'Выключает edge-порт при получении BPDU.' },
+    ],
+  },
+  'ip-addressing': {
+    sections: [
+      { title: 'Адрес и маска', paras: ['IPv4-адрес — 32 бита, записанные четырьмя октетами. Маска (или префикс /n) показывает, сколько старших бит — номер сети. В 192.0.2.10/24 сеть — 192.0.2.0, broadcast — 192.0.2.255, хосты — .1….254.', 'Перевод маски: каждый октет из единиц слева — 128, 192, 224, 240, 248, 252, 254, 255. Любой расчёт можно проверить во встроенном IP-калькуляторе (кнопка «IP-калькулятор» вверху).'], cmds: ['ip address 192.0.2.10 255.255.255.0', 'show ip interface brief'],
+        cp: { q: 'Адрес сети для 198.51.100.77/26?', o: ['198.51.100.64', '198.51.100.0', '198.51.100.76', '198.51.100.128'], a: 0, e: 'Блок /26 — 64 адреса: 64…127.' } },
+      { title: 'Специальные диапазоны', paras: ['Частные сети (RFC 1918): 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 — не маршрутизируются в интернете. 100.64.0.0/10 — общий адрес провайдера для CGNAT (RFC 6598). 127.0.0.0/8 — loopback, 169.254.0.0/16 — link-local, 224.0.0.0/4 — multicast.', 'Для документации и примеров зарезервированы 192.0.2.0/24, 198.51.100.0/24 и 203.0.113.0/24 (RFC 5737) — их используют во всех примерах этого курса.'], cmds: ['show ip route connected'],
+        cp: { q: 'Какие сети зарезервированы для документации (RFC 5737)?', o: ['192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24', '10.0.0.0/8 и 172.16.0.0/12', '100.64.0.0/10', '169.254.0.0/16'], a: 0, e: 'Эти три сети безопасно использовать в примерах.' } },
+      { title: 'ARP и шлюз по умолчанию', paras: ['Перед отправкой хост накладывает свою маску на адрес получателя. Если сеть та же — нужен MAC получателя, иначе — MAC шлюза по умолчанию. MAC узнаётся по ARP: запрос рассылается широковещательно, ответ приходит unicast и кэшируется.', 'Неверная маска или шлюз на хосте — частая причина «пингуется только своя сеть». Проверяй ARP-таблицу: нет записи о шлюзе — проблема на L2 или в адресации.'], cmds: ['show arp', 'show ip arp 192.0.2.1', 'ping 192.0.2.1'],
+        cp: { q: 'Хост 192.0.2.10/24 отправляет пакет на 203.0.113.5. Чей MAC он ищет по ARP?', o: ['Шлюза по умолчанию', '203.0.113.5', 'Широковещательный', 'DNS-сервера'], a: 0, e: 'Получатель в чужой сети — кадр уходит на шлюз.' } },
+    ],
+    glossary: [
+      { t: 'Префикс /n', d: 'Число единичных бит маски.' },
+      { t: 'Адрес сети', d: 'Все хостовые биты равны 0.' },
+      { t: 'Broadcast', d: 'Все хостовые биты равны 1.' },
+      { t: 'RFC 1918', d: 'Частные диапазоны 10/8, 172.16/12, 192.168/16.' },
+      { t: 'RFC 5737', d: 'Диапазоны для документации: 192.0.2/24, 198.51.100/24, 203.0.113/24.' },
+      { t: 'ARP', d: 'Протокол получения MAC по IPv4-адресу в своей сети.' },
+    ],
+  },
+  'subnetting': {
+    sections: [
+      { title: 'Размер подсети и шаг', paras: ['В подсети /n всего 2^(32−n) адресов, из них 2^(32−n)−2 доступны хостам (адрес сети и broadcast заняты). /24 — 254 хоста, /26 — 62, /27 — 30, /30 — 2.', 'Шаг (block size) в «интересном» октете = 256 − значение маски в нём. Для /27 (255.255.255.224) шаг 32: подсети .0, .32, .64, … Адрес сети кратен шагу.'], cmds: ['ip address 192.0.2.33 255.255.255.224'],
+        cp: { q: 'Сколько хостов в подсети /27?', o: ['30', '32', '62', '14'], a: 0, e: '2^5 − 2 = 30.' } },
+      { title: 'VLSM и линки точка-точка', paras: ['VLSM — подсети разного размера из одного блока. Выделяй от самой большой к самой маленькой, чтобы не возникло пересечений и дыр: из 192.0.2.0/24 — /25 на 100 хостов, /26 на 50, /27 на 20, остаток — на линки.', 'Линки между маршрутизаторами — /30 (2 хоста) или /31 (RFC 3021: оба адреса — хосты, broadcast нет). Loopback — /32.'], cmds: ['interface GigabitEthernet0/0', 'ip address 198.51.100.0 255.255.255.254'],
+        cp: { q: 'В каком порядке выделять подсети при VLSM?', o: ['От самой большой к самой маленькой', 'От самой маленькой к самой большой', 'В алфавитном порядке VLAN', 'Порядок не важен'], a: 0, e: 'Так блоки выравниваются без пересечений.' } },
+      { title: 'Суммаризация и wildcard', paras: ['Суммаризация объединяет соседние подсети в один префикс, если у них совпадают старшие биты: 192.0.2.0/25 и 192.0.2.128/25 → 192.0.2.0/24. Это уменьшает таблицы маршрутизации и изолирует флапы.', 'Wildcard-маска — инверсия маски (255.255.255.255 минус маска): /24 → 0.0.0.255, /30 → 0.0.0.3. Её используют в ACL и командах network OSPF на Cisco.'], cmds: ['router ospf 1', 'network 192.0.2.0 0.0.0.255 area 0', 'access-list 10 permit 198.51.100.0 0.0.0.3'],
+        cp: { q: 'Wildcard для маски 255.255.255.252?', o: ['0.0.0.3', '0.0.0.252', '0.0.0.4', '255.255.255.3'], a: 0, e: '255 − 252 = 3.' } },
+    ],
+    glossary: [
+      { t: 'Block size', d: 'Шаг подсетей: 256 минус значение маски в октете.' },
+      { t: 'VLSM', d: 'Подсети разной длины из одного адресного блока.' },
+      { t: '/31', d: 'Подсеть из двух адресов для линка точка-точка (RFC 3021).' },
+      { t: 'Суммаризация', d: 'Объединение соседних префиксов в один короче.' },
+      { t: 'Wildcard', d: 'Инверсия маски, используется в ACL и OSPF.' },
+    ],
+  },
+  'static-routing': {
+    sections: [
+      { title: 'Longest match', paras: ['Для каждого пакета маршрутизатор ищет в таблице все маршруты, содержащие адрес назначения, и берёт самый специфичный (самый длинный префикс). Маршрут по умолчанию 0.0.0.0/0 совпадает с любым адресом и выбирается последним.', 'Пример: есть 203.0.113.0/24 и 203.0.113.128/25. Пакет на 203.0.113.200 пойдёт по /25, на 203.0.113.10 — по /24.'], cmds: ['show ip route 203.0.113.200', 'show ip route longer-prefixes'],
+        cp: { q: 'Маршруты 10.0.0.0/8 и 10.1.0.0/16. Куда пойдёт пакет на 10.1.2.3?', o: ['По 10.1.0.0/16', 'По 10.0.0.0/8', 'По маршруту по умолчанию', 'Будет отброшен'], a: 0, e: 'Самый длинный совпадающий префикс.' } },
+      { title: 'Административная дистанция и preference', paras: ['Если один и тот же префикс известен из разных источников, выигрывает меньшая AD (Cisco): connected 0, static 1, eBGP 20, OSPF 110, iBGP 200. В Junos аналог — preference: direct 0, static 5, OSPF internal 10, OSPF external 150, BGP 170.', 'AD не сравнивается между префиксами разной длины: /25 из OSPF всегда победит /24 из static для адресов внутри /25.'], cmds: ['show ip route 198.51.100.0', 'show ip protocols'],
+        cp: { q: 'Один префикс пришёл из OSPF и задан статикой (AD по умолчанию). Что попадёт в таблицу Cisco?', o: ['Статический, AD 1 меньше 110', 'OSPF, у него лучше метрика', 'Оба, балансировка', 'Ни один'], a: 0, e: 'Меньшая AD побеждает.' } },
+      { title: 'Статические и резервные маршруты', paras: ['Статический маршрут: ip route <сеть> <маска> <next-hop|интерфейс> [AD]. На Ethernet указывай next-hop, а не только интерфейс, иначе маршрутизатор будет делать ARP на каждый адрес назначения.', 'Резервный (floating static) маршрут задают с AD больше, чем у основного источника, например 250: он установится, только если основной маршрут пропадёт. В Junos — qualified-next-hop с preference.'], cmds: ['ip route 0.0.0.0 0.0.0.0 198.51.100.1', 'ip route 0.0.0.0 0.0.0.0 203.0.113.1 250', 'show ip route static'],
+        cp: { q: 'Как сделать статический маршрут резервным к маршруту OSPF (AD 110)?', o: ['Задать ему AD больше 110, например 250', 'Задать AD 1', 'Указать интерфейс вместо next-hop', 'Это невозможно'], a: 0, e: 'Floating static включается только при пропаже основного.' } },
+    ],
+    glossary: [
+      { t: 'Longest match', d: 'Выбор маршрута с самым длинным совпадающим префиксом.' },
+      { t: 'AD', d: 'Administrative Distance — доверие к источнику маршрута (Cisco).' },
+      { t: 'Preference', d: 'Аналог AD в Junos (static 5, OSPF 10, BGP 170).' },
+      { t: 'Floating static', d: 'Статический маршрут с повышенной AD как резерв.' },
+      { t: 'Next-hop', d: 'Адрес следующего маршрутизатора на пути.' },
+    ],
+  },
+  'ospf-basics': {
+    sections: [
+      { title: 'Соседство OSPF', paras: ['OSPF отправляет Hello на 224.0.0.5 (по умолчанию каждые 10 с на broadcast и p2p, dead-интервал 40 с). Соседство поднимется, если совпадают: область, подсеть и маска, hello/dead, аутентификация, флаги stub, а на практике — и MTU (иначе зависание в ExStart/Exchange).', 'Состояния: Down → Init → 2-Way → ExStart → Exchange → Loading → Full. Router-ID должен быть уникальным: задаётся вручную или берётся наибольший адрес loopback (затем — активного интерфейса).'], cmds: ['show ip ospf neighbor', 'show ip ospf interface brief', 'debug ip ospf adj'],
+        cp: { q: 'У соседей разные hello-интервалы (10 и 5 с). Что будет?', o: ['Соседство не установится', 'Установится, но медленно', 'Выберется меньший интервал', 'Сосед станет DR'], a: 0, e: 'Hello/dead должны совпадать.' } },
+      { title: 'DR/BDR и типы сетей', paras: ['На broadcast-сегменте (Ethernet) выбираются DR и BDR: остальные (DROTHER) образуют Full только с ними, а между собой остаются в 2-Way — это нормально. Выборы по priority интерфейса, затем по router-id; без вытеснения.', 'На линке между двумя маршрутизаторами задают ip ospf network point-to-point: нет выборов DR, соседство поднимается быстрее, нет LSA type 2.'], cmds: ['interface GigabitEthernet0/1', 'ip ospf network point-to-point', 'ip ospf priority 0'],
+        cp: { q: 'Два DROTHER на одном Ethernet-сегменте в состоянии 2-Way. Это…', o: ['Нормально', 'Ошибка MTU', 'Ошибка аутентификации', 'Разные области'], a: 0, e: 'Full устанавливается только с DR и BDR.' } },
+      { title: 'Области и LSA', paras: ['Все области подключаются к area 0. ABR стоит на границе областей и суммирует их, ASBR вносит внешние маршруты (редистрибуция).', 'Основные LSA: type 1 (router, внутри области), type 2 (network, от DR), type 3 (summary, от ABR между областями), type 5 (external, от ASBR). В таблице маршрутизации Cisco они видны как O, O IA и O E2/E1.'], cmds: ['show ip ospf database', 'show ip route ospf', 'show ip ospf border-routers'],
+        cp: { q: 'Кто генерирует LSA type 3?', o: ['ABR', 'ASBR', 'DR', 'Любой DROTHER'], a: 0, e: 'Summary LSA описывают сети других областей.' } },
+    ],
+    glossary: [
+      { t: 'Router-ID', d: '32-битный уникальный идентификатор маршрутизатора OSPF.' },
+      { t: 'DR/BDR', d: 'Выделенный и резервный маршрутизаторы broadcast-сегмента.' },
+      { t: 'Area 0', d: 'Магистральная область, к которой подключены остальные.' },
+      { t: 'ABR', d: 'Маршрутизатор на границе областей.' },
+      { t: 'ASBR', d: 'Маршрутизатор, вносящий внешние маршруты.' },
+      { t: 'LSDB', d: 'База состояний каналов, одинаковая внутри области.' },
+    ],
+  },
+  'bgp-basics': {
+    sections: [
+      { title: 'Сессии eBGP и iBGP', paras: ['BGP устанавливает TCP-сессию на порт 179 с явно заданным соседом. Состояния: Idle → Connect/Active → OpenSent → OpenConfirm → Established. Долгое Active означает, что TCP не устанавливается.', 'eBGP — между разными AS (обычно на прямом линке, TTL 1). iBGP — внутри AS, обычно между loopback (update-source Loopback0). Маршрут от iBGP-соседа не передаётся другому iBGP-соседу — нужен full mesh или route reflector.'], cmds: ['router bgp 64500', 'neighbor 198.51.100.2 remote-as 64501', 'neighbor 192.0.2.2 remote-as 64500', 'neighbor 192.0.2.2 update-source Loopback0', 'show ip bgp summary'],
+        cp: { q: 'Сосед в remote-as совпадает с локальной AS. Какой это тип сессии?', o: ['iBGP', 'eBGP', 'Confederation', 'Multihop eBGP'], a: 0, e: 'iBGP — внутри одной AS.' } },
+      { title: 'Анонс префиксов и next-hop', paras: ['Команда network на Cisco анонсирует префикс, только если в RIB есть маршрут с точно такой же маской; для агрегата добавляют статический маршрут в Null0. В Junos анонс делают экспортной политикой.', 'eBGP-маршруты передаются iBGP-соседям с исходным next-hop — внешним адресом. Если его нет в IGP, маршрут недействителен; на пограничном маршрутизаторе включают next-hop-self.'], cmds: ['network 203.0.113.0 mask 255.255.255.0', 'ip route 203.0.113.0 255.255.255.0 Null0', 'neighbor 192.0.2.2 next-hop-self', 'show ip bgp 203.0.113.0'],
+        cp: { q: 'network 203.0.113.0 mask 255.255.255.0 настроен, но префикс не анонсируется. Что проверить?', o: ['Есть ли точно такой маршрут /24 в таблице маршрутизации', 'Включён ли STP', 'Совпадает ли hostname', 'Есть ли VLAN 1'], a: 0, e: 'network требует точного совпадения в RIB.' } },
+      { title: 'Выбор лучшего пути', paras: ['Порядок (упрощённо): наибольший weight (только Cisco, локально), наибольший local preference (по умолчанию 100), локально созданный, кратчайший AS-path, наименьший origin (IGP < EGP < incomplete), наименьший MED, eBGP лучше iBGP, ближайший IGP next-hop, затем router-id.', 'Local preference управляет исходящим трафиком всей AS, AS-path prepend и MED — входящим (как соседи выбирают путь к вам).'], cmds: ['show ip bgp 198.51.100.0', 'neighbor 198.51.100.2 route-map RM-LP-200 in'],
+        cp: { q: 'Чем обычно управляют с помощью local preference?', o: ['Выбором выхода из своей AS (исходящий трафик)', 'Входящим трафиком из интернета', 'Таймерами сессии', 'Номером AS'], a: 0, e: 'LP действует внутри AS на исходящий трафик.' } },
+    ],
+    glossary: [
+      { t: 'AS', d: 'Автономная система; частные 2-байтовые номера — 64512–65534, для документации — 64496–64511.' },
+      { t: 'Established', d: 'Рабочее состояние сессии BGP.' },
+      { t: 'iBGP split horizon', d: 'Маршрут от iBGP-соседа не передаётся другим iBGP-соседям.' },
+      { t: 'next-hop-self', d: 'Замена next-hop на свой адрес при анонсе iBGP-соседям.' },
+      { t: 'Local preference', d: 'Атрибут выбора выхода из AS, по умолчанию 100.' },
+      { t: 'AS-path', d: 'Список AS, через которые прошёл маршрут.' },
+    ],
+  },
+  'qos-basics': {
+    sections: [
+      { title: 'Зачем QoS', paras: ['Очереди образуются там, где входящая скорость больше выходной: агрегация, переход LAN → WAN. Без QoS всё обслуживается FIFO, и голос ждёт за большими пакетами резервного копирования.', 'QoS не создаёт полосу: он решает, кого обслужить первым и кого отбросить при перегрузке. Голосу нужны малые задержка (односторонняя до ~150 мс), джиттер и потери; TCP-приложения переносят потери, снижая скорость.'], cmds: ['show interfaces GigabitEthernet0/1 | include drops', 'show policy-map interface GigabitEthernet0/1'],
+        cp: { q: 'Когда QoS действительно что-то меняет?', o: ['При перегрузке интерфейса, когда образуются очереди', 'Всегда, даже без нагрузки', 'Только на access-портах', 'Только при включённом STP'], a: 0, e: 'Без перегрузки очередей нет — нечего приоритизировать.' } },
+      { title: 'Классификация и маркировка', paras: ['Классификация — отнесение трафика к классу (по ACL, интерфейсу, маркировке). Маркировка записывает класс в заголовок, чтобы следующие устройства не классифицировали заново: CoS — 3 бита PCP в теге 802.1Q (0–7), DSCP — 6 бит IP (0–63).', 'Типовые значения DSCP: EF (46) — голос, AF41 (34) — видео, AF31 (26) — важные данные, CS6 (48) — управление сетью, 0 — best effort. AFxy = 8x + 2y, y — вероятность отбрасывания.'], cmds: ['class-map match-any CM-VOICE', 'match dscp ef', 'show class-map'],
+        cp: { q: 'Значение DSCP EF?', o: ['46', '34', '48', '26'], a: 0, e: 'EF (Expedited Forwarding) = 46, RFC 3246.' } },
+      { title: 'Граница доверия', paras: ['Граница доверия (trust boundary) — точка, с которой сеть принимает маркировку как есть. Обычно её ставят на access-порту: доверяют IP-телефону, но не ПК за ним.', 'С недоверенных портов маркировку перезаписывают (re-marking) или классифицируют трафик сами входной политикой. Иначе любой пользователь пометит свой трафик как EF и займёт приоритетную очередь.'], cmds: ['policy-map PM-MARK-IN', 'class CM-VOICE', 'set dscp ef', 'interface GigabitEthernet1/0/10', 'service-policy input PM-MARK-IN'],
+        cp: { q: 'Где обычно ставят границу доверия в кампусе?', o: ['На access-порту (IP-телефон)', 'На маршрутизаторе провайдера', 'На сервере DNS', 'На корневом коммутаторе STP'], a: 0, e: 'Чем ближе к источнику, тем лучше.' } },
+    ],
+    glossary: [
+      { t: 'CoS / PCP', d: '3-битный приоритет в теге 802.1Q.' },
+      { t: 'DSCP', d: '6-битная маркировка в IP-заголовке.' },
+      { t: 'EF', d: 'Expedited Forwarding, DSCP 46 — голос.' },
+      { t: 'AFxy', d: 'Assured Forwarding: класс x, вероятность отбрасывания y.' },
+      { t: 'Trust boundary', d: 'Точка, где сеть начинает доверять маркировке.' },
+      { t: 'MQC', d: 'Modular QoS CLI Cisco: class-map, policy-map, service-policy.' },
+    ],
+  },
+  'qos-queuing': {
+    sections: [
+      { title: 'Очереди: LLQ, CBWFQ, WRED', paras: ['CBWFQ даёт каждому классу гарантированную долю полосы при перегрузке (bandwidth percent). LLQ добавляет строгую приоритетную очередь (priority) для голоса; она ограничена встроенным полисером, чтобы не «задушить» остальные классы.', 'При заполнении очереди хвост отбрасывается (tail drop). WRED начинает случайно отбрасывать TCP-пакеты раньше, сильнее — с большей drop precedence; голос в WRED не помещают.'], cmds: ['policy-map PM-WAN-OUT', 'class CM-VOICE', 'priority percent 20', 'class class-default', 'fair-queue', 'random-detect dscp-based'],
+        cp: { q: 'Почему приоритетная очередь LLQ ограничивается по скорости?', o: ['Чтобы не лишить полосы остальные классы', 'Чтобы снизить задержку голоса', 'Так требует STP', 'Чтобы включить WRED'], a: 0, e: 'Без ограничения strict priority может занять всю полосу.' } },
+      { title: 'Policing и shaping', paras: ['Policer сравнивает трафик с CIR и burst: превышение отбрасывается или перемаркируется, задержки не добавляется. Применяется на входе и выходе, типично — на границе провайдера.', 'Shaper задерживает превышение в буфере и выдаёт трафик ровно со скоростью CIR — только на выходе; платой служит задержка. TCP лучше переносит shaping, чем жёсткие потери от policer.'], cmds: ['police cir 10000000 conform-action transmit exceed-action drop', 'shape average 50000000'],
+        cp: { q: 'Чем shaping отличается от policing?', o: ['Буферизует превышение вместо отбрасывания', 'Работает только на входе', 'Не учитывает CIR', 'Маркирует трафик EF'], a: 0, e: 'Shaper сглаживает поток за счёт задержки.' } },
+      { title: 'Иерархическая политика на WAN', paras: ['Если порт 1 Гбит/с, а провайдер продаёт 50 Мбит/с и полисит на входе, очереди на вашем интерфейсе не образуются — потери происходят у провайдера, где ваш QoS не действует.', 'Решение — иерархическая политика: родитель шейпит до 50 Мбит/с, создавая перегрузку «у себя», а дочерняя политика с LLQ/CBWFQ раскладывает трафик по очередям внутри этой полосы.'], cmds: ['policy-map PM-SHAPE-50M', 'class class-default', 'shape average 50000000', 'service-policy PM-WAN-OUT', 'interface GigabitEthernet0/0', 'service-policy output PM-SHAPE-50M'],
+        cp: { q: 'Провайдер полисит 50 Мбит/с на линке 1 Гбит/с. Что настроить на CE?', o: ['Shaping до 50 Мбит/с с дочерней политикой очередей', 'Только priority для голоса', 'Policing на входе CE', 'Ничего, QoS не поможет'], a: 0, e: 'Шейпер переносит перегрузку туда, где работают ваши очереди.' } },
+    ],
+    glossary: [
+      { t: 'CBWFQ', d: 'Очереди с гарантированной полосой для классов.' },
+      { t: 'LLQ', d: 'Строгая приоритетная очередь внутри CBWFQ.' },
+      { t: 'WRED', d: 'Раннее случайное отбрасывание с учётом маркировки.' },
+      { t: 'Policer', d: 'Отбрасывает или перемаркирует трафик сверх CIR.' },
+      { t: 'Shaper', d: 'Буферизует и сглаживает трафик до CIR (только выход).' },
+      { t: 'CIR', d: 'Committed Information Rate — договорная скорость.' },
+    ],
+  },
+  'dai': {
+    sections: [
+      { title: 'ARP-спуфинг', paras: ['ARP не проверяет отправителя: любой хост может разослать gratuitous ARP «IP шлюза 192.0.2.1 находится на моём MAC». Соседи обновят кэш и станут отправлять трафик атакующему — перехват (MITM) или отказ в обслуживании.', 'Защита на L2 — Dynamic ARP Inspection: коммутатор проверяет ARP-пакеты на недоверенных портах и отбрасывает те, где пара IP–MAC не подтверждена.'], cmds: ['show ip arp', 'show mac address-table interface GigabitEthernet1/0/5'],
+        cp: { q: 'Что даёт атакующему успешный ARP-спуфинг шлюза?', o: ['Трафик соседей идёт через него (MITM)', 'Он получает IP по DHCP быстрее', 'Он становится корнем STP', 'Ничего'], a: 0, e: 'Подменённая ARP-запись перенаправляет трафик.' } },
+      { title: 'Как работает DAI', paras: ['DAI включается для VLAN. На untrusted-портах каждый ARP сверяется с базой привязок DHCP snooping (MAC–IP–VLAN–порт) или с ARP ACL для статически адресованных устройств; несовпадение отбрасывается и пишется в журнал.', 'Поэтому DAI работает в паре с DHCP snooping. Порты к коммутаторам распределения и маршрутизаторам делают trusted. На Cisco untrusted-порты ограничены 15 ARP-пакетами в секунду; превышение переводит порт в err-disabled.'], cmds: ['ip dhcp snooping vlan 10', 'ip arp inspection vlan 10', 'interface GigabitEthernet1/0/48', 'ip arp inspection trust'],
+        cp: { q: 'С какой базой DAI сверяет ARP динамических клиентов?', o: ['С базой привязок DHCP snooping', 'С таблицей маршрутизации', 'С базой VLAN', 'С таблицей STP'], a: 0, e: 'Привязки создаёт DHCP snooping.' } },
+      { title: 'Статические адреса и диагностика', paras: ['Устройства со статическими IP (принтеры, серверы) не попадают в базу snooping — их ARP будет отброшен. Для них создают ARP ACL и применяют фильтром для VLAN (Cisco) или статическую привязку (Junos).', 'Диагностика: статистика отброшенных ARP по VLAN, журнал (%SW_DAI-4-DHCP_SNOOPING_DENY), список err-disabled портов.'], cmds: ['arp access-list ARP-STATIC', 'permit ip host 192.0.2.50 mac host 0050.5600.0050', 'ip arp inspection filter ARP-STATIC vlan 10', 'show ip arp inspection statistics vlan 10', 'show interfaces status err-disabled'],
+        cp: { q: 'Принтер со статическим IP перестал работать после включения DAI. Что сделать?', o: ['Добавить ARP ACL (статическую привязку) для его IP и MAC', 'Выключить DHCP snooping', 'Сделать все порты trusted', 'Поменять VLAN принтера на 1'], a: 0, e: 'Статических адресов нет в базе snooping.' } },
+    ],
+    glossary: [
+      { t: 'ARP-спуфинг', d: 'Подмена соответствия IP–MAC поддельным ARP.' },
+      { t: 'DAI', d: 'Dynamic ARP Inspection — проверка ARP на недоверенных портах.' },
+      { t: 'Untrusted-порт', d: 'Порт, на котором ARP проверяется (по умолчанию).' },
+      { t: 'ARP ACL', d: 'Список разрешённых пар IP–MAC для статических адресов.' },
+      { t: 'err-disabled', d: 'Порт выключен механизмом защиты.' },
+    ],
+  },
+  'mpls-overview': {
+    sections: [
+      { title: 'Зачем MPLS и как устроена метка', paras: ['MPLS пересылает пакеты по меткам: входной LER (PE) навешивает метку, транзитные LSR (P) меняют её (swap) по LFIB, на выходе метка снимается (pop). Это отделяет транспорт от сервисов: L3VPN, L2VPN, Traffic Engineering.', 'Заголовок MPLS — 32 бита: метка 20 бит, TC 3 бита (QoS), S 1 бит (дно стека), TTL 8 бит. Метки 0–15 зарезервированы: 0 — explicit-null, 3 — implicit-null (сигнал PHP — снять метку на предпоследнем узле).'], cmds: ['show mpls forwarding-table', 'show mpls interfaces'],
+        cp: { q: 'Сколько бит занимает значение метки MPLS?', o: ['20', '32', '8', '16'], a: 0, e: 'Весь заголовок — 32 бита, метка — 20.' } },
+      { title: 'Кто раздаёт метки', paras: ['Транспортные метки к loopback PE раздают LDP (по маршрутам IGP), RSVP-TE (явные пути с резервированием полосы) или Segment Routing (метки-SID распространяет сам IGP, отдельный протокол не нужен).', 'Сервисные метки VPN раздаёт MP-BGP (VPNv4/VPNv6) между PE. Пакет клиента L3VPN несёт два уровня: внешняя транспортная и внутренняя VPN-метка.'], cmds: ['show mpls ldp neighbor', 'show bgp vpnv4 unicast all summary'],
+        cp: { q: 'Какой протокол раздаёт VPN-метки в L3VPN?', o: ['MP-BGP', 'LDP', 'OSPF', 'STP'], a: 0, e: 'VPN-метка привязана к VPNv4-маршруту в MP-BGP.' } },
+      { title: 'Роли узлов и выбор технологии', paras: ['CE — оборудование клиента, PE — граница провайдера с VRF клиентов, P — ядро, которое видит только транспортные метки и ничего не знает о VPN-маршрутах. Это делает ядро простым и масштабируемым.', 'LDP прост и распространён, но зависит от IGP и не умеет TE. RSVP-TE даёт явные пути и резервирование ценой состояния на каждом узле. SR убирает LDP, даёт TI-LFA и SR-TE без состояния в ядре. Подробности — в уроках MPLS/LDP, SR-MPLS и RSVP-TE.'], cmds: ['show ip vrf', 'show mpls forwarding-table 192.0.2.2 32'],
+        cp: { q: 'Знает ли P-маршрутизатор VPN-маршруты клиентов?', o: ['Нет, только транспортные метки', 'Да, все VRF', 'Только маршрут по умолчанию клиента', 'Только при включённом LDP'], a: 0, e: 'VRF есть только на PE.' } },
+    ],
+    glossary: [
+      { t: 'LSR / P', d: 'Транзитный маршрутизатор с коммутацией меток.' },
+      { t: 'LER / PE', d: 'Пограничный маршрутизатор: навешивает и снимает метки, держит VRF.' },
+      { t: 'LFIB', d: 'Таблица пересылки по меткам.' },
+      { t: 'PHP', d: 'Penultimate Hop Popping — снятие метки на предпоследнем узле.' },
+      { t: 'VRF', d: 'Отдельная таблица маршрутизации клиента на PE.' },
+      { t: 'SID', d: 'Segment ID — метка сегмента в Segment Routing.' },
+    ],
+  },
+};
+Object.assign(LECTURES, LECTURES_NEW);
+
+// ---------- config examples per lesson (Cisco IOS/IOS-XE + Juniper Junos set-style) ----------
+// Placeholders only: 192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, AS 64500-64511.
+// Shown as plain text in <pre> blocks (textContent); options can differ by platform/release.
+const SNIPPETS = {
+  'ethernet-basics': {
+    cisco: ['! Check MAC learning and interface errors', 'show mac address-table dynamic vlan 10', 'show interfaces counters errors', 'interface GigabitEthernet1/0/1', ' speed 1000', ' duplex full', '! Aging time (default 300 s)', 'mac address-table aging-time 300'],
+    juniper: ['# EX (ELS): MAC table and aging', 'run show ethernet-switching table vlan-name V10', 'run show interfaces ge-0/0/1 extensive | match error', 'set protocols l2-learning global-mac-table-aging-time 300'],
+  },
+  'vlan-svi': {
+    cisco: ['vlan 10', ' name ISP-HANDOFF', 'interface Vlan10', ' ip address 198.51.100.1 255.255.255.252', ' no shutdown', 'show vlan brief', 'show ip interface brief'],
+    juniper: ['# EX (ELS): VLAN with an IRB L3 interface', 'set vlans V10 vlan-id 10', 'set vlans V10 l3-interface irb.10', 'set interfaces irb unit 10 family inet address 198.51.100.1/30', 'run show vlans V10', 'run show interfaces irb.10 terse'],
+  },
+  'trunks': {
+    cisco: ['interface GigabitEthernet1/0/48', ' switchport mode trunk', ' switchport trunk native vlan 999', ' switchport trunk allowed vlan 10,20,30', '! Add a VLAN without overwriting the list', ' switchport trunk allowed vlan add 40', 'show interfaces trunk'],
+    juniper: ['# EX (ELS): 802.1Q trunk', 'set interfaces ge-0/0/47 unit 0 family ethernet-switching interface-mode trunk', 'set interfaces ge-0/0/47 unit 0 family ethernet-switching vlan members [ V10 V20 V30 ]', 'set interfaces ge-0/0/47 native-vlan-id 999', 'run show ethernet-switching interface ge-0/0/47'],
+  },
+  'stp-basics': {
+    cisco: ['spanning-tree mode rapid-pvst', 'spanning-tree vlan 10,20 priority 4096', 'interface GigabitEthernet1/0/5', ' spanning-tree portfast', ' spanning-tree bpduguard enable', 'show spanning-tree vlan 10'],
+    juniper: ['# RSTP: bridge priority is set in multiples of 4096', 'set protocols rstp bridge-priority 4k', 'set protocols rstp interface ge-0/0/5 edge', 'set protocols rstp bpdu-block-on-edge', 'run show spanning-tree bridge', 'run show spanning-tree interface'],
+  },
+  'stp-root-guard': {
+    cisco: ['interface GigabitEthernet1/0/24', ' spanning-tree guard root', 'show spanning-tree inconsistentports', 'show spanning-tree vlan 30'],
+    juniper: ['# Root protection: the port never becomes a root port', 'set protocols rstp interface ge-0/0/24 no-root-port', 'run show spanning-tree interface ge-0/0/24 detail'],
+  },
+  'ip-addressing': {
+    cisco: ['interface GigabitEthernet0/0', ' ip address 192.0.2.1 255.255.255.0', ' no shutdown', 'show ip interface brief', 'show arp'],
+    juniper: ['set interfaces ge-0/0/0 unit 0 family inet address 192.0.2.1/24', 'run show interfaces terse ge-0/0/0', 'run show arp no-resolve'],
+  },
+  'subnetting': {
+    cisco: ['! /27 for users, /31 for a point-to-point link', 'interface GigabitEthernet0/1', ' ip address 192.0.2.33 255.255.255.224', 'interface GigabitEthernet0/2', ' ip address 198.51.100.0 255.255.255.254', 'router ospf 1', ' network 192.0.2.32 0.0.0.31 area 0'],
+    juniper: ['set interfaces ge-0/0/1 unit 0 family inet address 192.0.2.33/27', 'set interfaces ge-0/0/2 unit 0 family inet address 198.51.100.0/31', 'set protocols ospf area 0.0.0.0 interface ge-0/0/1.0'],
+  },
+  'static-routing': {
+    cisco: ['ip route 0.0.0.0 0.0.0.0 198.51.100.1', '! Floating static: backup with AD 250', 'ip route 0.0.0.0 0.0.0.0 203.0.113.1 250', 'ip route 192.0.2.128 255.255.255.128 198.51.100.1', 'show ip route static'],
+    juniper: ['set routing-options static route 0.0.0.0/0 next-hop 198.51.100.1', '# Backup next hop with a worse preference (default static is 5)', 'set routing-options static route 0.0.0.0/0 qualified-next-hop 203.0.113.1 preference 250', 'run show route 0.0.0.0/0 exact'],
+  },
+  'ospf-basics': {
+    cisco: ['router ospf 1', ' router-id 192.0.2.1', ' passive-interface Loopback0', ' network 192.0.2.1 0.0.0.0 area 0', ' network 198.51.100.0 0.0.0.3 area 0', 'interface GigabitEthernet0/1', ' ip ospf network point-to-point', 'show ip ospf neighbor'],
+    juniper: ['set routing-options router-id 192.0.2.1', 'set protocols ospf area 0.0.0.0 interface lo0.0 passive', 'set protocols ospf area 0.0.0.0 interface ge-0/0/1.0 interface-type p2p', 'run show ospf neighbor', 'run show ospf database'],
+  },
+  'igp-metrics': {
+    cisco: ['router ospf 1', ' auto-cost reference-bandwidth 100000', 'interface TenGigabitEthernet0/1', ' ip ospf cost 10', 'show ip ospf interface brief'],
+    juniper: ['set protocols ospf reference-bandwidth 100g', 'set protocols ospf area 0.0.0.0 interface xe-0/0/1.0 metric 10', 'run show ospf interface detail'],
+  },
+  'ospf-mtu': {
+    cisco: ['interface TenGigabitEthernet0/1', ' mtu 9216', ' ip mtu 9000', 'show ip ospf neighbor', 'show interfaces TenGigabitEthernet0/1 | include MTU'],
+    juniper: ['# Junos physical MTU includes the L2 header; family inet mtu is the IP MTU', 'set interfaces xe-0/0/1 mtu 9216', 'set interfaces xe-0/0/1 unit 0 family inet mtu 9000', 'run show ospf neighbor'],
+  },
+  'bgp-basics': {
+    cisco: ['router bgp 64500', ' bgp router-id 192.0.2.1', ' neighbor 198.51.100.2 remote-as 64501', ' neighbor 192.0.2.2 remote-as 64500', ' neighbor 192.0.2.2 update-source Loopback0', ' neighbor 192.0.2.2 next-hop-self', ' network 203.0.113.0 mask 255.255.255.0', 'ip route 203.0.113.0 255.255.255.0 Null0', 'show ip bgp summary'],
+    juniper: ['set routing-options autonomous-system 64500', 'set routing-options static route 203.0.113.0/24 discard', 'set policy-options policy-statement EXPORT-AGG term 1 from protocol static', 'set policy-options policy-statement EXPORT-AGG term 1 from route-filter 203.0.113.0/24 exact', 'set policy-options policy-statement EXPORT-AGG term 1 then accept', 'set policy-options policy-statement EXPORT-AGG term 2 then reject', 'set policy-options policy-statement NHS then next-hop self', 'set protocols bgp group EXT type external peer-as 64501 neighbor 198.51.100.2 export EXPORT-AGG', 'set protocols bgp group IBGP type internal local-address 192.0.2.1 neighbor 192.0.2.2 export NHS', 'run show bgp summary'],
+  },
+  'bgp-prefix-limit': {
+    cisco: ['router bgp 64500', ' neighbor 198.51.100.2 maximum-prefix 500 80', 'end', 'clear ip bgp 198.51.100.2', 'show ip bgp summary'],
+    juniper: ['# Tear the session down above 500 prefixes, warn at 80 %, retry after 30 min', 'set protocols bgp group EXT neighbor 198.51.100.2 family inet unicast prefix-limit maximum 500', 'set protocols bgp group EXT neighbor 198.51.100.2 family inet unicast prefix-limit teardown 80 idle-timeout 30', 'run show bgp neighbor 198.51.100.2'],
+  },
+  'bgp-rr': {
+    cisco: ['router bgp 64500', ' bgp cluster-id 192.0.2.1', ' neighbor 192.0.2.12 remote-as 64500', ' neighbor 192.0.2.12 update-source Loopback0', ' neighbor 192.0.2.12 route-reflector-client', 'show ip bgp neighbors 192.0.2.12 | include Reflector'],
+    juniper: ['# A group with "cluster" makes its neighbors route-reflector clients', 'set protocols bgp group RR-CLIENTS type internal', 'set protocols bgp group RR-CLIENTS local-address 192.0.2.1', 'set protocols bgp group RR-CLIENTS cluster 192.0.2.1', 'set protocols bgp group RR-CLIENTS neighbor 192.0.2.12', 'run show bgp group RR-CLIENTS'],
+  },
+  'bgp-aspath-filter': {
+    cisco: ['ip as-path access-list 10 permit ^64511$', 'router bgp 64500', ' neighbor 198.51.100.6 filter-list 10 in', 'end', 'clear ip bgp 198.51.100.6 soft in', 'show ip bgp filter-list 10'],
+    juniper: ['# Junos AS-path regex is anchored and works on whole AS numbers', 'set policy-options as-path ONLY-64511 "64511"', 'set policy-options policy-statement IMPORT-64511 term 1 from as-path ONLY-64511', 'set policy-options policy-statement IMPORT-64511 term 1 then accept', 'set policy-options policy-statement IMPORT-64511 term 2 then reject', 'set protocols bgp group EXT neighbor 198.51.100.6 import IMPORT-64511', 'run show route receive-protocol bgp 198.51.100.6'],
+  },
+  'hsrp-tracking': {
+    cisco: ['track 1 interface GigabitEthernet1/0/1 line-protocol', 'interface Vlan20', ' standby 20 ip 192.0.2.1', ' standby 20 priority 120', ' standby 20 preempt', ' standby 20 track 1 decrement 30', 'show standby brief'],
+    juniper: ['# Junos has no HSRP; VRRP with interface tracking is the equivalent', 'set interfaces irb unit 20 family inet address 192.0.2.2/24 vrrp-group 20 virtual-address 192.0.2.1', 'set interfaces irb unit 20 family inet address 192.0.2.2/24 vrrp-group 20 priority 120', 'set interfaces irb unit 20 family inet address 192.0.2.2/24 vrrp-group 20 preempt', 'set interfaces irb unit 20 family inet address 192.0.2.2/24 vrrp-group 20 track interface ge-0/0/0 priority-cost 30', 'run show vrrp brief'],
+  },
+  'qos-basics': {
+    cisco: ['ip access-list extended ACL-VOICE', ' permit udp any any range 16384 32767', 'class-map match-any CM-VOICE', ' match access-group name ACL-VOICE', 'policy-map PM-MARK-IN', ' class CM-VOICE', '  set dscp ef', ' class class-default', '  set dscp default', 'interface GigabitEthernet1/0/10', ' service-policy input PM-MARK-IN'],
+    juniper: ['# BA classifier: map DSCP EF to the voice forwarding class (queue 5)', 'set class-of-service forwarding-classes class voice queue-num 5', 'set class-of-service classifiers dscp CL-DSCP import default', 'set class-of-service classifiers dscp CL-DSCP forwarding-class voice loss-priority low code-points ef', 'set class-of-service interfaces ge-0/0/10 unit 0 classifiers dscp CL-DSCP', 'run show class-of-service interface ge-0/0/10'],
+  },
+  'qos-queuing': {
+    cisco: ['policy-map PM-WAN-OUT', ' class CM-VOICE', '  priority percent 20', ' class class-default', '  fair-queue', 'policy-map PM-SHAPE-50M', ' class class-default', '  shape average 50000000', '  service-policy PM-WAN-OUT', 'interface GigabitEthernet0/0', ' service-policy output PM-SHAPE-50M', 'policy-map PM-POLICE-10M', ' class class-default', '  police cir 10000000 conform-action transmit exceed-action drop'],
+    juniper: ['# Schedulers + shaping (supported options vary by platform)', 'set class-of-service schedulers S-VOICE transmit-rate percent 20', 'set class-of-service schedulers S-VOICE priority strict-high', 'set class-of-service schedulers S-BE transmit-rate remainder', 'set class-of-service scheduler-maps SM-WAN forwarding-class voice scheduler S-VOICE', 'set class-of-service scheduler-maps SM-WAN forwarding-class best-effort scheduler S-BE', 'set class-of-service interfaces ge-0/0/1 scheduler-map SM-WAN', 'set class-of-service interfaces ge-0/0/1 shaping-rate 50m', '# Policer applied on input', 'set firewall policer P-10M if-exceeding bandwidth-limit 10m burst-size-limit 125k', 'set firewall policer P-10M then discard', 'set interfaces ge-0/0/2 unit 0 family inet policer input P-10M'],
+  },
+  'port-security': {
+    cisco: ['interface GigabitEthernet1/0/12', ' switchport mode access', ' switchport port-security', ' switchport port-security maximum 2', ' switchport port-security violation restrict', 'show port-security interface GigabitEthernet1/0/12'],
+    juniper: ['# EX (ELS): limit learned MAC addresses on an access port', 'set switch-options interface ge-0/0/12 interface-mac-limit 2 packet-action drop', 'run show ethernet-switching table interface ge-0/0/12'],
+  },
+  'dhcp-snooping': {
+    cisco: ['ip dhcp snooping', 'ip dhcp snooping vlan 30', 'interface GigabitEthernet1/0/48', ' ip dhcp snooping trust', 'show ip dhcp snooping', 'show ip dhcp snooping binding'],
+    juniper: ['# EX (ELS): DHCP snooping per VLAN, uplink trusted', 'set vlans V30 forwarding-options dhcp-security', 'set vlans V30 forwarding-options dhcp-security group UPLINK overrides trusted', 'set vlans V30 forwarding-options dhcp-security group UPLINK interface ge-0/0/47.0', 'run show dhcp-security binding'],
+  },
+  'dai': {
+    cisco: ['ip dhcp snooping vlan 10', 'ip arp inspection vlan 10', 'interface GigabitEthernet1/0/48', ' ip arp inspection trust', 'arp access-list ARP-STATIC', ' permit ip host 192.0.2.50 mac host 0050.5600.0050', 'ip arp inspection filter ARP-STATIC vlan 10', 'show ip arp inspection statistics vlan 10'],
+    juniper: ['# EX (ELS): DAI relies on the DHCP snooping bindings', 'set vlans V10 forwarding-options dhcp-security arp-inspection', 'set vlans V10 forwarding-options dhcp-security group UPLINK overrides trusted', 'set vlans V10 forwarding-options dhcp-security group UPLINK interface ge-0/0/47.0', '# Static binding for a host with a fixed address', 'set vlans V10 forwarding-options dhcp-security group STATIC interface ge-0/0/5.0 static-ip 192.0.2.50 mac 00:50:56:00:00:50', 'run show dhcp-security arp inspection statistics'],
+  },
+  'mpls-overview': {
+    cisco: ['mpls label protocol ldp', 'mpls ldp router-id Loopback0 force', 'interface TenGigabitEthernet0/1', ' mpls ip', 'show mpls forwarding-table'],
+    juniper: ['set interfaces xe-0/0/1 unit 0 family mpls', 'set protocols mpls interface xe-0/0/1.0', 'set protocols ldp interface xe-0/0/1.0', 'run show route table mpls.0'],
+  },
+  'mpls-ldp': {
+    cisco: ['router ospf 1', ' mpls ldp autoconfig', 'interface TenGigabitEthernet0/2', ' mpls ip', 'show mpls ldp neighbor', 'show mpls forwarding-table 192.0.2.2 32', 'ping mpls ipv4 192.0.2.2/32'],
+    juniper: ['set protocols ldp interface xe-0/0/2.0', 'set protocols mpls interface xe-0/0/2.0', 'set interfaces xe-0/0/2 unit 0 family mpls', 'run show ldp neighbor', 'run show route table inet.3'],
+  },
+  'sr-mpls': {
+    cisco: ['! IOS-XE: SRGB and a prefix SID for the loopback', 'segment-routing mpls', ' global-block 16000 23999', ' connected-prefix-sid-map', '  address-family ipv4', '   192.0.2.1/32 index 1 range 1', 'router ospf 1', ' segment-routing mpls', 'show segment-routing mpls connected-prefix-sid-map ipv4'],
+    juniper: ['set protocols ospf source-packet-routing srgb start-label 16000 index-range 8000', 'set protocols ospf source-packet-routing node-segment ipv4-index 1', 'run show ospf overview'],
+  },
+  'rsvp-te': {
+    cisco: ['mpls traffic-eng tunnels', 'interface TenGigabitEthernet0/1', ' mpls traffic-eng tunnels', ' ip rsvp bandwidth 5000000', 'router ospf 1', ' mpls traffic-eng router-id Loopback0', ' mpls traffic-eng area 0', 'interface Tunnel10', ' ip unnumbered Loopback0', ' tunnel mode mpls traffic-eng', ' tunnel destination 192.0.2.2', ' tunnel mpls traffic-eng bandwidth 2000000', ' tunnel mpls traffic-eng path-option 1 dynamic', 'show mpls traffic-eng tunnels brief'],
+    juniper: ['set protocols ospf traffic-engineering', 'set protocols rsvp interface xe-0/0/1.0 bandwidth 5g', 'set protocols mpls interface xe-0/0/1.0', 'set protocols mpls label-switched-path TO-PE2 to 192.0.2.2', 'set protocols mpls label-switched-path TO-PE2 bandwidth 2g', 'run show mpls lsp'],
+  },
+};
+// Curriculum: modules in recommended order (NetAcad-like path from L2 to L3 and services)
+const MODULES = [
+  { id: 'm-eth', title: 'Ethernet и основы L2', lessons: ['ethernet-basics'] },
+  { id: 'm-vlan', title: 'VLAN и trunking', lessons: ['vlan-svi', 'trunks'] },
+  { id: 'm-stp', title: 'STP', lessons: ['stp-basics', 'stp-root-guard'] },
+  { id: 'm-ip', title: 'IP-адресация и маски', lessons: ['ip-addressing', 'subnetting'] },
+  { id: 'm-route', title: 'Маршрутизация', lessons: ['static-routing'] },
+  { id: 'm-ospf', title: 'OSPF', lessons: ['ospf-basics', 'igp-metrics', 'ospf-mtu'] },
+  { id: 'm-bgp', title: 'Основы BGP', lessons: ['bgp-basics', 'bgp-prefix-limit', 'bgp-rr', 'bgp-aspath-filter'] },
+  { id: 'm-fhrp', title: 'Резервирование шлюза (FHRP)', lessons: ['hsrp-tracking'] },
+  { id: 'm-qos', title: 'QoS', lessons: ['qos-basics', 'qos-queuing'] },
+  { id: 'm-sec', title: 'Безопасность портов', lessons: ['port-security', 'dhcp-snooping', 'dai'] },
+  { id: 'm-mpls', title: 'MPLS и SR (обзор)', lessons: ['mpls-overview', 'mpls-ldp', 'sr-mpls', 'rsvp-te'] },
+];
+const LESSON_ORDER = MODULES.reduce((a, m) => a.concat(m.lessons), []);   // all lessons, curriculum order
+function moduleOf(tid) { return MODULES.find(m => m.lessons.indexOf(tid) >= 0); }
+function lessonNo(tid) { return LESSON_ORDER.indexOf(tid) + 1; }
+
 // Checkpoint options get the same deterministic shuffle as the quiz (seed prefix 'cp:')
 function shuffleCheckpoints() {
   Object.keys(LECTURES).forEach(tid => LECTURES[tid].sections.forEach((sec, si) => {
@@ -2911,53 +3399,59 @@ const FIX = {
   },
 };
 
-// ---------- persistent progress (localStorage, schema v2) ----------
-// One namespaced key (kept as 'netdrill.v1' so old saves are found), JSON. Schema v2:
-//   { v: 2,
-//     topics: { <topicId>: { lecture: true | false,                       // lecture checkpoints done
-//                            quiz: 'passed' | 'not' | 'retake' } },        // 14 entries
-//     scenes: { <sceneId>: { status: 'new' | 'progress' | 'blocked' | 'passed', topic?: <topicId> } } }
-//   'blocked' carries the topic that must be redone (lecture checkpoints + quiz).
+// ---------- persistent progress (localStorage, schema v3) ----------
+// One namespaced key (kept as 'netdrill.v1' so old saves are found), JSON. Schema v3:
+//   { v: 3,
+//     topics: { <lessonId>: { lecture: true | false,                      // lecture checkpoints done
+//                             quiz: 'passed' | 'not' | 'retake' } },       // all LESSON_ORDER lessons (25)
+//     scenes: { <sceneId>: { status: 'new' | 'progress' | 'blocked' | 'passed', topic?: <lessonId> } } }
+//   Same shape as v2, but topics now cover every curriculum lesson (the 14 scene topics + new lessons).
+//   'blocked' carries the lesson that must be redone (lecture checkpoints + quiz).
 //   quiz 'passed' implies lecture true (normalized on load).
-// MIGRATION v1 -> v2 (v1: topics: { <topicId>: 'passed' | 'not' | 'retake' }, same scenes):
-//   'passed' -> { lecture: true,  quiz: 'passed' }   (a passed v1 topic counts as lecture + quiz done)
+// MIGRATION v2 -> v3: the 14 scene topics are copied as they are; the new lessons start not done
+//   ({ lecture: false, quiz: 'not' }). Practice is therefore locked again until the new quizzes are
+//   passed; the menu explains this (migratedFrom > 0).
+// MIGRATION v1 -> v3 (v1: topics: { <topicId>: 'passed' | 'not' | 'retake' }):
+//   'passed' -> { lecture: true,  quiz: 'passed' }
 //   'not'    -> { lecture: false, quiz: 'not' }
-//   'retake' -> { lecture: false, quiz: 'retake' }   (v2 retake means: redo the lecture, then the quiz)
-//   scenes are copied with the same validation; the migrated object is written back as v2 at once.
+//   'retake' -> { lecture: false, quiz: 'retake' }
+//   Scenes are copied with the same validation in both migrations; the result is written back as v3.
 // Any other version, malformed JSON or bad fields fall back to defaults field by field.
 // Access is wrapped in try/catch: on file:// or in private mode localStorage may be missing or throw,
 // then progress lives in memory for this page only. The running incident itself (scene state,
 // terminal, score) and the position inside a lecture are kept in memory only.
 const STORE_KEY = 'netdrill.v1';
-const STORE_VERSION = 2;
+const STORE_VERSION = 3;
 const TOPIC_ST = ['passed', 'not', 'retake'];
 const SCENE_ST = ['new', 'progress', 'blocked', 'passed'];
 function defaultProgress() {
   const p = { v: STORE_VERSION, topics: {}, scenes: {} };
-  TOPIC_ORDER.forEach(t => { p.topics[t] = { lecture: false, quiz: 'not' }; });
+  LESSON_ORDER.forEach(t => { p.topics[t] = { lecture: false, quiz: 'not' }; });
   SCENES.forEach(sc => { p.scenes[sc.id] = { status: 'new' }; });
   return p;
 }
 const V1_TOPIC = { passed: { lecture: true, quiz: 'passed' }, not: { lecture: false, quiz: 'not' }, retake: { lecture: false, quiz: 'retake' } };
-let migratedFrom = 0;   // 1 when the last load migrated a v1 save
+let migratedFrom = 0;   // 1 or 2 when the last load migrated an older save
 // Validate the parsed object field by field; anything unexpected is replaced with the default
 function sanitizeProgress(raw) {
   const p = defaultProgress();
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || (raw.v !== 1 && raw.v !== 2)) return p;
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw) || [1, 2, 3].indexOf(raw.v) < 0) return p;
   const tp = raw.topics, sp = raw.scenes;
-  if (tp && typeof tp === 'object' && !Array.isArray(tp)) TOPIC_ORDER.forEach(t => {
+  if (tp && typeof tp === 'object' && !Array.isArray(tp)) LESSON_ORDER.forEach(t => {
+    if (!Object.prototype.hasOwnProperty.call(tp, t)) return;
     const r = tp[t];
-    if (raw.v === 1) { if (V1_TOPIC[r]) p.topics[t] = { lecture: V1_TOPIC[r].lecture, quiz: V1_TOPIC[r].quiz }; return; }
+    if (raw.v === 1) { if (typeof r === 'string' && V1_TOPIC[r]) p.topics[t] = { lecture: V1_TOPIC[r].lecture, quiz: V1_TOPIC[r].quiz }; return; }
     if (!r || typeof r !== 'object') return;
     const quiz = TOPIC_ST.indexOf(r.quiz) >= 0 ? r.quiz : 'not';
     p.topics[t] = { lecture: quiz === 'passed' ? true : r.lecture === true, quiz };
   });
   if (sp && typeof sp === 'object' && !Array.isArray(sp)) SCENES.forEach(sc => {
+    if (!Object.prototype.hasOwnProperty.call(sp, sc.id)) return;
     const r = sp[sc.id];
     if (!r || typeof r !== 'object' || SCENE_ST.indexOf(r.status) < 0) return;
     if (r.status === 'blocked') {
-      // blocked needs a valid topic that still has to be redone, otherwise it is just in progress
-      p.scenes[sc.id] = (TOPICS[r.topic] && p.topics[r.topic].quiz !== 'passed') ? { status: 'blocked', topic: r.topic } : { status: 'progress' };
+      // blocked needs a valid lesson that still has to be redone, otherwise it is just in progress
+      p.scenes[sc.id] = (typeof r.topic === 'string' && p.topics[r.topic] && p.topics[r.topic].quiz !== 'passed') ? { status: 'blocked', topic: r.topic } : { status: 'progress' };
     } else p.scenes[sc.id] = { status: r.status };
   });
   return p;
@@ -2981,7 +3475,7 @@ function loadProgress() {
   let raw;
   try { raw = JSON.parse(text); } catch (e) { return defaultProgress(); }
   const p = sanitizeProgress(raw);
-  if (raw && raw.v === 1) { migratedFrom = 1; storageSet(JSON.stringify(p)); }   // write back as v2
+  if (raw && (raw.v === 1 || raw.v === 2)) { migratedFrom = raw.v; storageSet(JSON.stringify(p)); }   // write back as v3
   return p;
 }
 let prog = loadProgress();
@@ -3003,14 +3497,16 @@ function lectureDone(t) { return prog.topics[t].lecture === true; }
 function quizPassed(t) { return prog.topics[t].quiz === 'passed'; }
 function topicDetail(t) { return (lectureDone(t) ? 'лекция пройдена' : 'лекция не пройдена') + ' · ' + QUIZ_LABEL[prog.topics[t].quiz]; }
 function setSceneStatus(id, status, topic) { prog.scenes[id] = topic ? { status, topic } : { status }; saveProgress(); }
-function theoryCount() { return TOPIC_ORDER.filter(quizPassed).length; }
-function lectureCount() { return TOPIC_ORDER.filter(lectureDone).length; }
-// Per-scene gate: a scene opens when the quizzes of all ITS topics (SCENE_TOPICS) are passed
-function missingTopics(id) { return SCENE_TOPICS[id].filter(t => !quizPassed(t)); }
-function sceneUnlocked(id) { return missingTopics(id).length === 0; }
-function openSceneCount() { return SCENES.filter(sc => sceneUnlocked(sc.id)).length; }
-function practiceUnlocked() { return theoryCount() === TOPIC_ORDER.length; }   // all 14 passed (info only)
-function nextOpenTopic() { return TOPIC_ORDER.find(t => prog.topics[t].quiz === 'retake') || TOPIC_ORDER.find(t => !quizPassed(t)) || null; }
+function theoryCount() { return LESSON_ORDER.filter(quizPassed).length; }   // passed quizzes over ALL lessons
+function lectureCount() { return LESSON_ORDER.filter(lectureDone).length; }
+// Practice gate (v0.6): practice (all scenes) opens only when the quizzes of ALL lessons are passed.
+function practiceUnlocked() { return theoryCount() === LESSON_ORDER.length; }
+function missingTopics(id) { return LESSON_ORDER.filter(t => !quizPassed(t)); }   // same list for every scene
+function sceneUnlocked(id) { return practiceUnlocked(); }
+function openSceneCount() { return practiceUnlocked() ? SCENES.length : 0; }
+function gateText() { return 'нужно сдать все квизы теории: ' + theoryCount() + '/' + LESSON_ORDER.length; }
+// next lesson to study: a lesson to retake first, then the first unpassed one in curriculum order
+function nextOpenTopic() { return LESSON_ORDER.find(t => prog.topics[t].quiz === 'retake') || LESSON_ORDER.find(t => !quizPassed(t)) || null; }
 function topicTitles(list) { return list.map(t => '«' + TOPICS[t].title + '»').join(', '); }
 
 // ---------- fail streak ----------
@@ -3032,14 +3528,15 @@ function topicTitles(list) { return list.map(t => '«' + TOPICS[t].title + '»')
 //   * After FAIL_LIMIT (3) consecutive fails the blamed topic is the most frequent topic among the
 //     fails of the streak; on a tie, the most recent one. That topic becomes 'retake'
 //     («нужно перепройти»): its lecture must be redone (checkpoints; sections may be skimmed) and then
-//     its quiz. The scene becomes 'blocked'; only scenes whose SCENE_TOPICS include that topic are
-//     locked. The incident is saved in memory and resumes after the retake.
+//     its quiz. The scene becomes 'blocked' and, since v0.6, the whole practice is locked again
+//     until that lesson's quiz is passed (all quizzes are required). The incident is saved in memory
+//     and resumes after the retake.
 const FAIL_LIMIT = 3;
 let fails = 0;             // consecutive fail streak of the current scene
 let failTopics = [];       // topic of every fail in the current streak
 let quizOpen = false;      // lecture/quiz panel shown (blocks CLI input)
 let quizShownAt = 0;
-let quiz = null;           // panel state: { tid, phase, sec, cpPick, i, pick, prev, retakeScene, blame, enter, esc, left, right, gloss }
+let quiz = null;           // panel state: { tid, phase, sec, cpPick, i, pick, prev, retakeScene, blame, enter, esc, left, right, gloss, cfg }
 
 function updFails() {
   const el = $('fails');
@@ -3113,8 +3610,8 @@ function blockToTheory(tid) {
   prog.topics[tid] = { lecture: false, quiz: 'retake' };
   delete lecMem[tid];
   setSceneStatus(id, 'blocked', tid);
-  const dep = SCENES.filter(sc => SCENE_TOPICS[sc.id].indexOf(tid) >= 0).map(sc => '«' + sc.title + '»');
-  line('NETDRILL: ' + FAIL_LIMIT + ' ошибки подряд. Тема, где ошибка: «' + TOPICS[tid].title + '». Пройди заново лекцию (контрольные вопросы) и квиз этой темы — затем вернёшься к инциденту с того же места. Закрыты до повтора: ' + dep.join(', ') + '.', 'err');
+  const m = moduleOf(tid);
+  line('NETDRILL: ' + FAIL_LIMIT + ' ошибки подряд. Урок, где ошибка: «' + TOPICS[tid].title + '» (модуль «' + m.title + '»). Пройди заново лекцию (контрольные вопросы) и квиз этого урока — затем вернёшься к инциденту с того же места. Практика закрыта до повторной сдачи.', 'err');
   resetStreak();
   saveCurrent();
   liveOf(id).resume = true;
@@ -3129,7 +3626,7 @@ function blockToTheory(tid) {
 // A wrong answer shows the correct option and the explanation, and the quiz restarts from question 1.
 const QUIZ_RULE = 'Правило: квиз пройден, только если на все вопросы ответить верно. При ошибке покажем правильный ответ и пояснение, и квиз начнётся заново с первого вопроса.';
 // Panel phases: hub (topic overview) | sec (lecture section) | cp / cpfb (checkpoint / its feedback)
-//   | gloss (glossary) | lecdone (lecture finished) | qintro | q | fb | done (quiz)
+//   | gloss (glossary) | cfg (Cisco/Juniper config examples, v0.6) | lecdone (lecture finished) | qintro | q | fb | done (quiz)
 function openTopic(tid, opts) {
   if (!TOPICS[tid] || !QUIZ[tid] || !LECTURES[tid]) return;
   opts = opts || {};
@@ -3201,6 +3698,9 @@ function cpNext() {
 }
 function showGloss() { if (!quiz || quiz.phase === 'gloss') return; quiz.prev = quiz.phase; quiz.phase = 'gloss'; renderQuiz(); }
 function glossBack() { if (!quiz || quiz.phase !== 'gloss') return; quiz.phase = quiz.prev || 'hub'; quiz.prev = null; renderQuiz(); }
+// config examples (Cisco + Juniper) of the lesson; also shown at the end of the last section
+function showCfg() { if (!quiz || quiz.phase === 'cfg' || quiz.phase === 'q' || quiz.phase === 'fb') return; quiz.prev = quiz.phase === 'gloss' ? (quiz.prev || 'hub') : quiz.phase; quiz.phase = 'cfg'; renderQuiz(); }
+function cfgBack() { if (!quiz || quiz.phase !== 'cfg') return; quiz.phase = quiz.prev || 'hub'; quiz.prev = null; renderQuiz(); }
 // quiz (locked until the lecture is done)
 function quizIntro() { if (!quiz || !lectureDone(quiz.tid)) return false; quiz.phase = 'qintro'; quiz.i = 0; quiz.pick = null; renderQuiz(); return true; }
 function quizStart() {
@@ -3228,7 +3728,7 @@ function quizNext() {
 }
 function passTopic(tid) {
   prog.topics[tid] = { lecture: true, quiz: 'passed' };
-  // scenes blocked by theory become resumable («в процессе») once all their topics are passed
+  // scenes blocked by theory become resumable («в процессе») once practice is open again (all quizzes)
   SCENES.forEach(sc => { if (prog.scenes[sc.id].status === 'blocked' && sceneUnlocked(sc.id)) prog.scenes[sc.id] = { status: 'progress' }; });
   saveProgress();
 }
@@ -3252,12 +3752,13 @@ function renderQuiz() {
   const btn = (text, fn, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'qz-btn' + (cls ? ' ' + cls : ''); b.textContent = text; b.addEventListener('click', fn); acts.appendChild(b); return b; };
   const tid = quiz.tid, tp = TOPICS[tid], qs = QUIZ[tid], L = LECTURES[tid], cp = lecOf(tid).cp;
   const ph = quiz.phase;
-  quiz.enter = null; quiz.esc = toHub; quiz.left = null; quiz.right = null; quiz.gloss = showGloss;
-  add('div', 'th-scene', 'Тема ' + (TOPIC_ORDER.indexOf(tid) + 1) + '/' + TOPIC_ORDER.length + ' · ' + topicDetail(tid) + ' · квизов пройдено: ' + theoryCount() + '/' + TOPIC_ORDER.length);
+  quiz.enter = null; quiz.esc = toHub; quiz.left = null; quiz.right = null; quiz.gloss = showGloss; quiz.cfg = showCfg;
+  const mod = moduleOf(tid);
+  add('div', 'th-scene', 'Урок ' + lessonNo(tid) + '/' + LESSON_ORDER.length + ' · Модуль ' + (MODULES.indexOf(mod) + 1) + ': ' + mod.title + ' · ' + topicDetail(tid) + ' · квизов пройдено: ' + theoryCount() + '/' + LESSON_ORDER.length);
   add('h2', 'th-title', tp.title);
   if (quiz.blame && quiz.retakeScene && prog.topics[tid].quiz !== 'passed') {
     const sc = SCENES.find(x => x.id === quiz.retakeScene);
-    add('div', 'qz-blame', 'На практике ' + FAIL_LIMIT + ' ошибки подряд (сцена «' + sc.title + '»). Тема, где ошибка: «' + tp.title + '». Пройди заново лекцию — хотя бы контрольные вопросы, разделы можно пролистать — и квиз. Инцидент сохранён.');
+    add('div', 'qz-blame', 'На практике ' + FAIL_LIMIT + ' ошибки подряд (сцена «' + sc.title + '»). Урок, где ошибка: «' + tp.title + '». Пройди заново лекцию — хотя бы контрольные вопросы, разделы можно пролистать — и квиз. Инцидент сохранён; практика откроется снова после квиза.');
   }
   // lecture table of contents with section progress (shown in every lecture phase and in the hub)
   const toc = () => {
@@ -3284,6 +3785,13 @@ function renderQuiz() {
     dl.className = 'lc-gloss';
     L.glossary.forEach(g => { add('dt', '', g.t, dl); add('dd', '', g.d, dl); });
     (parent || body).appendChild(dl);
+  };
+  const snippets = () => {
+    const sn = SNIPPETS[tid];
+    [['cisco', 'Cisco IOS / IOS-XE'], ['juniper', 'Juniper Junos (set-формат)']].forEach(v => {
+      add('div', 'lc-vendor', v[1] + ':');
+      add('pre', 'lc-pre', sn[v[0]].join('\n'));
+    });
   };
   const options = (list, phaseQ, pickVal, right, onPick) => {
     const box = document.createElement('div');
@@ -3315,6 +3823,7 @@ function renderQuiz() {
     qb.disabled = !lectureDone(tid);
     if (lectureDone(tid)) { focusBtn = qb; quiz.enter = quizIntro; }
     btn('Глоссарий (g)', showGloss);
+    btn('Конфиги Cisco/Juniper (c)', showCfg);
     btn('В меню (Esc)', quizExit);
     quiz.esc = quizExit;
   } else if (ph === 'sec') {
@@ -3330,6 +3839,7 @@ function renderQuiz() {
       s.cmds.forEach(k => add('li', '', k, ul));
       body.appendChild(ul);
     }
+    if (quiz.sec === L.sections.length - 1) { add('div', 'th-kc', 'Пример конфигурации:'); snippets(); }
     if (quiz.sec > 0) btn('← Назад', lecPrev);
     if (cp[quiz.sec]) focusBtn = btn(quiz.sec < L.sections.length - 1 ? 'Следующий раздел → (Enter)' : 'Завершить лекцию → (Enter)', lecNext, 'main');
     else focusBtn = btn('Контрольный вопрос → (Enter)', lecNext, 'main');
@@ -3364,6 +3874,12 @@ function renderQuiz() {
     glossList();
     focusBtn = btn('← Назад (Esc)', glossBack, 'main');
     quiz.enter = glossBack; quiz.esc = glossBack; quiz.gloss = glossBack;
+  } else if (ph === 'cfg') {
+    add('h3', 'lc-h', 'Примеры конфигурации: Cisco и Juniper');
+    add('div', 'qz-rule', 'Адреса и AS — документационные (192.0.2.0/24, 198.51.100.0/24, 203.0.113.0/24, AS 64500–64511). Длинные строки прокручиваются вбок.');
+    snippets();
+    focusBtn = btn('← Назад (Esc)', cfgBack, 'main');
+    quiz.enter = cfgBack; quiz.esc = cfgBack; quiz.cfg = cfgBack;
   } else if (ph === 'lecdone') {
     toc();
     add('div', 'qz-ok', 'Лекция пройдена: все ' + L.sections.length + ' контрольных вопроса(ов) — верно. Квиз открыт.');
@@ -3418,16 +3934,19 @@ function renderQuiz() {
       quiz.enter = quizNext;
     }
   } else {   // done
-    add('div', 'qz-ok', 'Тема пройдена: лекция и все ' + qs.length + ' ответов квиза верные.');
-    const opened = SCENES.filter(sc => SCENE_TOPICS[sc.id].indexOf(tid) >= 0 && sceneUnlocked(sc.id)).map(sc => '«' + sc.title + '»');
-    add('div', 'qz-rule', 'Квизов пройдено: ' + theoryCount() + '/' + TOPIC_ORDER.length + '. Открыто сцен: ' + openSceneCount() + '/' + SCENES.length + (opened.length ? '. Эта тема открыла: ' + opened.join(', ') + '.' : '.'));
+    add('div', 'qz-ok', 'Урок пройден: лекция и все ' + qs.length + ' ответов квиза верные.');
+    add('div', 'qz-rule', 'Квизов пройдено: ' + theoryCount() + '/' + LESSON_ORDER.length + '. ' + (practiceUnlocked() ? 'Практика открыта: все ' + SCENES.length + ' сцен.' : 'Практика закрыта — ' + gateText() + '.'));
     const nxt = nextOpenTopic();
     if (quiz.retakeScene && sceneUnlocked(quiz.retakeScene)) {
       const id = quiz.retakeScene;
       focusBtn = btn('Вернуться к инциденту (Enter)', () => returnToIncident(id), 'main');
       quiz.enter = () => returnToIncident(id);
+    } else if (quiz.retakeScene && nxt) {
+      add('div', 'qz-rule', 'Инцидент сохранён и продолжится, когда практика снова откроется.');
+      focusBtn = btn('Следующий урок: ' + TOPICS[nxt].title + ' (Enter)', () => openTopic(nxt), 'main');
+      quiz.enter = () => openTopic(nxt);
     } else if (nxt) {
-      focusBtn = btn('Следующая тема: ' + TOPICS[nxt].title + ' (Enter)', () => openTopic(nxt), 'main');
+      focusBtn = btn('Следующий урок: ' + TOPICS[nxt].title + ' (Enter)', () => openTopic(nxt), 'main');
       quiz.enter = () => openTopic(nxt);
     }
     btn('В меню (Esc)', quizExit);
@@ -3438,47 +3957,96 @@ function renderQuiz() {
   if (focusBtn) focusBtn.focus();
 }
 
-// ---------- menu: topic list, per-scene gate, reset ----------
+// ---------- menu: «Теория» (modules → lessons) and «Практика» tabs, all-quizzes gate ----------
+let menuTabCur = null;   // 'theory' | 'practice'; null = pick by progress (theory until practice opens)
+function curMenuTab() { return menuTabCur || (practiceUnlocked() ? 'practice' : 'theory'); }
+// Show one menu tab (fixed literal args from the tab buttons). The level step hides both.
+function menuTab(name) {
+  if (name !== 'theory' && name !== 'practice') return;
+  menuTabCur = name;
+  menuDept = null;
+  $('menu-level').style.display = 'none';
+  applyMenuTab();
+  renderMenuStatus();
+}
+function applyMenuTab() {
+  const t = curMenuTab();
+  $('menu-theory').style.display = t === 'theory' ? '' : 'none';
+  $('menu-dept').style.display = t === 'practice' ? '' : 'none';
+  ['theory', 'practice'].forEach(x => {
+    const b = $('tab-' + x);
+    b.className = 'mtab' + (x === t ? ' cur' : '');
+    b.setAttribute('aria-selected', x === t ? 'true' : 'false');
+  });
+}
+// Header «Теория»: from anywhere (also during an incident: it is saved and resumes from the menu)
+function openTheory() {
+  if (overlay) closeOverlay();
+  if (quizOpen) closeQuizPanel();
+  if (stats.active && scene && !stats.solved) { saveCurrent(); liveOf(scene.id).resume = true; }
+  menuTabCur = 'theory';
+  showMenu();
+  const t = nextOpenTopic(), b = t && $('topic-' + t);
+  if (b && b.focus) b.focus();
+}
+function practiceLockedMsg() {
+  return 'Практика закрыта: ' + gateText() + '. Открой вкладку «Теория» — рекомендуемый порядок сверху вниз, клавиша t — следующий урок.';
+}
 function renderMenuStatus() {
+  const ae = document.activeElement, fid = ae && typeof ae.id === 'string' && ae.id.indexOf('topic-') === 0 ? ae.id : null;   // keep focus across re-render
   const list = $('topic-list');
   while (list.firstChild) list.removeChild(list.firstChild);
-  TOPIC_ORDER.forEach((t, k) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = 'mbtn tbtn t-' + prog.topics[t].quiz + (lectureDone(t) ? ' t-lec' : '');
-    b.id = 'topic-' + t;
-    b.textContent = 'Т' + (k + 1) + '. ' + TOPICS[t].title + ' — ' + topicDetail(t) + ' (' + LECTURES[t].sections.length + ' разд., ' + QUIZ[t].length + ' вопр.)';
-    b.addEventListener('click', () => openTopic(t));
-    list.appendChild(b);
+  const total = LESSON_ORDER.length;
+  MODULES.forEach((m, mi) => {
+    const box = document.createElement('div');
+    box.className = 'tmod';
+    box.id = 'mod-' + m.id;
+    const lec = m.lessons.filter(lectureDone).length, qz = m.lessons.filter(quizPassed).length;
+    const h = document.createElement('div');
+    h.className = 'tmod-h' + (qz === m.lessons.length ? ' done' : '');
+    h.textContent = 'Модуль ' + (mi + 1) + '. ' + m.title + ' — лекций ' + lec + '/' + m.lessons.length + ' · квизов ' + qz + '/' + m.lessons.length + (qz === m.lessons.length ? ' ✓' : '');
+    box.appendChild(h);
+    m.lessons.forEach(t => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'mbtn tbtn t-' + prog.topics[t].quiz + (lectureDone(t) ? ' t-lec' : '');
+      b.id = 'topic-' + t;
+      b.textContent = 'Урок ' + lessonNo(t) + '. ' + TOPICS[t].title + ' — ' + topicDetail(t) + ' (' + LECTURES[t].sections.length + ' разд., ' + QUIZ[t].length + ' вопр.)';
+      b.addEventListener('click', () => openTopic(t));
+      box.appendChild(b);
+    });
+    list.appendChild(box);
   });
-  const n = theoryCount(), total = TOPIC_ORDER.length, open = openSceneCount();
-  const retake = TOPIC_ORDER.filter(t => prog.topics[t].quiz === 'retake').length;
-  $('theory-count').textContent = 'лекций: ' + lectureCount() + '/' + total + ' · квизов: ' + n + '/' + total + (retake ? ' · перепройти: ' + retake : '');
-  $('practice-state').textContent = 'открыто сцен: ' + open + '/' + SCENES.length;
-  $('practice-state').className = open === SCENES.length ? 'mst done' : open ? 'mst prog' : 'mst block';
+  const n = theoryCount(), open = practiceUnlocked();
+  const retake = LESSON_ORDER.filter(t => prog.topics[t].quiz === 'retake').length;
+  $('theory-count').textContent = 'уроков: ' + total + ' · лекций: ' + lectureCount() + '/' + total + ' · квизов: ' + n + '/' + total + (retake ? ' · перепройти: ' + retake : '');
+  $('practice-state').textContent = open ? 'открыта: все ' + SCENES.length + ' сцен' : 'закрыта — ' + gateText();
+  $('practice-state').className = open ? 'mst done' : 'mst block';
+  $('tab-theory').textContent = 'Теория · квизов ' + n + '/' + total;
+  $('tab-practice').textContent = 'Практика · ' + (open ? 'открыта' : 'закрыта ' + n + '/' + total);
+  $('migr-msg').textContent = migratedFrom && !open ? 'Обновление v0.6: теория расширена до ' + total + ' уроков в ' + MODULES.length + ' модулях. Пройденные темы сохранены, но практика теперь открывается только после всех квизов теории (' + n + '/' + total + '). Новые уроки отмечены «квиз не пройден».' : '';
   DEPTS.forEach((d, i) => {
     const ids = SCENES.filter(x => x.dept === i).map(x => x.id);
     const passed = ids.filter(id => prog.scenes[id].status === 'passed').length;
     const blocked = ids.filter(id => prog.scenes[id].status === 'blocked').length;
-    const opn = ids.filter(sceneUnlocked).length;
     const el = $('dept-st-' + i);
-    el.textContent = 'открыто сцен: ' + opn + '/' + ids.length + ' · пройдено ' + passed + '/' + ids.length + (blocked ? ', заблокировано теорией: ' + blocked : '');
-    el.className = 'mst ' + (!opn || blocked ? 'block' : passed === ids.length ? 'done' : 'prog');
-    $('dept-' + i).className = 'mbtn' + (opn ? '' : ' locked');
+    el.textContent = (open ? 'открыто' : 'закрыто (' + gateText() + ')') + ' · пройдено ' + passed + '/' + ids.length + (blocked ? ', заблокировано теорией: ' + blocked : '');
+    el.className = 'mst ' + (!open || blocked ? 'block' : passed === ids.length ? 'done' : 'prog');
+    $('dept-' + i).className = 'mbtn' + (open ? '' : ' locked');
   });
   LEVEL_ORDER.forEach(lv => {
     const sc = menuDept === null ? null : SCENES.find(x => x.dept === menuDept && x.level === lv);
     if (!sc) return;
-    const miss = missingTopics(sc.id), el = $('lvl-st-' + lv);
-    $('lvl-' + lv).className = 'mbtn' + (miss.length ? ' locked' : '');
-    $('lvl-label-' + lv).textContent = (LEVEL_ORDER.indexOf(lv) + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb + '\nТемы: ' + SCENE_TOPICS[sc.id].map(t => TOPICS[t].title + (quizPassed(t) ? ' ✓' : ' ✗')).join(', ');
-    if (miss.length) { el.textContent = '— закрыта: нужен квиз ' + topicTitles(miss) + (prog.scenes[sc.id].status !== 'new' ? ' · ' + statusOf(sc.id) : ''); el.className = 'mst block'; }
+    const el = $('lvl-st-' + lv);
+    $('lvl-' + lv).className = 'mbtn' + (open ? '' : ' locked');
+    $('lvl-label-' + lv).textContent = (LEVEL_ORDER.indexOf(lv) + 1) + '. ' + LEVELS[lv] + ' — «' + sc.title + '»\n' + sc.blurb + '\nУроки сцены: ' + SCENE_TOPICS[sc.id].map(t => TOPICS[t].title + (quizPassed(t) ? ' ✓' : ' ✗')).join(', ');
+    if (!open) { el.textContent = '— закрыта: ' + gateText() + (prog.scenes[sc.id].status !== 'new' ? ' · ' + statusOf(sc.id) : ''); el.className = 'mst block'; }
     else setStatusEl(el, 'открыта · ' + statusOf(sc.id), STATUS_CLS[statusOf(sc.id)]);
   });
+  if (fid) { const b = $(fid); if (b && b.focus) b.focus(); }
 }
 function lockedMsg(id) {
-  const miss = missingTopics(id);
-  $('level-msg').textContent = 'Сцена закрыта. Пройди лекцию и квиз: ' + topicTitles(miss) + '. Темы — в меню теории (Esc — назад).';
+  $('level-msg').textContent = 'Сцена закрыта: ' + gateText() + '. Уроки — во вкладке «Теория» (Esc — назад).';
 }
 function resetProgress() {
   const yes = typeof confirm === 'function' ? confirm('Сбросить весь прогресс: лекции, квизы и статусы сцен?') : true;
@@ -3489,8 +4057,9 @@ function resetProgress() {
   Object.keys(lecMem).forEach(k => { delete lecMem[k]; });
   scene = null; st = null;
   resetStreak();
-  $('menu-msg').textContent = 'Прогресс сброшен.';
+  menuTabCur = null; migratedFrom = 0;
   menuBack();
+  $('menu-msg').textContent = 'Прогресс сброшен.';
   renderMenuStatus();
 }
 
@@ -3501,7 +4070,8 @@ function resetProgress() {
 // Placeholders: 192.0.2.x / 198.51.100.x (RFC 5737), AS 64500–64511 (RFC 5398).
 // Sources checked: Cisco IOS/IOS-XE command references; Juniper Junos CLI reference (ELS for EX/QFX);
 // IP Infusion OcNOS docs (B4COM runs OcNOS) + repo B4COM guide; Eltex MES user manual 6.6.x and
-// ESR CLI/config guides (docs.eltex-co.ru); Qtech QSW-6910 command/config guides (ftp.qtech.ru).
+// ESR CLI/config guides (docs.eltex-co.ru); Qtech QSW-6910 command/config guides (ftp.qtech.ru);
+// FortiGate: FortiOS 7.x CLI reference, administration guide and troubleshooting docs (docs.fortinet.com).
 const REF_UNVERIFIED = 'проверить через ?';
 const REF = [
   { id: 'cisco', name: 'Cisco', full: 'Cisco IOS / IOS-XE', note: 'Классический Cisco CLI: изменения применяются сразу, сохранение — write memory. Сокращения (sh, conf t, int) работают, если однозначны.', rows: [
@@ -3553,7 +4123,7 @@ const REF = [
     { c: 'show vrrp summary', d: 'Состояние VRRP (master/backup)', ex: 'show vrrp summary' },
     { c: 'set protocols rstp interface <if> no-root-port', d: 'Root protection: порт не может стать root port', ex: 'set protocols rstp interface ge-0/0/1 no-root-port' },
     { c: 'set vlans <имя> forwarding-options dhcp-security group <g> overrides trusted interface <if>', d: 'DHCP security (snooping) на VLAN и доверенный порт', ex: 'set vlans USERS forwarding-options dhcp-security group UPLINK overrides trusted\nset vlans USERS forwarding-options dhcp-security group UPLINK interface ge-0/0/47.0' },
-    { c: 'set switch-options interface <if> interface-mac-limit <n>', d: 'Лимит MAC-адресов на порту (аналог port security)', ex: 'set switch-options interface ge-0/0/5.0 interface-mac-limit 2', u: true },
+    { c: 'set switch-options interface <if> interface-mac-limit <n> [packet-action drop]', d: 'Лимит MAC-адресов на порту (аналог port security); packet-action — что делать с кадрами сверх лимита', ex: 'set switch-options interface ge-0/0/5 interface-mac-limit 2 packet-action drop' },
     { c: 'commit [confirmed <мин>]', d: 'Применить candidate; confirmed — автооткат, если не подтвердить', ex: 'commit confirmed 5' },
     { c: 'show | compare', d: 'Разница candidate и активной конфигурации (в режиме configure)', ex: 'show | compare' },
     { c: 'show configuration | display set', d: 'Конфигурация в виде set-команд', ex: 'show configuration protocols bgp | display set' },
@@ -3630,6 +4200,33 @@ const REF = [
     { c: 'switchport port-security\nswitchport port-security maximum <n>\nswitchport port-security violation <protect|restrict|shutdown>', d: 'Port security: лимит 1–128 (по умолчанию 128) и реакция на нарушение', ex: 'interface gigabitethernet 1/12\nswitchport port-security\nswitchport port-security maximum 2\nswitchport port-security violation shutdown' },
     { c: 'show port-security', d: 'Состояние port security', ex: 'show port-security' },
     { c: 'write', d: 'Сохранить конфигурацию', ex: 'write', u: true },
+  ] },
+  { id: 'fortigate', name: 'FortiGate', full: 'Fortinet FortiGate (FortiOS 7.x CLI)', note: 'FortiOS: объекты настраиваются блоками config … / edit <имя> / set … / next / end; изменения применяются при выходе из блока (end). edit 0 создаёт запись со следующим свободным номером. Команды get и show — просмотр, diagnose — отладка, execute — действия. В режиме нескольких VDOM сначала config vdom / edit <vdom>.', rows: [
+    { c: 'config system interface\nedit "<порт>"\nset ip <ip> <маска>\nset allowaccess <протоколы>\nset alias "<имя>"', d: 'IP-адрес интерфейса, разрешённый на нём доступ к управлению (ping, https, ssh…) и понятное имя', ex: 'config system interface\n    edit "port1"\n        set ip 192.0.2.1 255.255.255.0\n        set allowaccess ping https ssh\n        set alias "LAN"\n    next\nend' },
+    { c: 'config system interface\nedit "<имя>"\nset vdom "<vdom>"\nset type vlan\nset interface "<родитель>"\nset vlanid <id>', d: 'VLAN-подынтерфейс 802.1Q на физическом порту', ex: 'config system interface\n    edit "vlan10"\n        set vdom "root"\n        set type vlan\n        set interface "port2"\n        set vlanid 10\n        set ip 198.51.100.1 255.255.255.0\n    next\nend' },
+    { c: 'config firewall address\nedit "<имя>"\nset subnet <сеть> <маска>', d: 'Адресный объект для политик', ex: 'config firewall address\n    edit "NET-BR1"\n        set subnet 203.0.113.0 255.255.255.0\n    next\nend' },
+    { c: 'config firewall policy\nedit 0\nset srcintf / dstintf / srcaddr / dstaddr\nset action accept\nset schedule "always"\nset service "ALL"\nset nat enable', d: 'Политика межсетевого экрана: откуда и куда, какие адреса и сервисы, действие и NAT (source NAT в адрес исходящего интерфейса)', ex: 'config firewall policy\n    edit 0\n        set name "LAN-to-WAN"\n        set srcintf "port1"\n        set dstintf "wan1"\n        set srcaddr "all"\n        set dstaddr "all"\n        set action accept\n        set schedule "always"\n        set service "ALL"\n        set nat enable\n    next\nend' },
+    { c: 'config router static\nedit 0\nset dst <сеть> <маска>\nset gateway <ip>\nset device "<интерфейс>"', d: 'Статический маршрут (без dst — маршрут по умолчанию)', ex: 'config router static\n    edit 0\n        set dst 203.0.113.0 255.255.255.0\n        set gateway 198.51.100.1\n        set device "wan1"\n    next\nend' },
+    { c: 'get system status', d: 'Версия FortiOS, серийный номер, режим работы, HA, VDOM', ex: 'get system status' },
+    { c: 'get system interface physical', d: 'Физические порты: статус, скорость, дуплекс, IP', ex: 'get system interface physical' },
+    { c: 'get router info routing-table all', d: 'Таблица маршрутизации целиком (connected, static, OSPF, BGP)', ex: 'get router info routing-table all' },
+    { c: 'get system arp', d: 'ARP-таблица', ex: 'get system arp' },
+    { c: "diagnose sniffer packet <if> '<фильтр>' <verbose> <count> [a|l]", d: 'Захват пакетов на интерфейсе (any — все). verbose 1–6 (4 — с именами интерфейсов), count — число пакетов, a/l — абсолютное/локальное время', ex: "diagnose sniffer packet any 'host 192.0.2.10 and icmp' 4 20 l" },
+    { c: 'diagnose debug flow filter addr <ip>\ndiagnose debug flow show function-name enable\ndiagnose debug flow trace start <n>', d: 'Трассировка обработки пакетов: какая политика, маршрут и NAT применены, где отброшено', ex: 'diagnose debug reset\ndiagnose debug flow filter addr 192.0.2.10\ndiagnose debug flow show function-name enable\ndiagnose debug flow trace start 100\ndiagnose debug enable' },
+    { c: 'diagnose debug enable\ndiagnose debug disable\ndiagnose debug reset', d: 'Включить вывод отладки в консоль, выключить его и сбросить все фильтры отладки', ex: 'diagnose debug disable\ndiagnose debug reset' },
+    { c: 'diagnose sys session filter …\ndiagnose sys session list\ndiagnose sys session clear', d: 'Фильтр таблицы сессий, просмотр и удаление сессий по фильтру. Внимание: clear без фильтра удаляет все сессии', ex: 'diagnose sys session filter clear\ndiagnose sys session filter dst 203.0.113.10\ndiagnose sys session list\ndiagnose sys session clear' },
+    { c: 'execute ping <ip>\nexecute traceroute <ip>', d: 'Проверка доступности и пути с самого FortiGate', ex: 'execute ping 198.51.100.1\nexecute traceroute 203.0.113.10' },
+    { c: 'show full-configuration [<раздел>]', d: 'Конфигурация вместе со значениями по умолчанию (show — только изменённое)', ex: 'show full-configuration system interface port1' },
+    { c: 'config vpn ipsec phase1-interface\nedit "<туннель>"\nset interface / ike-version / peertype\nset proposal / dhgrp\nset remote-gw <ip>\nset psksecret <ключ>', d: 'IPsec site-to-site, фаза 1 (IKE): внешний интерфейс, версия IKE, алгоритмы, адрес пира и PSK', f: 'IPsec', ex: 'config vpn ipsec phase1-interface\n    edit "TO-BR1"\n        set interface "wan1"\n        set ike-version 2\n        set peertype any\n        set net-device disable\n        set proposal aes256-sha256\n        set dhgrp 14\n        set remote-gw 198.51.100.2\n        set psksecret CHANGE_ME\n    next\nend' },
+    { c: 'config vpn ipsec phase2-interface\nedit "<имя>"\nset phase1name "<туннель>"\nset proposal …\nset src-subnet / dst-subnet', d: 'IPsec, фаза 2: шифруемые сети (селекторы) и алгоритмы', f: 'IPsec', ex: 'config vpn ipsec phase2-interface\n    edit "TO-BR1-P2"\n        set phase1name "TO-BR1"\n        set proposal aes256-sha256\n        set src-subnet 192.0.2.0 255.255.255.0\n        set dst-subnet 203.0.113.0 255.255.255.0\n    next\nend' },
+    { c: 'config router static (device = туннель)\nconfig firewall policy (в туннель и из туннеля)', d: 'Route-based VPN: маршрут к удалённой сети через интерфейс туннеля и две политики — LAN → туннель и туннель → LAN (обычно без NAT)', f: 'IPsec', ex: 'config router static\n    edit 0\n        set dst 203.0.113.0 255.255.255.0\n        set device "TO-BR1"\n    next\nend\nconfig firewall policy\n    edit 0\n        set name "LAN-to-BR1"\n        set srcintf "port1"\n        set dstintf "TO-BR1"\n        set srcaddr "all"\n        set dstaddr "NET-BR1"\n        set action accept\n        set schedule "always"\n        set service "ALL"\n    next\n    edit 0\n        set name "BR1-to-LAN"\n        set srcintf "TO-BR1"\n        set dstintf "port1"\n        set srcaddr "NET-BR1"\n        set dstaddr "all"\n        set action accept\n        set schedule "always"\n        set service "ALL"\n    next\nend' },
+    { c: 'get vpn ipsec tunnel summary', d: 'Краткий список IPsec-туннелей: пир, селекторы up/всего, счётчики', f: 'IPsec', ex: 'get vpn ipsec tunnel summary' },
+    { c: 'diagnose vpn ike gateway list\ndiagnose vpn tunnel list', d: 'Состояние IKE (фаза 1) и SA фазы 2 с счётчиками пакетов; есть фильтры по имени', f: 'IPsec', ex: 'diagnose vpn ike gateway list name TO-BR1\ndiagnose vpn tunnel list name TO-BR1' },
+    { c: 'config system ha\nset group-name "<имя>"\nset mode a-p\nset hbdev "<порт>" <приоритет> …\nset override enable', d: 'Кластер HA active-passive: имя группы, heartbeat-интерфейсы с приоритетами, override — учитывать приоритет при выборе primary', f: 'HA', ex: 'config system ha\n    set group-name "FGT-HA"\n    set mode a-p\n    set password CHANGE_ME\n    set hbdev "port3" 50 "port4" 50\n    set override enable\nend' },
+    { c: 'config system ha\nset priority <0–255>\nset monitor "<порт>" …', d: 'Приоритет узла (больше — предпочтительнее) и отслеживаемые интерфейсы: при их падении узел уступает роль primary', f: 'HA', ex: 'config system ha\n    set priority 200\n    set monitor "port1" "wan1"\nend', u: true },
+    { c: 'get system ha status', d: 'Состояние кластера: роли, приоритеты, синхронизация, причина выбора primary', f: 'HA', ex: 'get system ha status' },
+    { c: 'diagnose sys ha checksum cluster', d: 'Контрольные суммы конфигурации на узлах кластера — совпадают ли конфигурации', f: 'HA', ex: 'diagnose sys ha checksum cluster' },
+    { c: 'execute ha manage <индекс> <админ>', d: 'Перейти в CLI другого узла кластера (индекс — из execute ha manage ?)', f: 'HA', ex: 'execute ha manage ?\nexecute ha manage 1 admin' },
   ] },
 ];
 
@@ -3847,7 +4444,7 @@ document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { if (e.preventDefault) e.preventDefault(); closeOverlay(); }
     return;
   }
-  // lecture/quiz panel: 1-4 answer, Enter = main action, Esc = back, arrows = sections, g = glossary
+  // lecture/quiz panel: 1-4 answer, Enter = main action, Esc = back, arrows = sections, g = glossary, c = configs
   if (quizOpen) {
     const pd = () => { if (e.preventDefault) e.preventDefault(); };
     if (/^[1-4]$/.test(e.key) && quiz && quiz.phase === 'q') { pd(); quizPick(+e.key - 1); }
@@ -3857,6 +4454,7 @@ document.addEventListener('keydown', e => {
     else if (e.key === 'ArrowRight') { pd(); if (quiz && quiz.right) quiz.right(); }
     else if (e.key === 'ArrowLeft') { pd(); if (quiz && quiz.left) quiz.left(); }
     else if (e.key === 'g' || e.key === 'п') { pd(); if (quiz && quiz.gloss) quiz.gloss(); }
+    else if (e.key === 'c' || e.key === 'с') { pd(); if (quiz && quiz.cfg) quiz.cfg(); }
     else if (e.key !== 'Tab') pd();
     return;
   }
