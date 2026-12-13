@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#08152b">
+<meta name="color-scheme" content="dark">
+<title>NETDRILL — тренажёр сетевых инцидентов для инженеров</title>
+<meta name="description" content="NETDRILL — браузерный тренажёр траблшутинга сети: теория уровня NetAcad, квизы, CLI-симулятор, 9 инцидентов (MPLS/SR, BGP, кампус), схемы топологий, справочник команд по 6 вендорам и IP-калькулятор. Без установки.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%234ea8ff'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='%2308152b'/%3E%3Crect x='7' y='7' width='18' height='18' rx='5' fill='url(%23g)'/%3E%3C/svg%3E">
+<style>
+  /* ===== NETDRILL landing — «Ocean» (tokens copied from index.html) ===== */
+  :root {
+    color-scheme:dark;
+    --bg:#08152b; --surface:#0c1d3a; --surface-2:#11264a; --surface-3:#173159;
+    --line:#1c3460; --line-strong:#2b4a80;
+    --text:#e6edf7; --text-2:#b9c8de; --text-3:#93aacb;
+    --accent:#4ea8ff; --accent-hi:#7cc0ff; --accent-bg:rgba(78,168,255,.13); --accent-line:rgba(78,168,255,.45);
+    --accent2:#22d3ee; --accent2-bg:rgba(34,211,238,.12);
+    --warn:#fcd34d; --warn-bg:rgba(252,211,77,.10);
+    --red:#f87171; --red-bg:rgba(248,113,113,.12);
+    --ok:#2dd4bf; --ok-bg:rgba(45,212,191,.12); --ok-line:rgba(45,212,191,.45);
+    --on-accent:#04111f;
+    --bg-term:#061226; --term-line:#1c3460; --term-out:#d2ddef; --term-prompt:#22d3ee; --term-cmd:#e6f2ff; --term-warn:#7dd3fc; --term-err:#fda4af; --term-ok:#5eead4;
+    --card-bg:#0e2142; --card-hover:#13294f;
+    --accent-grad:linear-gradient(135deg,#4ea8ff,#22d3ee);
+    --primary-bg:#1669cb; --primary-bg-hover:#1a72d9; --on-primary:#ffffff; --primary-shadow:0 6px 18px rgba(43,140,240,.35);
+    --focus:#7cc0ff;
+    --shadow-sm:0 1px 2px rgba(0,0,0,.35); --shadow-md:0 8px 24px rgba(0,0,0,.35); --shadow-lg:0 24px 60px rgba(0,0,0,.55);
+    --r-sm:6px; --r:10px; --r-lg:12px; --r-xl:16px; --r-2xl:22px;
+    --sans:"Inter","InterVariable","Geist",ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;
+    --mono:"JetBrains Mono","Geist Mono","SF Mono",ui-monospace,"Cascadia Code",Menlo,Consolas,"Roboto Mono","DejaVu Sans Mono",monospace;
+    --tap:44px;
+    --wrap:1160px;
+    --gutter:clamp(16px,4.5vw,32px);
+    --nav-h:64px;
+  }
+  *, *::before, *::after { box-sizing:border-box; }
+  * { margin:0; padding:0; }
+  html { -webkit-text-size-adjust:100%; text-size-adjust:100%; scroll-behavior:smooth; scroll-padding-top:calc(var(--nav-h) + 12px); }
+  body { background:var(--bg); color:var(--text); font-family:var(--sans); font-size:16px; line-height:1.6; min-height:100vh; overflow-x:hidden; -webkit-tap-highlight-color:rgba(78,168,255,.2); text-rendering:optimizeLegibility; }
+  body::before { content:""; position:absolute; inset:0 0 auto 0; height:900px; z-index:-1; pointer-events:none;
+    background:radial-gradient(900px 480px at 78% -6%, rgba(56,152,255,.24), transparent 70%), radial-gradient(700px 420px at 8% 4%, rgba(34,211,238,.10), transparent 70%); }
+  ::selection { background:rgba(78,168,255,.35); }
+  img, svg { display:block; max-width:100%; }
+  a { color:var(--accent-hi); text-decoration:none; }
+  a:hover { text-decoration:underline; text-underline-offset:3px; }
+  h1, h2, h3 { line-height:1.15; letter-spacing:-.02em; font-weight:700; }
+  p { color:var(--text-2); }
+  :focus-visible { outline:2px solid var(--accent2); outline-offset:3px; border-radius:6px; }
+  .wrap { width:100%; max-width:calc(var(--wrap) + var(--gutter) * 2); margin:0 auto; padding:0 var(--gutter); }
+  .sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+  .skip { position:absolute; left:12px; top:-60px; z-index:100; background:var(--accent); color:var(--on-accent); padding:10px 16px; border-radius:var(--r); font-weight:600; transition:top .15s; }
+  .skip:focus { top:12px; text-decoration:none; }
+  .ic { width:24px; height:24px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+
+  /* ---------- buttons ---------- */
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--tap); padding:11px 20px; border-radius:12px; font:inherit; font-size:15px; font-weight:600; line-height:1.2; cursor:pointer; border:1px solid transparent; text-decoration:none; transition:transform .18s ease, box-shadow .18s ease, background .18s ease, border-color .18s ease, color .18s ease; }
+  .btn:hover { text-decoration:none; transform:translateY(-1px); }
+  .btn:active { transform:translateY(0); }
+  .btn .ic { width:18px; height:18px; }
+  .btn-primary { background:var(--accent-grad); color:var(--on-accent); box-shadow:0 8px 26px rgba(56,152,255,.38), inset 0 1px 0 rgba(255,255,255,.25); }
+  .btn-primary:hover { box-shadow:0 12px 34px rgba(56,152,255,.5), inset 0 1px 0 rgba(255,255,255,.3); }
+  .btn-ghost { background:rgba(17,38,74,.6); color:var(--text); border-color:var(--line-strong); }
+  .btn-ghost:hover { background:var(--surface-3); border-color:var(--accent-line); }
+  .btn-lg { min-height:52px; padding:14px 26px; font-size:16px; border-radius:14px; }
+  .btn-sm { padding:9px 16px; font-size:14px; border-radius:10px; }
+
+  /* ---------- nav ---------- */
+  .nav { position:sticky; top:0; z-index:50; background:rgba(8,21,43,.78); -webkit-backdrop-filter:saturate(1.4) blur(14px); backdrop-filter:saturate(1.4) blur(14px); border-bottom:1px solid rgba(43,74,128,.55); }
+  .nav-in { display:flex; align-items:center; gap:20px; min-height:var(--nav-h); }
+  .logo { display:inline-flex; align-items:center; gap:10px; min-height:var(--tap); font-family:var(--mono); font-weight:700; font-size:17px; letter-spacing:.4px; color:var(--text); }
+  .logo:hover { text-decoration:none; }
+  .logo-mark { width:26px; height:26px; border-radius:8px; background:var(--accent-grad); box-shadow:0 0 16px rgba(34,211,238,.5); display:grid; place-items:center; }
+  .logo-mark svg { width:16px; height:16px; stroke:var(--on-accent); fill:none; stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+  .nav-links { display:flex; align-items:center; gap:2px; margin-left:auto; list-style:none; }
+  .nav-links a { display:inline-flex; align-items:center; min-height:var(--tap); padding:0 12px; border-radius:10px; color:var(--text-2); font-size:14.5px; font-weight:500; transition:background .18s, color .18s; }
+  .nav-links a:hover { background:var(--surface-2); color:var(--text); text-decoration:none; }
+  .nav-cta { margin-left:10px; }
+  .nav-links a.btn { padding:9px 16px; font-size:14px; font-weight:600; }
+  .nav-links a.btn-primary, .nav-links a.btn-primary:hover { background:var(--accent-grad); color:var(--on-accent); }
+  .burger { display:none; margin-left:auto; width:var(--tap); height:var(--tap); border-radius:12px; border:1px solid var(--line-strong); background:var(--surface-2); color:var(--text); cursor:pointer; align-items:center; justify-content:center; transition:background .18s, border-color .18s; }
+  .burger:hover { background:var(--surface-3); border-color:var(--accent-line); }
+  .burger span, .burger span::before, .burger span::after { display:block; width:18px; height:2px; border-radius:2px; background:currentColor; transition:transform .2s, opacity .2s; }
+  .burger span { position:relative; }
+  .burger span::before, .burger span::after { content:""; position:absolute; left:0; }
+  .burger span::before { top:-6px; } .burger span::after { top:6px; }
+  .burger[aria-expanded="true"] span { background:transparent; }
+  .burger[aria-expanded="true"] span::before { top:0; transform:rotate(45deg); }
+  .burger[aria-expanded="true"] span::after { top:0; transform:rotate(-45deg); }
+
+  /* ---------- hero ---------- */
+  .hero { padding:clamp(40px,7vw,88px) 0 clamp(36px,5vw,64px); }
+  .hero-grid { display:grid; grid-template-columns:minmax(0,1.02fr) minmax(0,1fr); gap:clamp(28px,4vw,56px); align-items:center; }
+  .eyebrow { display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px; background:var(--accent-bg); border:1px solid var(--accent-line); color:var(--accent-hi); font-size:13px; font-weight:600; letter-spacing:.2px; }
+  .eyebrow i { width:7px; height:7px; border-radius:50%; background:var(--accent2); box-shadow:0 0 10px var(--accent2); }
+  .hero h1 { font-size:clamp(32px,5.4vw,58px); margin:20px 0 18px; letter-spacing:-.03em; }
+  .grad { background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .lead { font-size:clamp(16px,2vw,19px); color:var(--text-2); max-width:56ch; }
+  .hero-cta { display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .hero-note { margin-top:16px; font-size:13.5px; color:var(--text-3); display:flex; flex-wrap:wrap; gap:6px 18px; }
+  .hero-note span { display:inline-flex; align-items:center; gap:6px; }
+  .hero-note svg { width:14px; height:14px; stroke:var(--ok); fill:none; stroke-width:2.4; stroke-linecap:round; stroke-linejoin:round; }
+
+  /* terminal mockup */
+  .term { background:var(--bg-term); border:1px solid var(--line-strong); border-radius:var(--r-xl); box-shadow:var(--shadow-lg), 0 0 0 1px rgba(78,168,255,.06), 0 0 80px rgba(56,152,255,.14); overflow:hidden; min-width:0; }
+  .term-bar { display:flex; align-items:center; gap:8px; padding:11px 14px; background:var(--surface); border-bottom:1px solid var(--term-line); }
+  .term-bar i { width:10px; height:10px; border-radius:50%; background:var(--line-strong); }
+  .term-bar i:nth-child(1) { background:#f87171; opacity:.85; } .term-bar i:nth-child(2) { background:#fcd34d; opacity:.85; } .term-bar i:nth-child(3) { background:#2dd4bf; opacity:.85; }
+  .term-bar b { margin-left:8px; font:600 12px/1 var(--mono); color:var(--text-3); letter-spacing:.2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .term-bar em { margin-left:auto; font:600 11px/1 var(--mono); font-style:normal; color:var(--red); background:var(--red-bg); border:1px solid rgba(248,113,113,.5); padding:4px 8px; border-radius:999px; white-space:nowrap; }
+  .term pre { font:12.5px/1.65 var(--mono); color:var(--term-out); padding:16px 16px 18px; overflow-x:auto; tab-size:4; white-space:pre; }
+  .term pre:focus-visible { outline-offset:-3px; }
+  .term .p { color:var(--term-prompt); } .term .c { color:var(--term-cmd); font-weight:600; } .term .d { color:var(--text-3); }
+  .term .w { color:var(--term-warn); } .term .e { color:var(--term-err); } .term .o { color:var(--term-ok); }
+  .term .cur { display:inline-block; width:8px; height:15px; background:var(--accent2); vertical-align:-3px; animation:blink 1.1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity:0; } }
+  .term-foot { display:flex; flex-wrap:wrap; align-items:center; gap:8px 14px; padding:11px 16px; border-top:1px solid var(--term-line); background:rgba(12,29,58,.7); font-size:13px; color:var(--text-2); }
+  .term-foot .tag { font:600 11.5px/1 var(--mono); color:var(--ok); background:var(--ok-bg); border:1px solid var(--ok-line); border-radius:999px; padding:5px 10px; }
+
+  /* stats */
+  .stats { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:1px; margin-top:clamp(36px,5vw,60px); background:var(--line); border:1px solid var(--line); border-radius:var(--r-xl); overflow:hidden; box-shadow:var(--shadow-md); list-style:none; }
+  .stats li { background:linear-gradient(180deg,rgba(17,38,74,.75),rgba(12,29,58,.9)); padding:18px 14px; text-align:center; }
+  .stats b { display:block; font:700 clamp(24px,3.4vw,34px)/1.1 var(--sans); letter-spacing:-.02em; background:var(--accent-grad); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; font-variant-numeric:tabular-nums; }
+  .stats span { display:block; margin-top:6px; font-size:13px; color:var(--text-3); line-height:1.35; }
+
+  /* ---------- sections ---------- */
+  section { padding:clamp(48px,7vw,88px) 0; }
+  .sec-head { max-width:720px; margin-bottom:clamp(28px,4vw,48px); }
+  .sec-head.center { margin-left:auto; margin-right:auto; text-align:center; }
+  .kicker { font:600 12.5px/1 var(--mono); letter-spacing:1.4px; text-transform:uppercase; color:var(--accent2); }
+  .sec-head h2 { font-size:clamp(26px,3.8vw,40px); margin:12px 0 14px; }
+  .sec-head p { font-size:clamp(15.5px,1.8vw,17.5px); }
+  .band { background:linear-gradient(180deg,transparent,rgba(12,29,58,.65) 18%,rgba(12,29,58,.65) 82%,transparent); }
+
+  /* cards */
+  .grid { display:grid; gap:18px; }
+  .g3 { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .g4 { grid-template-columns:repeat(4,minmax(0,1fr)); }
+  .g2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .card { position:relative; background:linear-gradient(180deg,var(--card-bg),rgba(12,29,58,.92)); border:1px solid var(--line); border-radius:var(--r-xl); padding:24px; box-shadow:var(--shadow-sm); transition:transform .22s ease, border-color .22s ease, box-shadow .22s ease, background .22s ease; min-width:0; }
+  .card:hover { transform:translateY(-3px); border-color:var(--accent-line); background:linear-gradient(180deg,var(--card-hover),rgba(12,29,58,.95)); box-shadow:var(--shadow-md), 0 0 0 1px rgba(78,168,255,.08); }
+  .card h3 { font-size:18px; margin:16px 0 8px; letter-spacing:-.01em; }
+  .card p { font-size:15px; line-height:1.55; }
+  .card p + p { margin-top:8px; }
+  .ico { width:48px; height:48px; border-radius:14px; display:grid; place-items:center; background:var(--accent-bg); border:1px solid var(--accent-line); color:var(--accent-hi); box-shadow:inset 0 1px 0 rgba(255,255,255,.06); }
+  .ico.t { background:var(--accent2-bg); border-color:rgba(34,211,238,.45); color:var(--accent2); }
+  .ico.k { background:var(--ok-bg); border-color:var(--ok-line); color:var(--ok); }
+  .ico .ic { width:24px; height:24px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:12px; list-style:none; }
+  .chip { font:600 12px/1 var(--mono); color:var(--accent-hi); background:var(--accent-bg); border:1px solid rgba(78,168,255,.3); border-radius:999px; padding:6px 10px; }
+  .chip.t { color:var(--accent2); background:var(--accent2-bg); border-color:rgba(34,211,238,.3); }
+
+  /* steps */
+  .steps { counter-reset:s; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:18px; list-style:none; position:relative; }
+  .step { counter-increment:s; position:relative; background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r-xl); padding:24px; transition:transform .22s, border-color .22s; }
+  .step:hover { transform:translateY(-3px); border-color:var(--accent-line); }
+  .step::before { content:counter(s); display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--accent-grad); color:var(--on-accent); font:700 17px/1 var(--mono); box-shadow:0 6px 18px rgba(56,152,255,.35); }
+  .step h3 { font-size:18px; margin:16px 0 8px; }
+  .step p { font-size:14.8px; line-height:1.55; }
+  .step small { display:block; margin-top:12px; font:12.5px/1.45 var(--mono); color:var(--text-3); }
+
+  /* program */
+  .mods { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:12px; list-style:none; counter-reset:m; }
+  .mods li { counter-increment:m; display:flex; align-items:center; gap:14px; min-height:60px; padding:12px 16px; background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r-lg); transition:border-color .2s, background .2s; }
+  .mods li:hover { border-color:var(--accent-line); background:var(--card-hover); }
+  .mods li::before { content:counter(m, decimal-leading-zero); font:700 13px/1 var(--mono); color:var(--accent2); background:var(--accent2-bg); border-radius:8px; padding:7px 8px; flex:none; }
+  .mods b { display:block; font-size:15px; font-weight:600; line-height:1.3; }
+  .mods small { color:var(--text-3); font-size:12.5px; }
+
+  /* practice matrix */
+  .dept { background:var(--card-bg); border:1px solid var(--line); border-radius:var(--r-xl); padding:22px; min-width:0; }
+  .dept h3 { font-size:17px; margin-bottom:4px; }
+  .dept > p { font-size:13.5px; color:var(--text-3); margin-bottom:14px; }
+  .inc { list-style:none; display:grid; gap:10px; }
+  .inc li { padding:12px 14px; background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); transition:border-color .2s, transform .2s; }
+  .inc li:hover { border-color:var(--accent-line); transform:translateX(2px); }
+  .inc b { display:flex; align-items:center; justify-content:space-between; gap:10px; font-size:15px; }
+  .inc span { display:block; margin-top:4px; font-size:13.5px; color:var(--text-2); line-height:1.45; }
+  .lv { font:600 11px/1 var(--mono); border:1px solid currentColor; border-radius:999px; padding:4px 9px; white-space:nowrap; }
+  .lv.easy { color:var(--ok); background:var(--ok-bg); } .lv.medium { color:var(--warn); background:var(--warn-bg); } .lv.hard { color:var(--red); background:var(--red-bg); }
+  .legend { margin-top:22px; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; list-style:none; }
+  .legend li { font-size:14px; color:var(--text-2); display:flex; gap:10px; align-items:flex-start; }
+  .legend .lv { margin-top:2px; }
+
+  /* previews */
+  .prev-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; align-items:stretch; }
+  .prev { background:linear-gradient(180deg,var(--card-bg),rgba(12,29,58,.92)); border:1px solid var(--line); border-radius:var(--r-xl); padding:20px; display:flex; flex-direction:column; min-width:0; box-shadow:var(--shadow-sm); transition:border-color .22s, box-shadow .22s; }
+  .prev:hover { border-color:var(--accent-line); box-shadow:var(--shadow-md); }
+  .prev-t { display:flex; align-items:center; gap:10px; font-weight:600; font-size:16px; margin-bottom:14px; }
+  .prev-t .ico { width:34px; height:34px; border-radius:10px; }
+  .prev-t .ico .ic { width:18px; height:18px; }
+  .prev-cap { margin-top:14px; font-size:13.5px; color:var(--text-3); }
+  .qz { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:16px; flex:1; }
+  .qz-n { font:600 12px/1 var(--mono); color:var(--accent2); margin-bottom:10px; }
+  .qz-q { font-size:15px; font-weight:600; line-height:1.45; margin-bottom:12px; color:var(--text); }
+  .qz-o { display:flex; gap:10px; align-items:flex-start; padding:10px 12px; margin-top:8px; border:1px solid var(--line); border-radius:var(--r); background:var(--surface-2); font-size:13.8px; color:var(--text-2); line-height:1.45; }
+  .qz-o b { font:700 12px/1.6 var(--mono); color:var(--text-3); flex:none; }
+  .qz-o.ok { border-color:var(--ok-line); background:var(--ok-bg); color:var(--text); }
+  .qz-o.ok b { color:var(--ok); }
+  .qz-e { margin-top:12px; font-size:13.3px; line-height:1.5; color:var(--text-2); padding:10px 12px; border-left:3px solid var(--accent2); background:var(--accent2-bg); border-radius:0 var(--r) var(--r) 0; }
+  .svgbox { background:var(--bg-term); border:1px solid var(--line); border-radius:var(--r-lg); padding:8px; flex:1; display:grid; place-items:center; }
+  .svgbox svg { width:100%; height:auto; }
+  .tbl { width:100%; border-collapse:collapse; font-size:13px; }
+  .tbl th, .tbl td { text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:top; }
+  .tbl th { font:600 11.5px/1 var(--mono); color:var(--text-3); letter-spacing:.4px; text-transform:uppercase; }
+  .tbl td:first-child { font-family:var(--mono); color:var(--term-cmd); font-size:12.5px; white-space:nowrap; }
+  .tbl td:last-child { color:var(--text-2); }
+  .tbl-wrap { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); overflow-x:auto; }
+  .tabs { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; list-style:none; }
+  .tabs li { font:600 12px/1 var(--sans); padding:7px 11px; border-radius:999px; border:1px solid var(--line-strong); color:var(--text-2); background:var(--surface-2); }
+  .tabs li.on { background:var(--accent-bg); border-color:var(--accent-line); color:var(--accent-hi); }
+  .calc { background:var(--surface); border:1px solid var(--line); border-radius:var(--r-lg); padding:6px 14px; flex:1; }
+  .calc .in { font:600 15px/1 var(--mono); color:var(--term-cmd); padding:12px 0; border-bottom:1px solid var(--line); }
+  .calc dl { display:grid; grid-template-columns:auto 1fr; gap:0 16px; }
+  .calc dt, .calc dd { padding:8px 0; border-bottom:1px solid rgba(28,52,96,.6); font-size:13.3px; }
+  .calc dt { color:var(--text-3); } .calc dd { font-family:var(--mono); color:var(--text); text-align:right; }
+  .calc dl > :nth-last-child(-n+2) { border-bottom:0; }
+
+  /* audience */
+  .who h3 { margin-top:14px; }
+
+  /* CTA */
+  .cta { position:relative; overflow:hidden; text-align:center; padding:clamp(36px,6vw,64px) clamp(20px,5vw,56px); border-radius:var(--r-2xl); border:1px solid var(--accent-line); background:radial-gradient(600px 260px at 50% -20%, rgba(56,152,255,.35), transparent 70%), radial-gradient(500px 240px at 90% 120%, rgba(34,211,238,.18), transparent 70%), linear-gradient(180deg,#0f2650,#0b1d3b); box-shadow:var(--shadow-lg); }
+  .cta h2 { font-size:clamp(26px,4vw,42px); margin-bottom:14px; }
+  .cta p { max-width:60ch; margin:0 auto; font-size:clamp(15.5px,1.8vw,18px); }
+  .cta .hero-cta { justify-content:center; }
+
+  /* footer */
+  footer { border-top:1px solid var(--line); padding:36px 0 44px; margin-top:clamp(20px,4vw,40px); }
+  .foot { display:grid; grid-template-columns:1.3fr 1fr 1fr; gap:28px; }
+  .foot p { font-size:14px; color:var(--text-3); max-width:42ch; margin-top:10px; }
+  .foot h4 { font:600 12px/1 var(--mono); letter-spacing:1.2px; text-transform:uppercase; color:var(--text-3); margin-bottom:10px; }
+  .foot ul { list-style:none; }
+  .foot li a { display:inline-flex; align-items:center; min-height:var(--tap); color:var(--text-2); font-size:14.5px; }
+  .foot li a:hover { color:var(--accent-hi); }
+  .copy { margin-top:22px; padding-top:18px; border-top:1px solid var(--line); font-size:13px; color:var(--text-3); }
+
+  /* ---------- responsive ---------- */
+  @media (max-width:1020px) {
+    .hero-grid { grid-template-columns:minmax(0,1fr); }
+    .g3 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .g4, .steps { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .prev-grid { grid-template-columns:minmax(0,1fr); }
+    .stats { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .stats li:last-child { grid-column:span 1; }
+  }
+  @media (max-width:960px) {
+    .js .burger { display:inline-flex; }
+    .js .nav-links { display:none; position:absolute; left:0; right:0; top:100%; flex-direction:column; align-items:stretch; gap:4px; margin:0; padding:12px var(--gutter) 18px; background:#0a1a33; border-bottom:1px solid var(--line-strong); box-shadow:var(--shadow-lg); max-height:calc(100vh - var(--nav-h)); max-height:calc(100dvh - var(--nav-h)); overflow-y:auto; }
+    .js .nav-links.open { display:flex; }
+    .js .nav-links a { padding:0 14px; font-size:16px; }
+    .js .nav-links a.btn { padding:11px 16px; font-size:15px; }
+    .js .nav-links .nav-cta { margin:8px 0 0; }
+    .js .nav-links .nav-cta .btn { width:100%; }
+    html:not(.js) .nav-in { flex-wrap:wrap; padding-bottom:8px; }
+    html:not(.js) .nav-links { flex-wrap:wrap; margin-left:0; }
+  }
+  @media (max-width:700px) {
+    .g3, .g4, .g2, .steps { grid-template-columns:minmax(0,1fr); }
+    .legend { grid-template-columns:minmax(0,1fr); }
+    .stats { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .stats li:last-child { grid-column:1 / -1; }
+    .foot { grid-template-columns:minmax(0,1fr); }
+    .hero-cta .btn { flex:1 1 100%; }
+    .card, .step, .dept { padding:20px; }
+    .term pre { font-size:11.5px; padding:14px 12px 16px; }
+    .term-bar b { font-size:11px; }
+  }
+  @media (max-width:380px) { .term-bar em { display:none; } }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *, *::before, *::after { animation:none !important; transition:none !important; }
+    .btn:hover, .card:hover, .step:hover, .inc li:hover { transform:none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">К содержимому</a>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 10v4M12 17.4v.1"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2V5Z"/><path d="M8 7h7M8 11h5"/></symbol>
+    <symbol id="i-topo" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="5" cy="19" r="2"/><circle cx="19" cy="19" r="2"/><path d="M12 7v4M12 11l-6 6M12 11l6 6"/></symbol>
+    <symbol id="i-term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="m7 9 3 3-3 3M13 15h4"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h4"/></symbol>
+    <symbol id="i-calc" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></symbol>
+    <symbol id="i-unlock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 7.6-1.7"/></symbol>
+    <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3.2 3 3.2 15 0 18M12 3c-3.2 3-3.2 15 0 18"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></symbol>
+    <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2-6 4 12 2-6h6"/></symbol>
+    <symbol id="i-cap" viewBox="0 0 24 24"><path d="m2 9 10-5 10 5-10 5L2 9Z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6"/></symbol>
+    <symbol id="i-chat" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4V5Z"/><path d="M8 10h8"/></symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="top">
+  <div class="wrap nav-in">
+    <a class="logo" href="landing.html" aria-label="NETDRILL — на главную">
+      <span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h5M14 12h5M12 5v5M12 14v5"/><circle cx="12" cy="12" r="2"/></svg></span>
+      NETDRILL
+    </a>
+    <button class="burger" id="burger" type="button" aria-expanded="false" aria-controls="nav-links" aria-label="Открыть меню"><span></span></button>
+    <nav aria-label="Основная навигация" style="display:contents">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="index.html#theory">Теория</a></li>
+        <li><a href="index.html#practice">Практика</a></li>
+        <li><a href="index.html#schemes">Схемы</a></li>
+        <li><a href="index.html#reference">Справочник</a></li>
+        <li><a href="index.html#ipcalc">IP-калькулятор</a></li>
+        <li class="nav-cta"><a class="btn btn-primary btn-sm" href="index.html">Открыть тренажёр</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ===== HERO ===== -->
+<div class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <span class="eyebrow"><i aria-hidden="true"></i>Тренажёр для сетевых инженеров</span>
+        <h1>Учись разбирать <span class="grad">сетевые инциденты</span> как на реальной сети</h1>
+        <p class="lead">NETDRILL — браузерный тренажёр траблшутинга: сначала теория в формате курсов NetAcad с контрольными вопросами и квизами, затем инциденты в CLI-симуляторе — MPLS/SR, BGP, кампус. Находи root cause по <code style="font-family:var(--mono);font-size:.92em;color:var(--term-cmd)">show</code>-командам, а не по подсказке.</p>
+        <div class="hero-cta">
+          <a class="btn btn-primary btn-lg" href="index.html#theory">Начать обучение <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+          <a class="btn btn-ghost btn-lg" href="index.html">Открыть тренажёр</a>
+        </div>
+        <p class="hero-note">
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Без установки и регистрации</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Работает на телефоне</span>
+          <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>Прогресс сохраняется в браузере</span>
+        </p>
+      </div>
+
+      <figure class="term" aria-label="Пример инцидента в CLI-симуляторе: BGP-сосед в Idle">
+        <div class="term-bar"><i></i><i></i><i></i><b>CORE-MSK-01 · console</b><em>инцидент: BGP Idle</em></div>
+<pre tabindex="0" role="region" aria-label="Вывод команд show в симуляторе"><span class="d">NETDRILL: BGP-сосед 10.0.0.2 в Idle.</span>
+<span class="p">CORE-MSK-01#</span> <span class="c">show ip bgp summary</span>
+Neighbor     V    AS  Up/Down  State/PfxRcd
+10.0.0.2     4 65099    never  <span class="e">Idle</span>
+10.0.0.6     4 65002    2d14h  <span class="o">12</span>
+
+<span class="p">CORE-MSK-01#</span> <span class="c">show ip interface brief</span>
+Interface   IP-Address  Status  Protocol
+Vlan10      10.0.0.1    <span class="e">down    down</span>
+
+<span class="p">CORE-MSK-01#</span> <span class="c">show vlan brief</span>
+VLAN Name      Status
+1    default   active
+20   OFFICE    active
+30   SERVERS   active   <span class="w">&lt;- VLAN 10 нет</span>
+
+<span class="p">CORE-MSK-01#</span> <span class="c">conf t</span>
+<span class="p">CORE-MSK-01(config)#</span> <span class="c">vlan 10</span>
+<span class="o">%BGP-5-ADJCHANGE: neighbor 10.0.0.2 Up</span>
+<span class="p">CORE-MSK-01(config)#</span> <span class="cur"></span></pre>
+        <figcaption class="term-foot"><span class="tag">✓ инцидент решён</span>Разбор: почему упал SVI и как это искать</figcaption>
+      </figure>
+    </div>
+
+    <ul class="stats" aria-label="Состав тренажёра">
+      <li><b>11</b><span>модулей теории</span></li>
+      <li><b>25</b><span>уроков: лекция + квиз</span></li>
+      <li><b>145</b><span>вопросов квизов</span></li>
+      <li><b>9</b><span>инцидентов в CLI-симуляторе</span></li>
+      <li><b>6</b><span>вендоров в справочнике команд</span></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ===== FEATURES ===== -->
+<section id="features" aria-labelledby="h-features">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Что внутри</p>
+      <h2 id="h-features">Всё, чтобы научиться, а не просто прочитать</h2>
+      <p>Теория, практика и справочные инструменты собраны в одном окне: из любого инцидента можно открыть справочник или калькулятор и вернуться обратно.</p>
+    </div>
+    <div class="grid g3">
+      <article class="card">
+        <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-alert"/></svg></div>
+        <h3>Практика на реальных инцидентах</h3>
+        <p>9 сцен в трёх отделах: транспортная сеть (MPLS, LDP, RSVP-TE, SR), провайдерская (BGP, route-reflector, prefix-limit) и кампусная (VLAN, STP, HSRP, DHCP snooping). Симптомы обманчивы, причина — на другом уровне.</p>
+      </article>
+      <article class="card">
+        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-book"/></svg></div>
+        <h3>Теория уровня NetAcad</h3>
+        <p>Модули идут в порядке курсов Cisco NetAcad. Лекции из разделов с контрольным вопросом после каждого, глоссарий и примеры конфигов Cisco и Juniper, затем квиз из 5–6 вопросов.</p>
+        <ul class="chips"><li class="chip t">лекции</li><li class="chip t">чекпоинты</li><li class="chip t">квизы</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-topo"/></svg></div>
+        <h3>Схемы топологий</h3>
+        <p>Справочные схемы для проектирования с описанием: зачем, когда применять, ключевые моменты и типичные ошибки. Масштаб и прокрутка, на телефоне — во весь экран.</p>
+        <ul class="chips"><li class="chip">ЦОД leaf-spine</li><li class="chip">EVPN/VXLAN</li><li class="chip">кампус</li><li class="chip">ISP-edge</li><li class="chip">MPLS/SR</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-term"/></svg></div>
+        <h3>CLI-симулятор</h3>
+        <p>Консоль в стиле Cisco IOS: режимы exec и configure terminal, сокращения команд (<code style="font-family:var(--mono);font-size:.9em;color:var(--term-cmd)">sh</code>, <code style="font-family:var(--mono);font-size:.9em;color:var(--term-cmd)">conf t</code>, <code style="font-family:var(--mono);font-size:.9em;color:var(--term-cmd)">wr</code>), быстрые команды, подсказки и баллы за решение.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></div>
+        <h3>Справочник команд по вендорам</h3>
+        <p>Синтаксис и примеры с фильтром по тексту. Не подтверждённые строки помечены «проверить через ?».</p>
+        <ul class="chips"><li class="chip">Cisco</li><li class="chip">Juniper</li><li class="chip">B4COM</li><li class="chip">Eltex</li><li class="chip">Qtech</li><li class="chip">FortiGate</li></ul>
+      </article>
+      <article class="card">
+        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></div>
+        <h3>IP-калькулятор</h3>
+        <p>IPv4: адрес с маской (<code style="font-family:var(--mono);font-size:.9em;color:var(--term-cmd)">192.0.2.10/24</code> или через точку), сеть, wildcard, диапазон хостов. /31 считается по RFC 3021.</p>
+      </article>
+      <article class="card">
+        <div class="ico k"><svg class="ic" aria-hidden="true"><use href="#i-unlock"/></svg></div>
+        <h3>Прогресс и открытие уровней</h3>
+        <p>Практика открывается, когда сданы квизы всех уроков. Три ошибки подряд на инциденте — возврат к нужному уроку. Лекции, квизы и статусы сцен сохраняются в браузере.</p>
+      </article>
+      <article class="card">
+        <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-phone"/></svg></div>
+        <h3>Мобильная адаптация</h3>
+        <p>Интерфейс рассчитан на телефон: крупные кнопки не меньше 44 px, быстрые команды вместо набора на клавиатуре, справочник карточками, схемы на весь экран.</p>
+      </article>
+      <article class="card">
+        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-globe"/></svg></div>
+        <h3>В браузере, без установки</h3>
+        <p>Открыл страницу и учишься: тренажёр — один HTML-файл без внешних зависимостей, шрифтов и CDN, поэтому работает и в закрытом контуре. Иллюстрации лежат рядом в папке <code style="font-family:var(--mono);font-size:.9em;color:var(--term-cmd)">img/</code>.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW ===== -->
+<section id="how" class="band" aria-labelledby="h-how">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Как это работает</p>
+      <h2 id="h-how">Четыре шага от теории до разбора</h2>
+      <p>Сначала понимание, потом практика: на инциденте ты уже знаешь, что и где проверять.</p>
+    </div>
+    <ol class="steps">
+      <li class="step"><h3>Теория</h3><p>Лекция из разделов; после каждого — контрольный вопрос. Следующий раздел открывается после верного ответа.</p><small>25 уроков · 73 раздела</small></li>
+      <li class="step"><h3>Квиз</h3><p>Квиз открывается после лекции. Он пройден, только если все ответы верны; при ошибке покажем объяснение и начнём заново.</p><small>5–6 вопросов на урок</small></li>
+      <li class="step"><h3>Практика на инциденте</h3><p>Когда сданы все квизы, открываются сцены. Выбери отдел и сложность, читай логи и ищи причину командами show.</p><small>3 отдела × 3 уровня</small></li>
+      <li class="step"><h3>Разбор</h3><p>После решения — разбор root cause: что сломалось и почему симптом выглядел именно так. Ошибся трижды подряд — вернёшься к уроку по теме.</p><small>root cause + повтор теории</small></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== PROGRAM ===== -->
+<section id="program" aria-labelledby="h-program">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Программа теории</p>
+      <h2 id="h-program">11 модулей от Ethernet до MPLS и SR</h2>
+      <p>Рекомендуемый порядок, как в курсах Cisco NetAcad, но уроки можно проходить в любом порядке.</p>
+    </div>
+    <ol class="mods">
+      <li><div><b>Ethernet и основы L2</b><small>1 урок</small></div></li>
+      <li><div><b>VLAN и trunking</b><small>2 урока</small></div></li>
+      <li><div><b>STP</b><small>2 урока</small></div></li>
+      <li><div><b>IP-адресация и маски</b><small>2 урока</small></div></li>
+      <li><div><b>Маршрутизация</b><small>1 урок</small></div></li>
+      <li><div><b>OSPF</b><small>3 урока</small></div></li>
+      <li><div><b>Основы BGP</b><small>4 урока</small></div></li>
+      <li><div><b>Резервирование шлюза (FHRP)</b><small>1 урок</small></div></li>
+      <li><div><b>QoS</b><small>2 урока</small></div></li>
+      <li><div><b>Безопасность портов</b><small>3 урока</small></div></li>
+      <li><div><b>MPLS и SR (обзор)</b><small>4 урока</small></div></li>
+    </ol>
+  </div>
+</section>
+
+<!-- ===== PRACTICE ===== -->
+<section id="practice" class="band" aria-labelledby="h-practice">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Практика</p>
+      <h2 id="h-practice">9 инцидентов: от очевидной ошибки до скрытой причины</h2>
+      <p>Каждая сцена — отдельное устройство со своим состоянием, логами и ловушками. Исправляешь конфигурацию так же, как на живой сети.</p>
+    </div>
+    <div class="grid g3">
+      <div class="dept">
+        <h3>Транспортная сеть</h3>
+        <p>MPLS, LDP, RSVP-TE, Segment Routing, IGP-метрики</p>
+        <ul class="inc">
+          <li><b>Метка потерялась <span class="lv easy">лёгкий</span></b><span>L3VPN до PE-TVR-01 не работает, хотя IGP в норме.</span></li>
+          <li><b>Кривая метрика <span class="lv medium">средний</span></b><span>Задержка МСК → НСК выросла в 5 раз, резервная РРЛ перегружена.</span></li>
+          <li><b>Туннель без пути <span class="lv hard">сложный</span></b><span>TE-туннель до PE-SPB-01 лежит, а ping до него проходит.</span></li>
+        </ul>
+      </div>
+      <div class="dept">
+        <h3>Провайдерская сеть</h3>
+        <p>BGP-пиринги, route-reflector, prefix-limit, фильтрация, AS-path</p>
+        <ul class="inc">
+          <li><b>Тихий пир <span class="lv easy">лёгкий</span></b><span>BGP-сосед провайдера 10.0.0.2 в Idle, ping до него не проходит.</span></li>
+          <li><b>Потолок префиксов <span class="lv medium">средний</span></b><span>Клиент жалуется на «флапы канала», BGP-сессия с ним лежит.</span></li>
+          <li><b>Невидимый маршрут <span class="lv hard">сложный</span></b><span>Префикс нового клиента виден на PE1, но не доходит до PE2.</span></li>
+        </ul>
+      </div>
+      <div class="dept">
+        <h3>Кампусная сеть</h3>
+        <p>VLAN, STP, HSRP/VRRP, DHCP snooping, port-security</p>
+        <ul class="inc">
+          <li><b>Телефон с хвостом <span class="lv easy">лёгкий</span></b><span>В бухгалтерии поставили IP-телефон — и пропала сеть на ПК.</span></li>
+          <li><b>Живой мёртвый шлюз <span class="lv medium">средний</span></b><span>VLAN 20 без интернета, а шлюз 10.20.0.1 при этом пингуется.</span></li>
+          <li><b>Тихий DHCP <span class="lv hard">сложный</span></b><span>Новый этаж (VLAN 30) не получает адреса, сервер DHCP жив.</span></li>
+        </ul>
+      </div>
+    </div>
+    <ul class="legend" aria-label="Уровни сложности">
+      <li><span class="lv easy">лёгкий</span>одна явная ошибка</li>
+      <li><span class="lv medium">средний</span>обманчивый симптом или два шага</li>
+      <li><span class="lv hard">сложный</span>несколько неисправностей, причина на другом уровне</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===== PREVIEW ===== -->
+<section id="preview" aria-labelledby="h-prev">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Внутри тренажёра</p>
+      <h2 id="h-prev">Как это выглядит</h2>
+      <p>Короткие превью основных экранов. Всё в одном стиле и одинаково читается на ноутбуке и на телефоне.</p>
+    </div>
+    <div class="prev-grid">
+
+      <article class="prev">
+        <div class="prev-t"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></span>Квиз с разбором ответа</div>
+        <div class="qz">
+          <div class="qz-n">ВОПРОС 5 / 5 · VLAN и SVI</div>
+          <div class="qz-q">BGP-сосед в подсети SVI висит в Idle, SVI в down. С чего начать диагностику?</div>
+          <div class="qz-o"><b>1</b>С пароля BGP (neighbor password)</div>
+          <div class="qz-o ok"><b>2 ✓</b>С show vlan brief и show interfaces trunk: есть ли VLAN и разрешён ли он на транке</div>
+          <div class="qz-o"><b>3</b>С таймеров keepalive/hold</div>
+          <div class="qz-e">Сессия не поднимется, пока не работает L2/SVI под ней: сначала проверь VLAN и транк.</div>
+        </div>
+        <p class="prev-cap">Правильный ответ и пояснение после каждого вопроса.</p>
+      </article>
+
+      <article class="prev">
+        <div class="prev-t"><span class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-topo"/></svg></span>Схемы топологий</div>
+        <div class="svgbox">
+          <svg viewBox="0 0 420 250" role="img" aria-label="Схема leaf-spine: два spine, четыре leaf, серверы">
+            <defs>
+              <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4ea8ff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient>
+            </defs>
+            <g stroke="#2b4a80" stroke-width="1.6" fill="none">
+              <path d="M120 62 L70 148M120 62 L170 148M120 62 L270 148M120 62 L370 148"/>
+              <path d="M300 62 L70 148M300 62 L170 148M300 62 L270 148M300 62 L370 148"/>
+              <path d="M70 178 L70 210M170 178 L170 210M270 178 L270 210M370 178 L370 210" stroke="#1c3460"/>
+            </g>
+            <g font-family="JetBrains Mono, ui-monospace, monospace" font-size="12" font-weight="700" text-anchor="middle">
+              <rect x="70" y="30" width="100" height="32" rx="9" fill="#11264a" stroke="#4ea8ff" stroke-width="1.6"/><text x="120" y="51" fill="#7cc0ff">SPINE-1</text>
+              <rect x="250" y="30" width="100" height="32" rx="9" fill="#11264a" stroke="#4ea8ff" stroke-width="1.6"/><text x="300" y="51" fill="#7cc0ff">SPINE-2</text>
+              <g fill="#0c1d3a" stroke="#22d3ee" stroke-width="1.6">
+                <rect x="30" y="148" width="80" height="30" rx="9"/><rect x="130" y="148" width="80" height="30" rx="9"/><rect x="230" y="148" width="80" height="30" rx="9"/><rect x="330" y="148" width="80" height="30" rx="9"/>
+              </g>
+              <g fill="#67e8f9"><text x="70" y="168">LEAF-1</text><text x="170" y="168">LEAF-2</text><text x="270" y="168">LEAF-3</text><text x="370" y="168">LEAF-4</text></g>
+              <g fill="#0a1a33" stroke="#2b4a80" stroke-width="1.4">
+                <rect x="40" y="210" width="60" height="22" rx="6"/><rect x="140" y="210" width="60" height="22" rx="6"/><rect x="240" y="210" width="60" height="22" rx="6"/><rect x="340" y="210" width="60" height="22" rx="6"/>
+              </g>
+              <g fill="#93aacb" font-size="10.5" font-weight="600"><text x="70" y="225">srv</text><text x="170" y="225">srv</text><text x="270" y="225">srv</text><text x="370" y="225">border</text></g>
+              <text x="210" y="100" fill="#4ea8ff" font-size="10.5" font-weight="600" letter-spacing=".6">eBGP · ECMP</text>
+            </g>
+          </svg>
+        </div>
+        <p class="prev-cap">Упрощённая иллюстрация. Полные схемы с описанием — во вкладке «Схемы» тренажёра.</p>
+      </article>
+
+      <article class="prev">
+        <div class="prev-t"><span class="ico"><svg class="ic" aria-hidden="true"><use href="#i-list"/></svg></span>Справочник команд</div>
+        <ul class="tabs" aria-label="Вендоры"><li class="on">Cisco</li><li>Juniper</li><li>B4COM</li><li>Eltex</li><li>Qtech</li><li>FortiGate</li></ul>
+        <div class="tbl-wrap">
+          <table class="tbl">
+            <thead><tr><th scope="col">Команда</th><th scope="col">Описание</th></tr></thead>
+            <tbody>
+              <tr><td>show ip interface brief</td><td>Краткий статус L3-интерфейсов: IP, status, protocol</td></tr>
+              <tr><td>show ip bgp summary</td><td>Соседи BGP и их состояние</td></tr>
+              <tr><td>show vlan brief</td><td>VLAN и access-порты</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="prev-cap">Фильтр по команде, описанию и примеру; в справочнике 142 строки на 6 вендоров.</p>
+      </article>
+
+      <article class="prev">
+        <div class="prev-t"><span class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-calc"/></svg></span>IP-калькулятор</div>
+        <div class="calc">
+          <div class="in">192.0.2.10/24</div>
+          <dl>
+            <dt>Маска</dt><dd>255.255.255.0</dd>
+            <dt>Wildcard</dt><dd>0.0.0.255</dd>
+            <dt>Сеть</dt><dd>192.0.2.0/24</dd>
+            <dt>Broadcast</dt><dd>192.0.2.255</dd>
+            <dt>Диапазон хостов</dt><dd>192.0.2.1 – 192.0.2.254</dd>
+            <dt>Хостов (usable)</dt><dd>254</dd>
+          </dl>
+        </div>
+        <p class="prev-cap">Пример расчёта: адрес из документационного диапазона 192.0.2.0/24.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- ===== AUDIENCE ===== -->
+<section id="audience" class="band" aria-labelledby="h-who">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="kicker">Для кого</p>
+      <h2 id="h-who">Кому пригодится NETDRILL</h2>
+    </div>
+    <div class="grid g4">
+      <article class="card who">
+        <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-cap"/></svg></div>
+        <h3>Студенты NetAcad / CCNA</h3>
+        <p>Теория в порядке курса с проверкой понимания и CLI, где можно пробовать команды без риска для настоящей сети.</p>
+      </article>
+      <article class="card who">
+        <div class="ico t"><svg class="ic" aria-hidden="true"><use href="#i-user"/></svg></div>
+        <h3>Начинающие сетевые инженеры</h3>
+        <p>Переход от «знаю, что такое VLAN» к «понимаю, почему SVI в down и где искать причину».</p>
+      </article>
+      <article class="card who">
+        <div class="ico"><svg class="ic" aria-hidden="true"><use href="#i-pulse"/></svg></div>
+        <h3>Эксплуатация и NOC</h3>
+        <p>Тренировка диагностики по цепочке симптомов, справочник команд разных вендоров под рукой, схемы типовых топологий.</p>
+      </article>
+      <article class="card who">
+        <div class="ico k"><svg class="ic" aria-hidden="true"><use href="#i-chat"/></svg></div>
+        <h3>Подготовка к собеседованиям</h3>
+        <p>Квизы по L2, L3, BGP, OSPF, QoS и MPLS, а также инциденты, на которых отрабатывается логика диагностики.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA ===== -->
+<section aria-labelledby="h-cta" style="padding-top:clamp(24px,4vw,40px)">
+  <div class="wrap">
+    <div class="cta">
+      <h2 id="h-cta">Готов разобрать первый инцидент?</h2>
+      <p>Начни с теории или сразу открой тренажёр: справочник, IP-калькулятор и схемы доступны в любой момент.</p>
+      <div class="hero-cta">
+        <a class="btn btn-primary btn-lg" href="index.html#theory">Начать обучение <svg class="ic" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost btn-lg" href="index.html">Открыть тренажёр</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="logo" href="landing.html" aria-label="NETDRILL — наверх"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12h5M14 12h5M12 5v5M12 14v5"/><circle cx="12" cy="12" r="2"/></svg></span>NETDRILL</a>
+        <p>Тренажёр сетевых инцидентов для инженеров: теория, CLI-симулятор, схемы и справочник в одном окне браузера.</p>
+      </div>
+      <div>
+        <h4>Тренажёр</h4>
+        <ul>
+          <li><a href="index.html#theory">Теория</a></li>
+          <li><a href="index.html#practice">Практика</a></li>
+          <li><a href="index.html#schemes">Схемы</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Инструменты</h4>
+        <ul>
+          <li><a href="index.html#reference">Справочник команд</a></li>
+          <li><a href="index.html#ipcalc">IP-калькулятор</a></li>
+          <li><a href="https://github.com/starikovve/tir" rel="noopener">Исходный код на GitHub</a></li>
+        </ul>
+      </div>
+    </div>
+    <p class="copy">Адреса, номера AS и имена устройств в примерах — учебные. Тренажёр не заменяет документацию производителя.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  var root = document.documentElement;
+  root.classList.add('js');
+  var btn = document.getElementById('burger');
+  var list = document.getElementById('nav-links');
+  if (!btn || !list) return;
+  function set(open) {
+    list.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.setAttribute('aria-label', open ? 'Закрыть меню' : 'Открыть меню');
+  }
+  btn.addEventListener('click', function () { set(btn.getAttribute('aria-expanded') !== 'true'); });
+  list.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) set(false); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && btn.getAttribute('aria-expanded') === 'true') { set(false); btn.focus(); }
+  });
+  var mq = window.matchMedia ? window.matchMedia('(min-width:961px)') : null;
+  if (mq && mq.addEventListener) mq.addEventListener('change', function (e) { if (e.matches) set(false); });
+})();
+</script>
+</body>
+</html>

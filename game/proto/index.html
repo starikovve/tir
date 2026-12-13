@@ -545,6 +545,27 @@
     .topo-tools .hbtn { flex:1 1 auto; min-height:var(--tap); }
     .topo-card:hover { transform:none; }
   }
+  /* v0.10: grouped scheme list, «О проекте» link */
+  .topo-list { display:block; }
+  .topo-group { margin:var(--s4) 0 0; }
+  .topo-group:first-child { margin-top:var(--s3); }
+  .topo-group-h { display:flex; align-items:center; gap:8px; font-size:12px; font-weight:700; letter-spacing:.07em; text-transform:uppercase; color:var(--text-3); margin:0 0 var(--s2); }
+  .topo-group-n { font-size:11.5px; letter-spacing:0; color:var(--accent); background:var(--accent-bg); border:1px solid var(--accent-line); border-radius:999px; padding:0 8px; }
+  .topo-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 330px), 1fr)); gap:var(--s3); }
+  .mhead { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s2) var(--s3); }
+  .mhead .mtitle { flex:1 1 auto; min-width:0; }
+  .about-link { flex:none; display:inline-flex; align-items:center; min-height:36px; margin-top:2px; padding:4px 14px; border:1px solid var(--line); border-radius:999px; font-size:var(--fs-sm); font-weight:600; color:var(--text-2); text-decoration:none; white-space:nowrap; transition:color .18s ease, border-color .18s ease, background-color .18s ease; }
+  .about-link:hover { color:var(--accent); border-color:var(--accent-line); background:var(--accent-bg); }
+  .about-link:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+  @media (max-width: 600px) {
+    .topo-card { display:grid; grid-template-columns:112px minmax(0, 1fr); grid-template-rows:auto auto 1fr; column-gap:12px; row-gap:4px; padding:10px; align-items:start; }
+    .topo-thumb { grid-row:1 / 4; aspect-ratio:4 / 3; }
+    .topo-ct { font-size:15px; line-height:1.3; padding:0; }
+    .topo-cs { font-size:13px; padding:0; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+    .topo-tags { padding:0; gap:4px; }
+    .topo-tag { font-size:11px; padding:0 7px; }
+    .about-link { min-height:44px; padding:4px 12px; }
+  }
 </style>
 </head>
 <body>
@@ -553,7 +574,7 @@
   <div id="stats"><span id="timer">00:00</span><span id="score">очки: 0</span><span id="hints">подсказки: 3</span><span id="fails" style="display:none">ошибки: 0/3</span><button id="theorybtn" class="hbtn" type="button" onclick="openTheory()">Теория</button> <button id="refbtn" class="hbtn" type="button" onclick="openRef()">Справочник команд</button> <button id="calcbtn" class="hbtn" type="button" onclick="openCalc()">IP-калькулятор</button> <button id="menubtn" class="hbtn" type="button" onclick="showMenu()" style="display:none">Меню</button></div>
 </header>
 <div id="menu">
-  <div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div>
+  <div class="mhead"><div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div><a id="about-link" class="about-link" href="landing.html">О проекте</a></div>
   <div id="menu-tabs" class="mtabs" role="tablist"><button id="tab-theory" class="mtab cur" type="button" role="tab" aria-selected="true" onclick="menuTab('theory')">Теория</button><button id="tab-practice" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('practice')">Практика</button><button id="tab-schemes" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('schemes')">Схемы</button></div>
   <div id="migr-msg" class="mmsg"></div>
   <div id="menu-theory">
@@ -577,7 +598,7 @@ VLAN, STP, HSRP/VRRP, DHCP snooping, port-security
   </div>
   <div id="menu-schemes" style="display:none">
     <div class="msub">Схемы: типовые топологии для реальных задач</div>
-    <div class="mrule">Справочные схемы для проектирования: ЦОД, EVPN/VXLAN, стыки площадок, кампус и интернет-граница. Открой карточку — схема крупно (масштаб и прокрутка, на телефоне — во весь экран) и описание: зачем, когда применять, ключевые моменты и типичные ошибки. Адреса и номера AS — примерные.</div>
+    <div class="mrule">Справочные схемы для проектирования: ЦОД и EVPN/VXLAN, кампус и филиал, резервирование стыков, MPLS L3VPN и Segment Routing, интернет-граница, Zero Trust. Открой карточку — схема крупно (масштаб и прокрутка, на телефоне — во весь экран) и описание: зачем, когда применять, ключевые моменты и типичные ошибки. Адреса и номера AS — примерные.</div>
     <div id="topo-list" class="topo-list"></div>
   </div>
   <div id="menu-level" style="display:none">
@@ -4989,24 +5010,172 @@ const TOPO = [
     notes: [
       'FortiGate и Ideco — в режиме HA active-passive. BGP можно поднять и на FortiGate, но разделять роли (маршрутизация отдельно, безопасность отдельно) проще в эксплуатации.',
       'Juniper MX/SRX и Eltex ESR: фильтры приёма и анонса — policy-statement/route-map с prefix-list, max-prefix — на уровне соседа.'
+    ] },
+  { id: 'dual-homed-edge', title: 'Dual-homed площадка (multi-homed edge)', sub: 'Два edge-маршрутизатора, два провайдера/PE по разным трассам, VRRP с трекингом, BFD', tags: ['Edge', 'VRRP', 'BGP', 'BFD'],
+    purpose: 'Убрать единую точку отказа на выходе площадки: отказ канала, маршрутизатора или узла провайдера не должен останавливать офис. Два независимых пути наружу и шлюз LAN, который переезжает автоматически.',
+    when: 'Головной офис, производство, площадка с телефонией или критичными сервисами — когда нужен SLA выше, чем даёт один канал. Так же строится стык площадки с MPLS-сетью оператора: два CE на два разных PE.',
+    points: [
+      'Диверсность важнее количества: разные операторы (или хотя бы разные PE и узлы), разные кабельные вводы в здание, разные трассы. Два канала в одном кабеле отказывают вместе.',
+      'Каждый канал — на своём маршрутизаторе (Edge-R1 и Edge-R2), между ними прямой линк. iBGP по loopback с next-hop-self, чтобы каждый знал маршруты обоих провайдеров.',
+      'Шлюз для LAN — VRRP (HSRP на Cisco): VIP .1, у R1 приоритет 110 и preempt, у R2 — 100. На R1 track состояния uplink или BGP-сессии: при отказе приоритет падает ниже 100, мастером становится R2.',
+      'Вместо VRRP часто лучше динамика к ядру LAN: OSPF между edge и core, default-originate только при наличии маршрута от провайдера (conditional default). Тогда переключение решает IGP без общего L2-сегмента.',
+      'BFD на стыке с провайдером (300 мс × 3) вместо таймеров BGP 60/180 с: обрыв без падения линка (медиаконвертер, L2-сеть оператора) обнаруживается примерно за секунду.',
+      'Исходящий трафик: local-preference выше на основном канале или балансировка по префиксам. Входящий: AS-path prepend или community провайдера на резервном канале; для своей PI-сети нужен свой AS.',
+      'Без своего AS и PI — static + tracking: основной default с проверкой IP SLA до адресов за провайдером, резервный — плавающий static с AD 250. Входящие сервисы публикуются через NAT на адресах каждого провайдера и DNS.'
+    ],
+    pitfalls: [
+      'Два «разных» провайдера на деле идут через одну трассу или один узел — и отказывают одновременно.',
+      'track смотрит только на свой интерфейс: линк поднят, а провайдер за ним недоступен — трафик уходит в «чёрную дыру».',
+      'IP SLA пингует шлюз провайдера: шлюз отвечает, а дальше пусто. Проверяйте 2–3 адреса за провайдером.',
+      'Нет прямого линка или iBGP между edge — маршрутизатор с упавшим каналом не знает обходного пути.',
+      'preempt выключен или без задержки: после восстановления R1 не забирает роль мастера или забирает её раньше, чем поднялся BGP.',
+      'Асимметрия при stateful FW/NAT на разных узлах: ответы уходят через другого провайдера и отбрасываются.'
+    ],
+    notes: [
+      'Eltex ESR: VRRP с track (по IP SLA или маршруту), BFD для BGP и статических маршрутов — синтаксис уточните по документации вашей версии ПО.',
+      'Juniper: VRRP с track interface/route и priority-cost; BFD — bfd-liveness-detection у соседа или группы BGP.',
+      'FortiGate как edge: SD-WAN с performance SLA вместо VRRP на маршрутизаторах; HA-пара — FGCP active-passive.'
+    ] },
+  { id: 'collapsed-core', title: 'Филиал: collapsed core', sub: 'Два L3-коммутатора (стек/MLAG), access с LACP в оба, NGFW-пара, SD-WAN до ЦО, VLAN и Wi-Fi', tags: ['Филиал', 'Кампус', 'SD-WAN', 'NGFW'],
+    purpose: 'Простая и отказоустойчивая сеть небольшого офиса: ядро и распределение совмещены в паре L3-коммутаторов, безопасность и связь с ЦО — на паре NGFW. Меньше устройств и точек настройки.',
+    when: 'Офис или филиал от 20–30 до нескольких сотен пользователей в одном здании, до 10–15 access-коммутаторов. Когда отдельный уровень core не окупается, а один коммутатор — единая точка отказа.',
+    points: [
+      'Ядро — два L3-коммутатора: стек (одно управление, проще) или MLAG (две независимые ОС, обновление без простоя). Шлюзы VLAN (SVI) — на ядре: в стеке шлюз один, в MLAG — VRRP или anycast-шлюз, если поддерживается.',
+      'Каждый access подключён LACP-группой в оба коммутатора ядра (стек/MC-LAG): оба линка активны, STP ничего не блокирует, но остаётся включённым как защита от петель.',
+      'NGFW-пара (FortiGate, Ideco) в HA active-passive: два Интернет-канала, NAT, VPN до ЦО, фильтрация. С ядром — через transit-VLAN (/29, маршрут по умолчанию на ядре) или LACP с несколькими VLAN.',
+      'SD-WAN/IPsec до ЦО: туннель через каждого провайдера, поверх — BGP или OSPF; канал выбирается по SLA (задержка, потери). Голос и критичные приложения — через лучший канал.',
+      'Сегменты: пользователи, голос, корпоративный Wi-Fi, гости, IoT/камеры, локальные серверы, управление. Гости и IoT — со шлюзом на NGFW (изоляция и инспекция), остальные — на ядре с ACL.',
+      'Wi-Fi: корпоративный SSID с 802.1X (WPA2/WPA3-Enterprise), гостевой — в отдельный VLAN со шлюзом на NGFW и только в Интернет. Контроллер — локальный, облачный или в ЦО.',
+      'Защита доступа: 802.1X/MAB на портах, DHCP snooping, ARP inspection, BPDU guard и storm control на access-портах; управление — в отдельном VLAN или VRF.'
+    ],
+    pitfalls: [
+      'Access подключён к ядру одним линком «временно» — отказ одного коммутатора ядра кладёт целый этаж.',
+      'MLAG без отдельного keepalive-линка — при обрыве peer-link возможен split-brain.',
+      'Шлюзы всех VLAN на NGFW — весь внутренний трафик (печать, файлы) идёт через FW и упирается в его производительность и лицензию.',
+      'Гостевой Wi-Fi в общем VLAN с пользователями или с доступом во внутренние сети.',
+      'Оба туннеля до ЦО через одного провайдера, или SD-WAN без проверки качества канала.',
+      'Стек из разных моделей или версий ПО: после замены одного коммутатора стек не собирается.'
+    ],
+    notes: [
+      'Eltex MES: стекирование — на моделях с его поддержкой; 802.1X, DHCP snooping и ARP inspection на access уточните по модели.',
+      'FortiGate: SD-WAN rules + performance SLA, FortiAP для Wi-Fi. Ideco NGFW: VPN до ЦО и фильтрация, Wi-Fi — отдельным контроллером.',
+      'Juniper EX: Virtual Chassis как стек; для крупных филиалов — ESI-LAG на EVPN.'
+    ] },
+  { id: 'mpls-l3vpn', title: 'MPLS L3VPN service edge', sub: 'CE–PE–P–PE–CE, VRF, RD/RT, MP-BGP VPNv4 с RR, две метки, общие сервисы', tags: ['MPLS', 'L3VPN', 'BGP', 'Провайдер'],
+    purpose: 'Как оператор (или крупная корпоративная сеть) возит изолированные L3-сети многих клиентов через одно ядро: у каждого клиента своя таблица маршрутизации (VRF), адреса могут совпадать, ядро про клиентов ничего не знает.',
+    when: 'Сеть оператора с корпоративными VPN; компания с филиалами, где нужно развести контуры (офис, технологическая сеть, видеонаблюдение, гости) по всей WAN; стык площадок через MPLS-ядро.',
+    points: [
+      'Роли: CE — оборудование клиента, про MPLS не знает; PE — край ядра с VRF клиентов; P — транзит, видит только транспортные метки; RR — отражает VPNv4-маршруты между PE.',
+      'VRF на PE: интерфейс к CE привязан к VRF; маршрутизация CE–PE — eBGP (предпочтительно), OSPF или static. Маршруты из VRF экспортируются в MP-BGP.',
+      'RD (route distinguisher) делает префикс уникальным в VPNv4: 64500:101:10.1.0.0/24 и 64500:102:10.1.0.0/24 — разные маршруты. RD уникален для VRF на каждом PE — тогда RR передаёт оба пути при dual-homing.',
+      'RT (route target) — политика: export RT вешается на маршрут, import RT решает, в какие VRF он попадёт. Full-mesh — один RT на export и import; hub-and-spoke и extranet — разные RT.',
+      'MP-BGP VPNv4 (iBGP) между PE и двумя RR; RR не обязаны стоять в пути трафика. Next-hop — loopback PE, до него нужен транспортный LSP (LDP или SR).',
+      'Две метки: внешняя транспортная (до PE-выхода, меняется на P, снимается предпоследним узлом — PHP) и внутренняя VPN-метка (её выделил PE-выход, она указывает VRF или префикс).',
+      'Общие сервисы — отдельная VRF SHARED: клиентские VRF дополнительно экспортируют RT 64500:901 и импортируют 64500:900, поэтому видят SHARED, но не друг друга. Интернет — через NAT в SHARED/на FW или утечкой default в VRF.'
+    ],
+    pitfalls: [
+      'Путать RD и RT: одинаковый RD не даёт обмениваться маршрутами — это делает только RT.',
+      'Нет LSP до loopback PE (/32 суммирован в IGP или не попал в LDP) — VPN-маршрут есть, а трафик не идёт.',
+      'Пересекающиеся адреса клиентов в общей VRF без NAT — конфликт маршрутов.',
+      'MTU: две-три метки по 4 байта — пакеты клиента в 1500 байт не проходят, если в ядре MTU 1500.',
+      'Один RR или RR с общей точкой отказа с PE — пропадают все VPN-маршруты.',
+      'У всех площадок клиента один AS, а as-override или allowas-in не настроены — маршруты отбрасываются по AS-path.'
+    ],
+    notes: [
+      'Juniper MX: routing-instance type vrf, vrf-target, family inet-vpn unicast. Eltex ESR/ME: VRF и MP-BGP есть, возможности L3VPN уточните по модели и версии ПО.',
+      'OcNOS/B4Com: L3VPN поверх LDP или SR-MPLS — в сервисных сборках; проверьте лицензию и release notes.',
+      'Диагностика: show route table VRF.inet.0 / show ip route vrf, show bgp vpnv4 с метками, ping и traceroute в VRF.'
+    ] },
+  { id: 'sr-mpls', title: 'Segment Routing (SR-MPLS)', sub: 'SRGB, node-SID и adj-SID, стек меток, TI-LFA, SR-TE против IGP, миграция с LDP', tags: ['SR-MPLS', 'IS-IS', 'TI-LFA', 'Провайдер'],
+    purpose: 'MPLS-транспорт без LDP и RSVP-TE: метки раздаёт сам IGP (IS-IS или OSPF с SR-расширениями), путь задаётся стеком меток на входе, быстрая защита TI-LFA работает в любой топологии.',
+    when: 'Новое MPLS-ядро оператора или крупной компании; замена LDP + RSVP-TE; нужен traffic engineering (отдельные пути для голоса, обход перегруженных линков) или гарантированная защита быстрее 50 мс.',
+    points: [
+      'SRGB (Segment Routing Global Block) — диапазон меток для глобальных SID, например 16000–23999. Делайте его одинаковым на всех узлах: тогда метка узла одна и та же во всей сети.',
+      'Prefix-SID — индекс, привязанный к префиксу; метка = начало SRGB + индекс. Node-SID — prefix-SID loopback узла: метка 16006 везде значит «доставить к R6 по кратчайшему пути IGP» (с ECMP).',
+      'Adjacency-SID — локальная метка конкретного линка (обычно динамическая, 24xxx): «отправить в этот линк» независимо от метрик.',
+      'Кратчайший путь — стек из одной метки [16006], она не меняется по пути; предпоследний узел снимает её (PHP), если не включён explicit-null.',
+      'SR-TE policy (color, endpoint): явный список сегментов, например 16004 · 24045 · 16006 — к R4, в линк R4–R5, затем к R6. Состояние держит только входной узел, транзитные узлы о политике не знают.',
+      'TI-LFA: для каждого линка (или узла) заранее считается путь после сходимости и стек, который на него выводит. Если сосед вернул бы пакет обратно, в стек добавляется adj-SID. Переключение быстрее 50 мс.',
+      'Миграция с LDP: SR включается параллельно, LDP пока предпочтителен; mapping server (SRMS) назначает SID узлам без SR; на границе SR и LDP склеиваются; затем sr-prefer и поэтапное отключение LDP.'
+    ],
+    pitfalls: [
+      'Разный SRGB на узлах — сеть работает, но метки на каждом узле свои, и отладка превращается в мучение.',
+      'Дублирующиеся prefix-SID (один индекс на двух loopback) — конфликт, часть путей не программируется.',
+      'TI-LFA включён, но часть узлов без SR — защита не строится там, где она нужна.',
+      'Глубокий стек меток SR-TE упирается в лимит ASIC (MSD) — политика не поднимается или пакеты теряются.',
+      'LDP выключили раньше, чем все PE получили SID (в том числе через SRMS), — VPN-трафик к ним пропадает.',
+      'MTU ядра не учитывает дополнительные метки SR-TE и TI-LFA.'
+    ],
+    notes: [
+      'Juniper MX/PTX: source-packet-routing и node-segment в IS-IS, ti-lfa на интерфейсах IS-IS; SR-TE — spring-te или через PCEP.',
+      'OcNOS/B4Com: SR-MPLS с IS-IS и TI-LFA — в сервисных версиях; проверьте MSD и лимиты меток для вашей платформы.',
+      'Eltex: поддержку SR-MPLS проверьте по конкретной модели и версии ПО; без неё узлы остаются на LDP за SRMS.'
+    ] },
+  { id: 'zero-trust', title: 'Zero Trust и микросегментация', sub: 'IdP и 802.1X/NAC, ZTNA, NGFW между сегментами, VRF/EVPN, east-west фильтрация, SIEM', tags: ['Безопасность', 'ZTNA', '802.1X', 'NGFW'],
+    purpose: 'Убрать доверие «по месту в сети»: подключение к LAN или VPN само по себе не даёт доступа. Каждый запрос проверяется по личности, устройству и контексту, доступ выдаётся к конкретному приложению, а сегменты ограничивают распространение атаки.',
+    when: 'Удалённые сотрудники и подрядчики, BYOD, требования регуляторов (ПДн, КИИ, PCI DSS), после инцидентов с боковым перемещением; при замене классического VPN с доступом «ко всей сети».',
+    points: [
+      'Identity: IdP (AD/LDAP, SSO, MFA) — единый источник пользователей и групп; политики пишутся по группам и ролям, а не по IP-адресам.',
+      'Доступ в LAN: 802.1X (EAP-TLS с сертификатом для корпоративных устройств) и MAB с профилированием для принтеров и IoT. NAC (RADIUS) возвращает VLAN, dACL или метку группы (SGT).',
+      'Удалённый доступ: ZTNA-агент и шлюз (identity-aware proxy) публикуют конкретные приложения после проверки пользователя и состояния устройства (EDR, обновления, шифрование диска). Сеть целиком пользователю не видна.',
+      'Решение принимает policy engine (PDP: IdP + NAC + posture), применяют его PEP — коммутатор доступа, ZTNA-шлюз, NGFW, распределённый FW.',
+      'Макросегментация: VRF на контуры (PROD, DEV, PCI, MGMT); в EVPN/VXLAN-фабрике VRF = L3VNI, а между VRF трафик идёт только через NGFW на border leaf.',
+      'Микросегментация внутри VRF: распределённый FW гипервизора или host firewall, allow-list по ролям (web → app :8443, app → db :5432, остальное — deny).',
+      'Видимость: журналы RADIUS, NGFW, ZTNA, DFW, NetFlow и EDR — в SIEM, с корреляцией «кто, с какого устройства, куда». Без этого Zero Trust не проверить и инцидент не расследовать.'
+    ],
+    pitfalls: [
+      'Включить «deny all» без инвентаризации потоков — остановить бизнес-приложения. Сначала режим наблюдения (monitor/log), потом постепенная блокировка.',
+      'MAB для всех устройств «временно» — любой с подменённым MAC-адресом попадает в сеть.',
+      'Сегменты есть, но между ними правило any-any «на время миграции».',
+      'ZTNA только для удалённых, а в офисе пользователь по-прежнему видит всю сеть.',
+      'Политики по IP-адресам вместо групп — разваливаются при DHCP и переездах.',
+      'Нет аварийного входа (break-glass) на случай отказа IdP или RADIUS — администраторы не могут попасть на оборудование.'
+    ],
+    notes: [
+      'FortiGate: ZTNA access proxy с FortiClient EMS, политики по пользователям, FortiNAC. Ideco NGFW: авторизация пользователей через AD и правила по пользователям и группам — возможности уточните по версии.',
+      'Eltex MES: 802.1X, MAB, динамический VLAN и ACL от RADIUS; в роли NAC — FreeRADIUS, PacketFence или коммерческий NAC.',
+      'Juniper: Mist Access Assurance или RADIUS + EX с dynamic VLAN; в ЦОД — VRF в EVPN-VXLAN и SRX на border leaf.'
     ] }
 ];
 let topoCur = null, topoZoomI = 0;
 const TOPO_ZOOM = [1, 1.5, 2, 2.5, 3, 4];
+// v0.10: the list is grouped; numbering follows the on-screen order. Unknown ids fall into «Другое».
+const TOPO_GROUPS = [
+  { t: 'ЦОД', ids: ['dc-leaf-spine', 'evpn-vxlan'] },
+  { t: 'Кампус и филиал', ids: ['campus-3tier', 'collapsed-core', 'dual-homed-edge'] },
+  { t: 'WAN и провайдер', ids: ['inter-campus', 'mpls-l3vpn', 'sr-mpls', 'isp-edge'] },
+  { t: 'Безопасность', ids: ['zero-trust'] }
+];
+function topoCard(t, num) {
+  const b = document.createElement('button');
+  b.type = 'button'; b.className = 'topo-card'; b.id = 'topo-card-' + t.id;
+  const im = document.createElement('img'); im.src = 'img/schemes/' + t.id + '.svg'; im.alt = ''; im.loading = 'lazy'; im.className = 'topo-thumb';
+  const h = document.createElement('span'); h.className = 'topo-ct'; h.textContent = num + '. ' + t.title;
+  const s = document.createElement('span'); s.className = 'topo-cs'; s.textContent = t.sub;
+  const tg = document.createElement('span'); tg.className = 'topo-tags';
+  t.tags.forEach(x => { const c = document.createElement('span'); c.className = 'topo-tag'; c.textContent = x; tg.appendChild(c); });
+  b.appendChild(im); b.appendChild(h); b.appendChild(s); b.appendChild(tg);
+  b.addEventListener('click', () => openTopo(t.id));
+  return b;
+}
 function renderTopoList() {
   const box = $('topo-list');
   if (!box || box.children.length) return;
-  TOPO.forEach((t, i) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.className = 'topo-card'; b.id = 'topo-card-' + t.id;
-    const im = document.createElement('img'); im.src = 'img/schemes/' + t.id + '.svg'; im.alt = ''; im.loading = 'lazy'; im.className = 'topo-thumb';
-    const h = document.createElement('span'); h.className = 'topo-ct'; h.textContent = (i + 1) + '. ' + t.title;
-    const s = document.createElement('span'); s.className = 'topo-cs'; s.textContent = t.sub;
-    const tg = document.createElement('span'); tg.className = 'topo-tags';
-    t.tags.forEach(x => { const c = document.createElement('span'); c.className = 'topo-tag'; c.textContent = x; tg.appendChild(c); });
-    b.appendChild(im); b.appendChild(h); b.appendChild(s); b.appendChild(tg);
-    b.addEventListener('click', () => openTopo(t.id));
-    box.appendChild(b);
+  const seen = {};
+  const groups = TOPO_GROUPS.map(g => ({ t: g.t, items: g.ids.map(id => TOPO.find(x => x.id === id)).filter(Boolean) }));
+  groups.forEach(g => g.items.forEach(t => { seen[t.id] = true; }));
+  const rest = TOPO.filter(t => !seen[t.id]);
+  if (rest.length) groups.push({ t: 'Другое', items: rest });
+  let n = 0;
+  groups.forEach(g => {
+    if (!g.items.length) return;
+    const sec = document.createElement('section'); sec.className = 'topo-group';
+    const h = document.createElement('h3'); h.className = 'topo-group-h'; h.textContent = g.t + ' ';
+    const c = document.createElement('span'); c.className = 'topo-group-n'; c.textContent = String(g.items.length);
+    h.appendChild(c);
+    const grid = document.createElement('div'); grid.className = 'topo-grid';
+    sec.appendChild(h); sec.appendChild(grid); box.appendChild(sec);
+    g.items.forEach(t => { n++; grid.appendChild(topoCard(t, n)); });
   });
 }
 function topoApplyZoom() {
@@ -5111,7 +5280,22 @@ document.addEventListener('touchstart', () => {
 ['calc-ip', 'calc-mask'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') { if (e.preventDefault) e.preventDefault(); runCalc(); } }));
 $('ref-q').addEventListener('input', () => renderRef());
 
+// v0.10: hash deep links. #theory / #practice / #schemes open the menu tab, #reference / #ipcalc the
+// overlays. Any other hash or no hash keeps the default start. Runs on load and on hashchange.
+function hashRoute() {
+  const raw = typeof location !== 'undefined' && location && location.hash ? String(location.hash) : '';
+  const h = raw.replace(/^#/, '').toLowerCase();
+  if (h === 'theory' || h === 'practice' || h === 'schemes') {
+    if (overlay) closeOverlay();
+    if (stats.active || quizOpen || $('menu').style.display === 'none') showMenu();
+    menuTab(h);
+  } else if (h === 'reference') openRef();
+  else if (h === 'ipcalc') openCalc();
+}
+
 showMenu();
+hashRoute();
+if (typeof window !== 'undefined' && window && window.addEventListener) window.addEventListener('hashchange', hashRoute);
 </script>
 </body>
 </html>
