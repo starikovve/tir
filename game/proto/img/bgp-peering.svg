@@ -1,71 +1,71 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 1012" width="520" height="1012" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
   <title>BGP: iBGP внутри AS 64500 и eBGP к AS 64501 и AS 64502</title>
-  <rect x="0" y="0" width="520" height="1012" fill="#0d1117"/>
-  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#ffb000">BGP: пиринг iBGP и eBGP</text>
-  <text x="260" y="64" text-anchor="middle" font-size="17" fill="#9fd8a8">сессии поверх TCP, порт 179</text>
+  <rect x="0" y="0" width="520" height="1012" fill="#0a1a33"/>
+  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#22d3ee">BGP: пиринг iBGP и eBGP</text>
+  <text x="260" y="64" text-anchor="middle" font-size="17" fill="#b9c8de">сессии поверх TCP, порт 179</text>
 
   <!-- legend -->
-  <line x1="60" y1="88" x2="100" y2="88" stroke="#ffb000" stroke-width="4"/><text x="108" y="94" font-size="15" fill="#e6edf3">eBGP — между разными AS</text>
-  <line x1="60" y1="112" x2="100" y2="112" stroke="#79c0ff" stroke-width="4" stroke-dasharray="9 6"/><text x="108" y="118" font-size="15" fill="#e6edf3">iBGP — внутри одной AS</text>
+  <line x1="60" y1="88" x2="100" y2="88" stroke="#22d3ee" stroke-width="4"/><text x="108" y="94" font-size="15" fill="#e6edf7">eBGP — между разными AS</text>
+  <line x1="60" y1="112" x2="100" y2="112" stroke="#a78bfa" stroke-width="4" stroke-dasharray="9 6"/><text x="108" y="118" font-size="15" fill="#e6edf7">iBGP — внутри одной AS</text>
 
   <!-- AS 64501 -->
-  <rect x="20" y="136" width="480" height="110" rx="14" fill="#161b22" stroke="#d29922" stroke-width="2"/>
-  <text x="40" y="164" font-size="20" font-weight="bold" fill="#e3b341">AS 64501</text>
+  <rect x="20" y="136" width="480" height="110" rx="14" fill="#0f2242" stroke="#22d3ee" stroke-width="2"/>
+  <text x="40" y="164" font-size="20" font-weight="bold" fill="#67e8f9">AS 64501</text>
   <!-- AS 64500 -->
-  <rect x="20" y="306" width="480" height="300" rx="14" fill="#161b22" stroke="#00ff41" stroke-width="3"/>
-  <text x="40" y="334" font-size="20" font-weight="bold" fill="#00ff41">AS 64500</text>
+  <rect x="20" y="306" width="480" height="300" rx="14" fill="#0f2242" stroke="#4ea8ff" stroke-width="3"/>
+  <text x="40" y="334" font-size="20" font-weight="bold" fill="#4ea8ff">AS 64500</text>
   <!-- AS 64502 -->
-  <rect x="20" y="666" width="480" height="110" rx="14" fill="#161b22" stroke="#d29922" stroke-width="2"/>
-  <text x="40" y="694" font-size="20" font-weight="bold" fill="#e3b341">AS 64502</text>
+  <rect x="20" y="666" width="480" height="110" rx="14" fill="#0f2242" stroke="#22d3ee" stroke-width="2"/>
+  <text x="40" y="694" font-size="20" font-weight="bold" fill="#67e8f9">AS 64502</text>
 
   <!-- eBGP links -->
-  <line x1="200" y1="226" x2="200" y2="366" stroke="#ffb000" stroke-width="4"/>
-  <text x="214" y="276" font-size="17" font-weight="bold" fill="#ffb000">eBGP</text>
-  <text x="214" y="298" font-size="15" fill="#9fd8a8">TCP 179</text>
-  <path d="M412 400 L470 400 L470 716 L410 716" fill="none" stroke="#ffb000" stroke-width="4"/>
-  <text x="458" y="636" text-anchor="end" font-size="17" font-weight="bold" fill="#ffb000">eBGP</text>
-  <text x="458" y="658" text-anchor="end" font-size="15" fill="#9fd8a8">TCP 179</text>
+  <line x1="200" y1="226" x2="200" y2="366" stroke="#22d3ee" stroke-width="4"/>
+  <text x="214" y="276" font-size="17" font-weight="bold" fill="#22d3ee">eBGP</text>
+  <text x="214" y="298" font-size="15" fill="#b9c8de">TCP 179</text>
+  <path d="M412 400 L470 400 L470 716 L410 716" fill="none" stroke="#22d3ee" stroke-width="4"/>
+  <text x="458" y="636" text-anchor="end" font-size="17" font-weight="bold" fill="#22d3ee">eBGP</text>
+  <text x="458" y="658" text-anchor="end" font-size="15" fill="#b9c8de">TCP 179</text>
 
   <!-- iBGP full mesh -->
-  <g stroke="#79c0ff" stroke-width="3" stroke-dasharray="9 6">
+  <g stroke="#a78bfa" stroke-width="3" stroke-dasharray="9 6">
     <line x1="232" y1="400" x2="348" y2="400"/>
     <line x1="186" y1="430" x2="272" y2="516"/>
     <line x1="394" y1="430" x2="308" y2="516"/>
   </g>
-  <text x="290" y="392" text-anchor="middle" font-size="15" fill="#79c0ff">iBGP</text>
+  <text x="290" y="392" text-anchor="middle" font-size="15" fill="#a78bfa">iBGP</text>
 
   <!-- routers -->
   <g text-anchor="middle">
-    <circle cx="200" cy="196" r="30" fill="#3a2e10" stroke="#d29922" stroke-width="3"/>
-    <text x="200" y="203" font-size="19" font-weight="bold" fill="#e6edf3">R-A</text>
-    <text x="250" y="202" text-anchor="start" font-size="15" fill="#9fd8a8">198.51.100.2</text>
+    <circle cx="200" cy="196" r="30" fill="#0b3442" stroke="#22d3ee" stroke-width="3"/>
+    <text x="200" y="203" font-size="19" font-weight="bold" fill="#e6edf7">R-A</text>
+    <text x="250" y="202" text-anchor="start" font-size="15" fill="#b9c8de">198.51.100.2</text>
 
-    <circle cx="200" cy="400" r="32" fill="#16321f" stroke="#00ff41" stroke-width="3"/>
-    <text x="200" y="407" font-size="19" font-weight="bold" fill="#e6edf3">R1</text>
-    <text x="150" y="406" text-anchor="end" font-size="15" fill="#9fd8a8">Lo0 192.0.2.1</text>
+    <circle cx="200" cy="400" r="32" fill="#0f2d55" stroke="#4ea8ff" stroke-width="3"/>
+    <text x="200" y="407" font-size="19" font-weight="bold" fill="#e6edf7">R1</text>
+    <text x="150" y="406" text-anchor="end" font-size="15" fill="#b9c8de">Lo0 192.0.2.1</text>
 
-    <circle cx="380" cy="400" r="32" fill="#16321f" stroke="#00ff41" stroke-width="3"/>
-    <text x="380" y="407" font-size="19" font-weight="bold" fill="#e6edf3">R2</text>
-    <text x="380" y="362" font-size="15" fill="#9fd8a8">Lo0 192.0.2.2</text>
+    <circle cx="380" cy="400" r="32" fill="#0f2d55" stroke="#4ea8ff" stroke-width="3"/>
+    <text x="380" y="407" font-size="19" font-weight="bold" fill="#e6edf7">R2</text>
+    <text x="380" y="362" font-size="15" fill="#b9c8de">Lo0 192.0.2.2</text>
 
-    <circle cx="290" cy="540" r="32" fill="#16321f" stroke="#00ff41" stroke-width="3"/>
-    <text x="290" y="547" font-size="19" font-weight="bold" fill="#e6edf3">R3</text>
-    <text x="246" y="546" text-anchor="end" font-size="15" fill="#9fd8a8">Lo0 192.0.2.3</text>
+    <circle cx="290" cy="540" r="32" fill="#0f2d55" stroke="#4ea8ff" stroke-width="3"/>
+    <text x="290" y="547" font-size="19" font-weight="bold" fill="#e6edf7">R3</text>
+    <text x="246" y="546" text-anchor="end" font-size="15" fill="#b9c8de">Lo0 192.0.2.3</text>
 
-    <circle cx="380" cy="716" r="30" fill="#3a2e10" stroke="#d29922" stroke-width="3"/>
-    <text x="380" y="723" font-size="19" font-weight="bold" fill="#e6edf3">R-B</text>
-    <text x="330" y="722" text-anchor="end" font-size="15" fill="#9fd8a8">203.0.113.2</text>
+    <circle cx="380" cy="716" r="30" fill="#0b3442" stroke="#22d3ee" stroke-width="3"/>
+    <text x="380" y="723" font-size="19" font-weight="bold" fill="#e6edf7">R-B</text>
+    <text x="330" y="722" text-anchor="end" font-size="15" fill="#b9c8de">203.0.113.2</text>
   </g>
 
-  <text x="20" y="806" font-size="15" fill="#e6edf3">• BGP устанавливает TCP-сессию на порт 179 с явно</text>
-  <text x="32" y="826" font-size="15" fill="#e6edf3">указанным соседом; рабочее состояние — Established.</text>
-  <text x="20" y="850" font-size="15" fill="#e6edf3">• eBGP: R1 ↔ R-A (AS 64501) и R2 ↔ R-B (AS 64502),</text>
-  <text x="32" y="870" font-size="15" fill="#e6edf3">обычно между соседними интерфейсами (TTL 1).</text>
-  <text x="20" y="894" font-size="15" fill="#e6edf3">• iBGP внутри AS 64500 — между loopback. Маршрут от</text>
-  <text x="32" y="914" font-size="15" fill="#e6edf3">iBGP-соседа не передаётся другим iBGP-соседям, поэтому</text>
-  <text x="32" y="934" font-size="15" fill="#e6edf3">нужен полный mesh (показан) или route reflector.</text>
-  <text x="20" y="958" font-size="15" fill="#e6edf3">• Next-hop: eBGP-маршрут уходит iBGP-соседям с исходным</text>
-  <text x="32" y="978" font-size="15" fill="#e6edf3">next-hop — внешним адресом пира. Если он недостижим</text>
-  <text x="32" y="998" font-size="15" fill="#e6edf3">через IGP, включают next-hop-self.</text>
+  <text x="20" y="806" font-size="15" fill="#e6edf7">• BGP устанавливает TCP-сессию на порт 179 с явно</text>
+  <text x="32" y="826" font-size="15" fill="#e6edf7">указанным соседом; рабочее состояние — Established.</text>
+  <text x="20" y="850" font-size="15" fill="#e6edf7">• eBGP: R1 ↔ R-A (AS 64501) и R2 ↔ R-B (AS 64502),</text>
+  <text x="32" y="870" font-size="15" fill="#e6edf7">обычно между соседними интерфейсами (TTL 1).</text>
+  <text x="20" y="894" font-size="15" fill="#e6edf7">• iBGP внутри AS 64500 — между loopback. Маршрут от</text>
+  <text x="32" y="914" font-size="15" fill="#e6edf7">iBGP-соседа не передаётся другим iBGP-соседям, поэтому</text>
+  <text x="32" y="934" font-size="15" fill="#e6edf7">нужен полный mesh (показан) или route reflector.</text>
+  <text x="20" y="958" font-size="15" fill="#e6edf7">• Next-hop: eBGP-маршрут уходит iBGP-соседям с исходным</text>
+  <text x="32" y="978" font-size="15" fill="#e6edf7">next-hop — внешним адресом пира. Если он недостижим</text>
+  <text x="32" y="998" font-size="15" fill="#e6edf7">через IGP, включают next-hop-self.</text>
 </svg>

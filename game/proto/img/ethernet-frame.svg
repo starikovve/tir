@@ -1,55 +1,55 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 760" width="520" height="760" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
   <title>Структура кадра Ethernet II с необязательным тегом 802.1Q</title>
-  <rect x="0" y="0" width="520" height="760" fill="#0d1117"/>
-  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#ffb000">Кадр Ethernet II</text>
-  <text x="260" y="64" text-anchor="middle" font-size="17" fill="#9fd8a8">с необязательным тегом 802.1Q</text>
+  <rect x="0" y="0" width="520" height="760" fill="#0a1a33"/>
+  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#22d3ee">Кадр Ethernet II</text>
+  <text x="260" y="64" text-anchor="middle" font-size="17" fill="#b9c8de">с необязательным тегом 802.1Q</text>
 
   <!-- stacked fields: name on the left, size on the right -->
   <g font-size="19">
-    <rect x="30" y="84" width="460" height="46" rx="4" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
-    <text x="48" y="113" fill="#e6edf3">Preamble</text><text x="472" y="113" text-anchor="end" fill="#9fd8a8">7 байт</text>
-    <rect x="30" y="130" width="460" height="46" rx="4" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
-    <text x="48" y="159" fill="#e6edf3">SFD</text><text x="472" y="159" text-anchor="end" fill="#9fd8a8">1 байт</text>
+    <rect x="30" y="84" width="460" height="46" rx="4" fill="#16304f" stroke="#93aacb" stroke-width="2"/>
+    <text x="48" y="113" fill="#e6edf7">Preamble</text><text x="472" y="113" text-anchor="end" fill="#b9c8de">7 байт</text>
+    <rect x="30" y="130" width="460" height="46" rx="4" fill="#16304f" stroke="#93aacb" stroke-width="2"/>
+    <text x="48" y="159" fill="#e6edf7">SFD</text><text x="472" y="159" text-anchor="end" fill="#b9c8de">1 байт</text>
 
-    <rect x="30" y="190" width="460" height="46" fill="#16321f" stroke="#00ff41" stroke-width="2"/>
-    <text x="48" y="219" fill="#e6edf3">Dst MAC — MAC получателя</text><text x="472" y="219" text-anchor="end" fill="#9fd8a8">6 байт</text>
-    <rect x="30" y="236" width="460" height="46" fill="#16321f" stroke="#00ff41" stroke-width="2"/>
-    <text x="48" y="265" fill="#e6edf3">Src MAC — MAC отправителя</text><text x="472" y="265" text-anchor="end" fill="#9fd8a8">6 байт</text>
-    <rect x="30" y="282" width="460" height="46" fill="#3a2e10" stroke="#ffb000" stroke-width="2" stroke-dasharray="8 5"/>
-    <text x="48" y="311" fill="#e6edf3">Тег 802.1Q (необязательный)</text><text x="472" y="311" text-anchor="end" fill="#9fd8a8">4 байта</text>
-    <rect x="30" y="328" width="460" height="46" fill="#16321f" stroke="#00ff41" stroke-width="2"/>
-    <text x="48" y="357" fill="#e6edf3">EtherType / Length</text><text x="472" y="357" text-anchor="end" fill="#9fd8a8">2 байта</text>
-    <rect x="30" y="374" width="460" height="46" fill="#16321f" stroke="#00ff41" stroke-width="2"/>
-    <text x="48" y="403" fill="#e6edf3">Данные (Payload)</text><text x="472" y="403" text-anchor="end" fill="#9fd8a8">46–1500 байт</text>
-    <rect x="30" y="420" width="460" height="46" fill="#16321f" stroke="#00ff41" stroke-width="2"/>
-    <text x="48" y="449" fill="#e6edf3">FCS (CRC)</text><text x="472" y="449" text-anchor="end" fill="#9fd8a8">4 байта</text>
+    <rect x="30" y="190" width="460" height="46" fill="#0f2d55" stroke="#4ea8ff" stroke-width="2"/>
+    <text x="48" y="219" fill="#e6edf7">Dst MAC — MAC получателя</text><text x="472" y="219" text-anchor="end" fill="#b9c8de">6 байт</text>
+    <rect x="30" y="236" width="460" height="46" fill="#0f2d55" stroke="#4ea8ff" stroke-width="2"/>
+    <text x="48" y="265" fill="#e6edf7">Src MAC — MAC отправителя</text><text x="472" y="265" text-anchor="end" fill="#b9c8de">6 байт</text>
+    <rect x="30" y="282" width="460" height="46" fill="#0b3442" stroke="#22d3ee" stroke-width="2" stroke-dasharray="8 5"/>
+    <text x="48" y="311" fill="#e6edf7">Тег 802.1Q (необязательный)</text><text x="472" y="311" text-anchor="end" fill="#b9c8de">4 байта</text>
+    <rect x="30" y="328" width="460" height="46" fill="#0f2d55" stroke="#4ea8ff" stroke-width="2"/>
+    <text x="48" y="357" fill="#e6edf7">EtherType / Length</text><text x="472" y="357" text-anchor="end" fill="#b9c8de">2 байта</text>
+    <rect x="30" y="374" width="460" height="46" fill="#0f2d55" stroke="#4ea8ff" stroke-width="2"/>
+    <text x="48" y="403" fill="#e6edf7">Данные (Payload)</text><text x="472" y="403" text-anchor="end" fill="#b9c8de">46–1500 байт</text>
+    <rect x="30" y="420" width="460" height="46" fill="#0f2d55" stroke="#4ea8ff" stroke-width="2"/>
+    <text x="48" y="449" fill="#e6edf7">FCS (CRC)</text><text x="472" y="449" text-anchor="end" fill="#b9c8de">4 байта</text>
   </g>
-  <path d="M18 84 L10 84 L10 176 L18 176" fill="none" stroke="#8b949e" stroke-width="2"/>
-  <path d="M502 190 L510 190 L510 466 L502 466" fill="none" stroke="#00ff41" stroke-width="2"/>
-  <text x="30" y="490" font-size="16" fill="#8b949e">Серые поля — физический уровень (преамбула и SFD).</text>
-  <text x="30" y="512" font-size="16" fill="#9fd8a8">Зелёная скобка — кадр: 64–1518 байт без тега,</text>
-  <text x="30" y="534" font-size="16" fill="#9fd8a8">64–1522 байт с тегом 802.1Q.</text>
+  <path d="M18 84 L10 84 L10 176 L18 176" fill="none" stroke="#93aacb" stroke-width="2"/>
+  <path d="M502 190 L510 190 L510 466 L502 466" fill="none" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="30" y="490" font-size="16" fill="#93aacb">Серые поля — физический уровень (преамбула и SFD).</text>
+  <text x="30" y="512" font-size="16" fill="#b9c8de">Синяя скобка — кадр: 64–1518 байт без тега,</text>
+  <text x="30" y="534" font-size="16" fill="#b9c8de">64–1522 байт с тегом 802.1Q.</text>
 
   <!-- tag detail -->
-  <text x="30" y="572" font-size="19" fill="#ffb000">Тег 802.1Q подробно (4 байта):</text>
+  <text x="30" y="572" font-size="19" fill="#22d3ee">Тег 802.1Q подробно (4 байта):</text>
   <g text-anchor="middle">
-    <rect x="30" y="584" width="170" height="64" fill="#3a2e10" stroke="#ffb000" stroke-width="2"/>
-    <text x="115" y="610" font-size="18" fill="#e6edf3">TPID = 0x8100</text>
-    <text x="115" y="634" font-size="16" fill="#9fd8a8">2 байта</text>
-    <rect x="200" y="584" width="80" height="64" fill="#3a2e10" stroke="#ffb000" stroke-width="2"/>
-    <text x="240" y="610" font-size="18" fill="#e6edf3">PCP</text>
-    <text x="240" y="634" font-size="16" fill="#9fd8a8">3 бита</text>
-    <rect x="280" y="584" width="70" height="64" fill="#3a2e10" stroke="#ffb000" stroke-width="2"/>
-    <text x="315" y="610" font-size="18" fill="#e6edf3">DEI</text>
-    <text x="315" y="634" font-size="16" fill="#9fd8a8">1 бит</text>
-    <rect x="350" y="584" width="140" height="64" fill="#3a2e10" stroke="#ffb000" stroke-width="2"/>
-    <text x="420" y="610" font-size="18" fill="#e6edf3">VID</text>
-    <text x="420" y="634" font-size="16" fill="#9fd8a8">12 бит</text>
+    <rect x="30" y="584" width="170" height="64" fill="#0b3442" stroke="#22d3ee" stroke-width="2"/>
+    <text x="115" y="610" font-size="18" fill="#e6edf7">TPID = 0x8100</text>
+    <text x="115" y="634" font-size="16" fill="#b9c8de">2 байта</text>
+    <rect x="200" y="584" width="80" height="64" fill="#0b3442" stroke="#22d3ee" stroke-width="2"/>
+    <text x="240" y="610" font-size="18" fill="#e6edf7">PCP</text>
+    <text x="240" y="634" font-size="16" fill="#b9c8de">3 бита</text>
+    <rect x="280" y="584" width="70" height="64" fill="#0b3442" stroke="#22d3ee" stroke-width="2"/>
+    <text x="315" y="610" font-size="18" fill="#e6edf7">DEI</text>
+    <text x="315" y="634" font-size="16" fill="#b9c8de">1 бит</text>
+    <rect x="350" y="584" width="140" height="64" fill="#0b3442" stroke="#22d3ee" stroke-width="2"/>
+    <text x="420" y="610" font-size="18" fill="#e6edf7">VID</text>
+    <text x="420" y="634" font-size="16" fill="#b9c8de">12 бит</text>
   </g>
 
-  <text x="30" y="682" font-size="16" fill="#e6edf3">• PCP — приоритет CoS (802.1p); DEI — допустимость</text>
-  <text x="42" y="702" font-size="16" fill="#e6edf3">отбрасывания; VID — номер VLAN (1–4094).</text>
-  <text x="30" y="726" font-size="16" fill="#e6edf3">• EtherType: 0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP.</text>
-  <text x="30" y="750" font-size="16" fill="#e6edf3">• Минимум 64 байта (данные ≥ 46), максимум без тега — 1518.</text>
+  <text x="30" y="682" font-size="16" fill="#e6edf7">• PCP — приоритет CoS (802.1p); DEI — допустимость</text>
+  <text x="42" y="702" font-size="16" fill="#e6edf7">отбрасывания; VID — номер VLAN (1–4094).</text>
+  <text x="30" y="726" font-size="16" fill="#e6edf7">• EtherType: 0x0800 — IPv4, 0x86DD — IPv6, 0x0806 — ARP.</text>
+  <text x="30" y="750" font-size="16" fill="#e6edf7">• Минимум 64 байта (данные ≥ 46), максимум без тега — 1518.</text>
 </svg>

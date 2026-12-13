@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 940" width="520" height="940" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
   <title>Области OSPF: магистральная Area 0, Area 1 и Area 2, ABR и ASBR</title>
-  <rect x="0" y="0" width="520" height="940" fill="#0d1117"/>
-  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#ffb000">OSPF: области, ABR и ASBR</text>
+  <rect x="0" y="0" width="520" height="940" fill="#0a1a33"/>
+  <text x="260" y="38" text-anchor="middle" font-size="24" font-weight="bold" fill="#e6edf7">OSPF: области, ABR и ASBR</text>
 
   <!-- areas -->
-  <rect x="20" y="60" width="480" height="150" rx="14" fill="#161b22" stroke="#1f6feb" stroke-width="2" stroke-dasharray="10 6"/>
-  <text x="40" y="88" font-size="20" font-weight="bold" fill="#79c0ff">Area 1</text>
-  <rect x="20" y="270" width="480" height="270" rx="14" fill="#161b22" stroke="#00ff41" stroke-width="3"/>
-  <text x="40" y="298" font-size="20" font-weight="bold" fill="#00ff41">Area 0 — backbone (магистраль)</text>
-  <rect x="20" y="600" width="480" height="150" rx="14" fill="#161b22" stroke="#d29922" stroke-width="2" stroke-dasharray="10 6"/>
-  <text x="40" y="628" font-size="20" font-weight="bold" fill="#e3b341">Area 2</text>
-  <rect x="150" y="800" width="220" height="64" rx="10" fill="#21262d" stroke="#ff7b72" stroke-width="2"/>
-  <text x="260" y="827" text-anchor="middle" font-size="18" fill="#ff7b72">Внешняя сеть</text>
-  <text x="260" y="851" text-anchor="middle" font-size="15" fill="#e6edf3">например BGP, статика</text>
+  <rect x="20" y="60" width="480" height="150" rx="14" fill="#0f2242" stroke="#22d3ee" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="40" y="88" font-size="20" font-weight="bold" fill="#67e8f9">Area 1</text>
+  <rect x="20" y="270" width="480" height="270" rx="14" fill="#0f2242" stroke="#4ea8ff" stroke-width="3"/>
+  <text x="40" y="298" font-size="20" font-weight="bold" fill="#4ea8ff">Area 0 — backbone (магистраль)</text>
+  <rect x="20" y="600" width="480" height="150" rx="14" fill="#0f2242" stroke="#a78bfa" stroke-width="2" stroke-dasharray="10 6"/>
+  <text x="40" y="628" font-size="20" font-weight="bold" fill="#c4b5fd">Area 2</text>
+  <rect x="150" y="800" width="220" height="64" rx="10" fill="#16304f" stroke="#b9c8de" stroke-width="2"/>
+  <text x="260" y="827" text-anchor="middle" font-size="18" fill="#b9c8de">Внешняя сеть</text>
+  <text x="260" y="851" text-anchor="middle" font-size="15" fill="#e6edf7">например BGP, статика</text>
 
   <!-- links (drawn under the routers) -->
-  <g stroke="#8b949e" stroke-width="3">
+  <g stroke="#93aacb" stroke-width="3">
     <line x1="220" y1="140" x2="350" y2="140"/>
     <line x1="380" y1="170" x2="380" y2="298"/>
     <line x1="350" y1="340" x2="285" y2="432"/>
@@ -26,7 +26,7 @@
     <line x1="292" y1="660" x2="370" y2="660"/>
   </g>
   <!-- external connection of the ASBR -->
-  <g stroke="#ff7b72" stroke-width="3" stroke-dasharray="8 5" fill="none">
+  <g stroke="#b9c8de" stroke-width="3" stroke-dasharray="8 5" fill="none">
     <line x1="82" y1="470" x2="40" y2="470"/>
     <line x1="40" y1="470" x2="40" y2="832"/>
     <line x1="40" y1="832" x2="150" y2="832"/>
@@ -34,44 +34,44 @@
 
   <!-- routers -->
   <g text-anchor="middle">
-    <circle cx="190" cy="140" r="30" fill="#0d2a4a" stroke="#1f6feb" stroke-width="3"/>
-    <text x="190" y="147" font-size="19" font-weight="bold" fill="#e6edf3">R4</text>
-    <text x="190" y="192" font-size="15" fill="#9fd8a8">RID 192.0.2.4</text>
+    <circle cx="190" cy="140" r="30" fill="#0b3442" stroke="#22d3ee" stroke-width="3"/>
+    <text x="190" y="147" font-size="19" font-weight="bold" fill="#e6edf7">R4</text>
+    <text x="190" y="192" font-size="15" fill="#b9c8de">RID 192.0.2.4</text>
 
-    <circle cx="380" cy="140" r="30" fill="#0d2a4a" stroke="#1f6feb" stroke-width="3"/>
-    <text x="380" y="147" font-size="19" font-weight="bold" fill="#e6edf3">R3</text>
-    <text x="452" y="136" font-size="15" fill="#9fd8a8">RID</text>
-    <text x="452" y="156" font-size="15" fill="#9fd8a8">192.0.2.3</text>
+    <circle cx="380" cy="140" r="30" fill="#0b3442" stroke="#22d3ee" stroke-width="3"/>
+    <text x="380" y="147" font-size="19" font-weight="bold" fill="#e6edf7">R3</text>
+    <text x="452" y="136" font-size="15" fill="#b9c8de">RID</text>
+    <text x="452" y="156" font-size="15" fill="#b9c8de">192.0.2.3</text>
 
-    <circle cx="380" cy="330" r="32" fill="#1d2b3a" stroke="#79c0ff" stroke-width="4"/>
-    <text x="380" y="337" font-size="19" font-weight="bold" fill="#e6edf3">R1</text>
-    <text x="452" y="326" font-size="15" fill="#9fd8a8">RID</text>
-    <text x="452" y="344" font-size="15" fill="#9fd8a8">192.0.2.1</text>
-    <text x="330" y="336" font-size="16" font-weight="bold" fill="#79c0ff">ABR</text>
+    <circle cx="380" cy="330" r="32" fill="#173159" stroke="#67e8f9" stroke-width="4"/>
+    <text x="380" y="337" font-size="19" font-weight="bold" fill="#e6edf7">R1</text>
+    <text x="452" y="326" font-size="15" fill="#b9c8de">RID</text>
+    <text x="452" y="344" font-size="15" fill="#b9c8de">192.0.2.1</text>
+    <text x="330" y="336" font-size="16" font-weight="bold" fill="#67e8f9">ABR</text>
 
-    <circle cx="260" cy="460" r="32" fill="#16321f" stroke="#00ff41" stroke-width="3"/>
-    <text x="260" y="467" font-size="19" font-weight="bold" fill="#e6edf3">R5</text>
-    <text x="312" y="466" text-anchor="start" font-size="15" fill="#9fd8a8">RID 192.0.2.5</text>
+    <circle cx="260" cy="460" r="32" fill="#0f2d55" stroke="#4ea8ff" stroke-width="3"/>
+    <text x="260" y="467" font-size="19" font-weight="bold" fill="#e6edf7">R5</text>
+    <text x="312" y="466" text-anchor="start" font-size="15" fill="#b9c8de">RID 192.0.2.5</text>
 
-    <circle cx="110" cy="460" r="30" fill="#16321f" stroke="#00ff41" stroke-width="3"/>
-    <text x="110" y="467" font-size="19" font-weight="bold" fill="#e6edf3">R6</text>
-    <text x="160" y="516" text-anchor="start" font-size="15" fill="#9fd8a8">RID 192.0.2.6 · ASBR</text>
+    <circle cx="110" cy="460" r="30" fill="#0f2d55" stroke="#4ea8ff" stroke-width="3"/>
+    <text x="110" y="467" font-size="19" font-weight="bold" fill="#e6edf7">R6</text>
+    <text x="160" y="516" text-anchor="start" font-size="15" fill="#b9c8de">RID 192.0.2.6 · ASBR</text>
 
-    <circle cx="260" cy="660" r="32" fill="#3a2e10" stroke="#e3b341" stroke-width="4"/>
-    <text x="260" y="667" font-size="19" font-weight="bold" fill="#e6edf3">R2</text>
-    <text x="260" y="716" font-size="15" fill="#9fd8a8">RID 192.0.2.2</text>
-    <text x="260" y="736" font-size="16" font-weight="bold" fill="#e3b341">ABR</text>
+    <circle cx="260" cy="660" r="32" fill="#221c49" stroke="#c4b5fd" stroke-width="4"/>
+    <text x="260" y="667" font-size="19" font-weight="bold" fill="#e6edf7">R2</text>
+    <text x="260" y="716" font-size="15" fill="#b9c8de">RID 192.0.2.2</text>
+    <text x="260" y="736" font-size="16" font-weight="bold" fill="#c4b5fd">ABR</text>
 
-    <circle cx="110" cy="660" r="30" fill="#3a2e10" stroke="#d29922" stroke-width="3"/>
-    <text x="110" y="667" font-size="19" font-weight="bold" fill="#e6edf3">R7</text>
-    <text x="110" y="714" font-size="15" fill="#9fd8a8">RID 192.0.2.7</text>
+    <circle cx="110" cy="660" r="30" fill="#221c49" stroke="#a78bfa" stroke-width="3"/>
+    <text x="110" y="667" font-size="19" font-weight="bold" fill="#e6edf7">R7</text>
+    <text x="110" y="714" font-size="15" fill="#b9c8de">RID 192.0.2.7</text>
 
-    <circle cx="400" cy="660" r="30" fill="#3a2e10" stroke="#d29922" stroke-width="3"/>
-    <text x="400" y="667" font-size="19" font-weight="bold" fill="#e6edf3">R8</text>
-    <text x="400" y="714" font-size="15" fill="#9fd8a8">RID 192.0.2.8</text>
+    <circle cx="400" cy="660" r="30" fill="#221c49" stroke="#a78bfa" stroke-width="3"/>
+    <text x="400" y="667" font-size="19" font-weight="bold" fill="#e6edf7">R8</text>
+    <text x="400" y="714" font-size="15" fill="#b9c8de">RID 192.0.2.8</text>
   </g>
 
-  <text x="20" y="894" font-size="15" fill="#e6edf3">• Area 0 соединяет все области; ABR (R1, R2) создают</text>
-  <text x="32" y="914" font-size="15" fill="#e6edf3">LSA type 3; ASBR (R6) вносит внешние маршруты (LSA type 5).</text>
-  <text x="20" y="934" font-size="15" fill="#e6edf3">• RID = router-id. Адреса — документационные (RFC 5737).</text>
+  <text x="20" y="894" font-size="15" fill="#e6edf7">• Area 0 соединяет все области; ABR (R1, R2) создают</text>
+  <text x="32" y="914" font-size="15" fill="#e6edf7">LSA type 3; ASBR (R6) вносит внешние маршруты (LSA type 5).</text>
+  <text x="20" y="934" font-size="15" fill="#e6edf7">• RID = router-id. Адреса — документационные (RFC 5737).</text>
 </svg>
