@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 600" width="560" height="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>PAT: два внутренних хоста выходят в интернет через один публичный адрес, различаясь портами</title>
+  <rect x="0" y="0" width="560" height="600" fill="#0a1a33"/>
+  <text x="280" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#e6edf7">PAT (NAT overload)</text>
+  <rect x="20" y="64" width="520" height="190" rx="10" fill="#0c1d3a" stroke="#2b4a80" stroke-width="2" stroke-dasharray="8 5"/>
+  <text x="36" y="88" font-size="14" font-weight="bold" fill="#93aacb">Inside (внутренние адреса, пример)</text>
+  <rect x="40" y="104" width="180" height="48" rx="10" fill="#16304f" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="130" y="134" text-anchor="middle" font-size="15" fill="#e6edf7">ПК1 192.0.2.10</text>
+  <rect x="40" y="180" width="180" height="48" rx="10" fill="#16304f" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="130" y="210" text-anchor="middle" font-size="15" fill="#e6edf7">ПК2 192.0.2.11</text>
+  <rect x="330" y="130" width="190" height="72" rx="10" fill="#16304f" stroke="#fcd34d" stroke-width="3"/>
+  <text x="425" y="160" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6edf7">Маршрутизатор</text>
+  <text x="425" y="184" text-anchor="middle" font-size="13" fill="#fcd34d">NAT: inside → outside</text>
+  <line x1="222" y1="128" x2="314.4" y2="152.0" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="326,155 316.1,145.2 312.6,158.8" fill="#7cc0ff"/>
+  <line x1="222" y1="204" x2="314.3" y2="182.7" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="326,180 312.7,175.9 315.9,189.5" fill="#7cc0ff"/>
+  <line x1="425" y1="204" x2="425.0" y2="288.0" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="425,300 432.0,288.0 418.0,288.0" fill="#7cc0ff"/>
+  <text x="446" y="262" font-size="14" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#7cc0ff">203.0.113.5</text>
+  <rect x="330" y="304" width="190" height="56" rx="10" fill="#16304f" stroke="#b9c8de" stroke-width="2"/>
+  <text x="425" y="328" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6edf7">Интернет</text>
+  <text x="425" y="348" text-anchor="middle" font-size="12" fill="#b9c8de">сервер 198.51.100.80:443</text>
+  <text x="30" y="400" font-size="16" font-weight="bold" fill="#e6edf7">Таблица трансляций</text>
+  <text x="30" y="428" font-size="13" font-weight="bold" fill="#93aacb">Inside local</text>
+  <text x="200" y="428" font-size="13" font-weight="bold" fill="#93aacb">Inside global</text>
+  <text x="370" y="428" font-size="13" font-weight="bold" fill="#93aacb">Outside global</text>
+  <line x1="30" y1="436" x2="530" y2="436" stroke="#2b4a80" stroke-width="1"/>
+  <text x="30" y="462" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#e6edf7">192.0.2.10:51000</text>
+  <text x="200" y="462" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#fcd34d">203.0.113.5:1024</text>
+  <text x="370" y="462" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#e6edf7">198.51.100.80:443</text>
+  <text x="30" y="490" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#e6edf7">192.0.2.11:51000</text>
+  <text x="200" y="490" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#fcd34d">203.0.113.5:1025</text>
+  <text x="370" y="490" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#e6edf7">198.51.100.80:443</text>
+  <text x="280" y="546" text-anchor="middle" font-size="14" fill="#b9c8de">Один публичный адрес, разные порты источника.</text>
+  <text x="280" y="570" text-anchor="middle" font-size="14" fill="#b9c8de">Ответ на 203.0.113.5:1025 вернётся к ПК2.</text>
+</svg>

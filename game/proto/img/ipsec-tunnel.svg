@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 600" width="560" height="600" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>Site-to-site IPsec: туннель между шлюзами через интернет и структура пакета ESP в туннельном режиме</title>
+  <rect x="0" y="0" width="560" height="600" fill="#0a1a33"/>
+  <text x="280" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#e6edf7">IPsec site-to-site (ESP, туннель)</text>
+  <rect x="20" y="70" width="150" height="110" rx="10" fill="#0f2242" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="95" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6edf7">Площадка A</text>
+  <text x="95" y="122" text-anchor="middle" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#b9c8de">192.0.2.0/25</text>
+  <text x="95" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#7cc0ff">GW-A</text>
+  <rect x="390" y="70" width="150" height="110" rx="10" fill="#0f2242" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="465" y="98" text-anchor="middle" font-size="15" font-weight="bold" fill="#e6edf7">Площадка B</text>
+  <text x="465" y="122" text-anchor="middle" font-size="13" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#b9c8de">192.0.2.128/25</text>
+  <text x="465" y="160" text-anchor="middle" font-size="14" font-weight="bold" fill="#7cc0ff">GW-B</text>
+  <ellipse cx="280" cy="125" rx="100" ry="44" fill="#11264a" stroke="#93aacb" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="280" y="112" text-anchor="middle" font-size="14" fill="#93aacb">Интернет</text>
+  <rect x="150" y="128" width="260" height="22" rx="11" fill="none" stroke="#2dd4bf" stroke-width="4"/>
+  <text x="280" y="144" text-anchor="middle" font-size="13" font-weight="bold" fill="#2dd4bf">туннель ESP</text>
+  <text x="280" y="210" text-anchor="middle" font-size="13" fill="#b9c8de">1) IKE SA: UDP 500 / 4500 (NAT-T) — согласование и аутентификация</text>
+  <text x="280" y="232" text-anchor="middle" font-size="13" fill="#b9c8de">2) IPsec SA: шифрование данных выбранных подсетей</text>
+  <text x="30" y="278" font-size="15" font-weight="bold" fill="#e6edf7">Исходный пакет</text>
+  <rect x="30" y="290" width="120" height="40" rx="4" fill="#16304f" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="90" y="315" text-anchor="middle" font-size="13" fill="#e6edf7">IP (A → B)</text>
+  <rect x="150" y="290" width="90" height="40" rx="4" fill="#16304f" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="195" y="315" text-anchor="middle" font-size="13" fill="#e6edf7">TCP</text>
+  <rect x="240" y="290" width="150" height="40" rx="4" fill="#16304f" stroke="#93aacb" stroke-width="2"/>
+  <text x="315" y="315" text-anchor="middle" font-size="13" fill="#e6edf7">Данные</text>
+  <text x="30" y="372" font-size="15" font-weight="bold" fill="#e6edf7">В туннеле (ESP, туннельный режим)</text>
+  <rect x="30" y="384" width="110" height="40" rx="4" fill="#16304f" stroke="#fcd34d" stroke-width="2"/>
+  <text x="85" y="409" text-anchor="middle" font-size="13" fill="#e6edf7">Новый IP</text>
+  <rect x="140" y="384" width="70" height="40" rx="4" fill="#16304f" stroke="#fcd34d" stroke-width="2"/>
+  <text x="175" y="409" text-anchor="middle" font-size="13" fill="#e6edf7">ESP</text>
+  <rect x="210" y="384" width="250" height="40" rx="4" fill="#0b3442" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="6 3"/>
+  <text x="335" y="409" text-anchor="middle" font-size="13" fill="#67e8f9">IP | TCP | Данные — зашифровано</text>
+  <rect x="460" y="384" width="70" height="40" rx="4" fill="#16304f" stroke="#fcd34d" stroke-width="2"/>
+  <text x="495" y="409" text-anchor="middle" font-size="13" fill="#e6edf7">ICV</text>
+  <text x="30" y="456" font-size="14" fill="#b9c8de">Новый IP: GW-A 203.0.113.2 → GW-B 198.51.100.2</text>
+  <text x="30" y="480" font-size="14" fill="#b9c8de">ESP (IP-протокол 50) или UDP 4500 при NAT на пути</text>
+  <text x="30" y="504" font-size="14" fill="#b9c8de">ICV — контроль целостности; anti-replay по номерам</text>
+  <text x="30" y="546" font-size="14" fill="#fcd34d">Заголовки туннеля съедают 50–70 байт:</text>
+  <text x="30" y="568" font-size="14" fill="#fcd34d">ip mtu 1400 и ip tcp adjust-mss 1360 на туннеле</text>
+</svg>

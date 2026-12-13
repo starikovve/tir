@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 680" width="520" height="680" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>Конвейер QoS: классификация, маркировка DSCP, policing на входе, очереди LLQ/CBWFQ и shaping на выходе</title>
+  <rect x="0" y="0" width="520" height="680" fill="#0a1a33"/>
+  <text x="260" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#e6edf7">QoS: путь пакета через политику</text>
+  <rect x="60" y="64" width="400" height="70" rx="10" fill="#16304f" stroke="#4ea8ff" stroke-width="3"/>
+  <text x="260" y="94" text-anchor="middle" font-size="17" font-weight="bold" fill="#e6edf7">1. Классификация</text>
+  <text x="260" y="118" text-anchor="middle" font-size="14" fill="#b9c8de">ACL, NBAR, DSCP на входе</text>
+  <line x1="260" y1="136" x2="260.0" y2="146.0" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="260,158 267.0,146.0 253.0,146.0" fill="#7cc0ff"/>
+  <rect x="60" y="162" width="400" height="70" rx="10" fill="#16304f" stroke="#22d3ee" stroke-width="3"/>
+  <text x="260" y="192" text-anchor="middle" font-size="17" font-weight="bold" fill="#e6edf7">2. Маркировка</text>
+  <text x="260" y="216" text-anchor="middle" font-size="14" fill="#b9c8de">set dscp: EF, AF41, CS3, CS0</text>
+  <line x1="260" y1="234" x2="260.0" y2="244.0" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="260,256 267.0,244.0 253.0,244.0" fill="#7cc0ff"/>
+  <rect x="60" y="260" width="400" height="70" rx="10" fill="#16304f" stroke="#f87171" stroke-width="3"/>
+  <text x="260" y="290" text-anchor="middle" font-size="17" font-weight="bold" fill="#e6edf7">3. Policing (вход)</text>
+  <text x="260" y="314" text-anchor="middle" font-size="14" fill="#b9c8de">лишнее: drop или перемаркировка</text>
+  <line x1="260" y1="332" x2="260.0" y2="342.0" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="260,354 267.0,342.0 253.0,342.0" fill="#7cc0ff"/>
+  <rect x="60" y="358" width="400" height="70" rx="10" fill="#16304f" stroke="#2dd4bf" stroke-width="3"/>
+  <text x="260" y="388" text-anchor="middle" font-size="17" font-weight="bold" fill="#e6edf7">4. Очереди (выход)</text>
+  <text x="260" y="412" text-anchor="middle" font-size="14" fill="#b9c8de">LLQ для голоса, CBWFQ, WRED</text>
+  <line x1="260" y1="430" x2="260.0" y2="440.0" stroke="#7cc0ff" stroke-width="3"/>
+  <polygon points="260,452 267.0,440.0 253.0,440.0" fill="#7cc0ff"/>
+  <rect x="60" y="456" width="400" height="70" rx="10" fill="#16304f" stroke="#fcd34d" stroke-width="3"/>
+  <text x="260" y="486" text-anchor="middle" font-size="17" font-weight="bold" fill="#e6edf7">5. Shaping / планировщик</text>
+  <text x="260" y="510" text-anchor="middle" font-size="14" fill="#b9c8de">буферизует до CIR, сглаживает</text>
+  <text x="30" y="576" font-size="15" font-weight="bold" fill="#e6edf7">Типовые DSCP</text>
+  <text x="30" y="604" font-size="14" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#7cc0ff">EF 46</text>
+  <text x="122" y="604" font-size="14" fill="#b9c8de">голос</text>
+  <text x="270" y="604" font-size="14" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#7cc0ff">AF41 34</text>
+  <text x="362" y="604" font-size="14" fill="#b9c8de">видео</text>
+  <text x="30" y="632" font-size="14" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#7cc0ff">CS3 24</text>
+  <text x="122" y="632" font-size="14" fill="#b9c8de">сигнализация</text>
+  <text x="270" y="632" font-size="14" font-family="'JetBrains Mono', 'DejaVu Sans Mono', monospace" fill="#7cc0ff">CS0 0</text>
+  <text x="362" y="632" font-size="14" fill="#b9c8de">best effort</text>
+</svg>

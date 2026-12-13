@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 540" width="560" height="540" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>OSPF на общем сегменте: выборы DR и BDR по приоритету, смежности FULL и 2-WAY</title>
+  <rect x="0" y="0" width="560" height="540" fill="#0a1a33"/>
+  <text x="280" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#e6edf7">OSPF: DR, BDR и DROTHER</text>
+  <line x1="110" y1="166" x2="110" y2="240" stroke="#93aacb" stroke-width="3"/>
+  <line x1="450" y1="166" x2="450" y2="240" stroke="#93aacb" stroke-width="3"/>
+  <line x1="110" y1="266" x2="110" y2="344" stroke="#93aacb" stroke-width="3"/>
+  <line x1="450" y1="266" x2="450" y2="344" stroke="#93aacb" stroke-width="3"/>
+  <path d="M150,360 C 260,300 330,200 420,150" fill="none" stroke="#2dd4bf" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M410,360 C 300,300 230,200 140,150" fill="none" stroke="#fcd34d" stroke-width="2" stroke-dasharray="6 4"/>
+  <path d="M150,410 L410,410" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="3 5"/>
+  <rect x="40" y="240" width="480" height="26" rx="6" fill="#11264a" stroke="#22d3ee" stroke-width="2"/>
+  <text x="280" y="258" text-anchor="middle" font-size="14" fill="#67e8f9">Ethernet-сегмент 192.0.2.0/24 (broadcast)</text>
+  <circle cx="110" cy="130" r="36" fill="#0b3442" stroke="#fcd34d" stroke-width="3"/>
+  <text x="110" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#e6edf7">R1</text>
+  <text x="110" y="146" text-anchor="middle" font-size="12" fill="#b9c8de">prio 100</text>
+  <text x="110" y="84" text-anchor="middle" font-size="15" font-weight="bold" fill="#fcd34d">DR</text>
+  <circle cx="450" cy="130" r="36" fill="#0b3442" stroke="#2dd4bf" stroke-width="3"/>
+  <text x="450" y="126" text-anchor="middle" font-size="18" font-weight="bold" fill="#e6edf7">R2</text>
+  <text x="450" y="146" text-anchor="middle" font-size="12" fill="#b9c8de">prio 50</text>
+  <text x="450" y="84" text-anchor="middle" font-size="15" font-weight="bold" fill="#2dd4bf">BDR</text>
+  <circle cx="110" cy="380" r="36" fill="#0b3442" stroke="#93aacb" stroke-width="3"/>
+  <text x="110" y="376" text-anchor="middle" font-size="18" font-weight="bold" fill="#e6edf7">R3</text>
+  <text x="110" y="396" text-anchor="middle" font-size="12" fill="#b9c8de">prio 1</text>
+  <text x="110" y="438" text-anchor="middle" font-size="15" font-weight="bold" fill="#93aacb">DROTHER</text>
+  <circle cx="450" cy="380" r="36" fill="#0b3442" stroke="#93aacb" stroke-width="3"/>
+  <text x="450" y="376" text-anchor="middle" font-size="18" font-weight="bold" fill="#e6edf7">R4</text>
+  <text x="450" y="396" text-anchor="middle" font-size="12" fill="#b9c8de">prio 0</text>
+  <text x="450" y="438" text-anchor="middle" font-size="15" font-weight="bold" fill="#93aacb">DROTHER</text>
+  <text x="280" y="404" text-anchor="middle" font-size="13" fill="#f87171">2-WAY</text>
+  <text x="30" y="472" font-size="14" fill="#b9c8de">FULL: каждый DROTHER ↔ DR и BDR (пунктир)</text>
+  <text x="30" y="492" font-size="14" fill="#b9c8de">2-WAY: DROTHER ↔ DROTHER — это норма</text>
+  <text x="30" y="512" font-size="14" fill="#b9c8de">Выборы: больший приоритет, затем больший Router ID</text>
+  <text x="30" y="532" font-size="14" fill="#b9c8de">prio 0 — никогда не DR/BDR; выборы не вытесняющие</text>
+</svg>

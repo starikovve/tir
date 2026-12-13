@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 700" width="560" height="700" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>VLSM-план для 192.0.2.0/24: сети /25, /26, /27, два линка /30 и свободный блок</title>
+  <rect x="0" y="0" width="560" height="700" fill="#0a1a33"/>
+  <text x="280" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#e6edf7">VLSM: разбиение 192.0.2.0/24</text>
+  <rect x="60" y="74" width="110" height="256" rx="3" fill="#16304f" stroke="#4ea8ff" stroke-width="2"/>
+  <line x1="172" y1="202" x2="204" y2="172" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="210" y="176" font-size="15" font-weight="bold" fill="#4ea8ff">A · 192.0.2.0/25</text>
+  <text x="210" y="196" font-size="14" fill="#b9c8de">100 хостов → 126 адресов (.1–.126)</text>
+  <rect x="60" y="330" width="110" height="128" rx="3" fill="#16304f" stroke="#22d3ee" stroke-width="2"/>
+  <line x1="172" y1="394" x2="204" y2="364" stroke="#22d3ee" stroke-width="2"/>
+  <text x="210" y="368" font-size="15" font-weight="bold" fill="#22d3ee">B · 192.0.2.128/26</text>
+  <text x="210" y="388" font-size="14" fill="#b9c8de">50 хостов → 62 адреса (.129–.190)</text>
+  <rect x="60" y="458" width="110" height="64" rx="3" fill="#16304f" stroke="#2dd4bf" stroke-width="2"/>
+  <line x1="172" y1="490" x2="204" y2="456" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="210" y="460" font-size="15" font-weight="bold" fill="#2dd4bf">C · 192.0.2.192/27</text>
+  <text x="210" y="480" font-size="14" fill="#b9c8de">20 хостов → 30 адресов (.193–.222)</text>
+  <rect x="60" y="522" width="110" height="8" rx="3" fill="#16304f" stroke="#fcd34d" stroke-width="2"/>
+  <line x1="172" y1="526" x2="204" y2="518" stroke="#fcd34d" stroke-width="2"/>
+  <text x="210" y="522" font-size="15" font-weight="bold" fill="#fcd34d">Линк 1 · 192.0.2.224/30</text>
+  <text x="210" y="542" font-size="14" fill="#b9c8de">2 адреса (.225–.226)</text>
+  <rect x="60" y="530" width="110" height="8" rx="3" fill="#16304f" stroke="#fcd34d" stroke-width="2"/>
+  <line x1="172" y1="534" x2="204" y2="570" stroke="#fcd34d" stroke-width="2"/>
+  <text x="210" y="574" font-size="15" font-weight="bold" fill="#fcd34d">Линк 2 · 192.0.2.228/30</text>
+  <text x="210" y="594" font-size="14" fill="#b9c8de">2 адреса (.229–.230)</text>
+  <rect x="60" y="538" width="110" height="48" rx="3" fill="#0c1d3a" stroke="#93aacb" stroke-width="2" stroke-dasharray="8 5"/>
+  <line x1="172" y1="562" x2="204" y2="624" stroke="#93aacb" stroke-width="2"/>
+  <text x="210" y="628" font-size="15" font-weight="bold" fill="#93aacb">Свободно · 192.0.2.232/29 и выше</text>
+  <text x="210" y="648" font-size="14" fill="#b9c8de">запас под будущие сети</text>
+  <text x="52" y="79" text-anchor="end" font-size="13" fill="#93aacb">.0</text>
+  <text x="52" y="335" text-anchor="end" font-size="13" fill="#93aacb">.128</text>
+  <text x="52" y="463" text-anchor="end" font-size="13" fill="#93aacb">.192</text>
+  <text x="52" y="527" text-anchor="end" font-size="13" fill="#93aacb">.224</text>
+  <text x="52" y="586" text-anchor="end" font-size="13" fill="#93aacb">.255</text>
+  <text x="280" y="684" text-anchor="middle" font-size="14" fill="#93aacb">Сначала самые большие сети, каждая — на границе своего размера</text>
+</svg>

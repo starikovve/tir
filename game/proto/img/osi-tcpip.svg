@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 560" width="560" height="560" font-family="system-ui, -apple-system, 'Segoe UI', Roboto, 'DejaVu Sans', Arial, sans-serif">
+  <title>Модели OSI и TCP/IP: уровни, соответствие и единицы данных (PDU)</title>
+  <rect x="0" y="0" width="560" height="560" fill="#0a1a33"/>
+  <text x="280" y="36" text-anchor="middle" font-size="22" font-weight="bold" fill="#e6edf7">OSI и TCP/IP: уровни и PDU</text>
+  <text x="145" y="62" text-anchor="middle" font-size="14" font-weight="bold" fill="#93aacb">OSI (7 уровней)</text>
+  <text x="355" y="62" text-anchor="middle" font-size="14" font-weight="bold" fill="#93aacb">TCP/IP</text>
+  <text x="490" y="62" text-anchor="middle" font-size="14" font-weight="bold" fill="#93aacb">PDU</text>
+  <rect x="20" y="74" width="250" height="54" rx="10" fill="#0f2242" stroke="#a78bfa" stroke-width="2"/>
+  <text x="36" y="98" font-size="16" font-weight="bold" fill="#e6edf7">7 Прикладной</text>
+  <text x="36" y="118" font-size="14" fill="#b9c8de">HTTP, DNS, SSH</text>
+  <rect x="20" y="136" width="250" height="54" rx="10" fill="#0f2242" stroke="#a78bfa" stroke-width="2"/>
+  <text x="36" y="160" font-size="16" font-weight="bold" fill="#e6edf7">6 Представления</text>
+  <text x="36" y="180" font-size="14" fill="#b9c8de">TLS, кодировки</text>
+  <rect x="20" y="198" width="250" height="54" rx="10" fill="#0f2242" stroke="#a78bfa" stroke-width="2"/>
+  <text x="36" y="222" font-size="16" font-weight="bold" fill="#e6edf7">5 Сеансовый</text>
+  <text x="36" y="242" font-size="14" fill="#b9c8de">сеансы</text>
+  <rect x="20" y="260" width="250" height="54" rx="10" fill="#0f2242" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="36" y="284" font-size="16" font-weight="bold" fill="#e6edf7">4 Транспортный</text>
+  <text x="36" y="304" font-size="14" fill="#b9c8de">TCP, UDP, порты</text>
+  <rect x="20" y="322" width="250" height="54" rx="10" fill="#0f2242" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="36" y="346" font-size="16" font-weight="bold" fill="#e6edf7">3 Сетевой</text>
+  <text x="36" y="366" font-size="14" fill="#b9c8de">IP, ICMP, OSPF</text>
+  <rect x="20" y="384" width="250" height="54" rx="10" fill="#0f2242" stroke="#22d3ee" stroke-width="2"/>
+  <text x="36" y="408" font-size="16" font-weight="bold" fill="#e6edf7">2 Канальный</text>
+  <text x="36" y="428" font-size="14" fill="#b9c8de">Ethernet, MAC, ARP</text>
+  <rect x="20" y="446" width="250" height="54" rx="10" fill="#0f2242" stroke="#b9c8de" stroke-width="2"/>
+  <text x="36" y="470" font-size="16" font-weight="bold" fill="#e6edf7">1 Физический</text>
+  <text x="36" y="490" font-size="14" fill="#b9c8de">кабель, оптика, радио</text>
+  <rect x="290" y="74" width="130" height="178" rx="10" fill="#16304f" stroke="#a78bfa" stroke-width="2"/>
+  <text x="355" y="168" text-anchor="middle" font-size="14" font-weight="bold" fill="#e6edf7">Прикладной</text>
+  <rect x="290" y="260" width="130" height="54" rx="10" fill="#16304f" stroke="#2dd4bf" stroke-width="2"/>
+  <text x="355" y="292" text-anchor="middle" font-size="14" font-weight="bold" fill="#e6edf7">Транспортный</text>
+  <rect x="290" y="322" width="130" height="54" rx="10" fill="#16304f" stroke="#4ea8ff" stroke-width="2"/>
+  <text x="355" y="354" text-anchor="middle" font-size="14" font-weight="bold" fill="#e6edf7">Межсетевой</text>
+  <rect x="290" y="384" width="130" height="116" rx="10" fill="#16304f" stroke="#22d3ee" stroke-width="2"/>
+  <text x="355" y="447" text-anchor="middle" font-size="14" font-weight="bold" fill="#e6edf7">Доступ к сети</text>
+  <rect x="436" y="74" width="108" height="178" rx="10" fill="#0c1d3a" stroke="#2b4a80" stroke-width="2"/>
+  <text x="490" y="168" text-anchor="middle" font-size="15" fill="#7cc0ff">Данные</text>
+  <rect x="436" y="260" width="108" height="54" rx="10" fill="#0c1d3a" stroke="#2b4a80" stroke-width="2"/>
+  <text x="490" y="292" text-anchor="middle" font-size="15" fill="#7cc0ff">Сегмент</text>
+  <rect x="436" y="322" width="108" height="54" rx="10" fill="#0c1d3a" stroke="#2b4a80" stroke-width="2"/>
+  <text x="490" y="354" text-anchor="middle" font-size="15" fill="#7cc0ff">Пакет</text>
+  <rect x="436" y="384" width="108" height="54" rx="10" fill="#0c1d3a" stroke="#2b4a80" stroke-width="2"/>
+  <text x="490" y="416" text-anchor="middle" font-size="15" fill="#7cc0ff">Кадр</text>
+  <rect x="436" y="446" width="108" height="54" rx="10" fill="#0c1d3a" stroke="#2b4a80" stroke-width="2"/>
+  <text x="490" y="478" text-anchor="middle" font-size="15" fill="#7cc0ff">Биты</text>
+  <text x="280" y="530" text-anchor="middle" font-size="14" fill="#93aacb">Инкапсуляция: сверху вниз у отправителя, снизу вверх у получателя</text>
+</svg>
