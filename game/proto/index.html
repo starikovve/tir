@@ -595,6 +595,8 @@
     .mhead-r { flex-direction:column; align-items:flex-end; gap:6px; }
     .level-badge { min-height:44px; padding:4px 12px; }
   }
+  /* ===== v0.11.1: two tiles in the menu block; active section marked in the header group ===== */
+  .hb-main.cur { background:var(--accent-bg); border-color:var(--accent-line); color:var(--accent-hi); }
 </style>
 </head>
 <body>
@@ -604,7 +606,7 @@
 </header>
 <div id="menu">
   <div class="mhead"><div class="mtitle">NETDRILL — тренажёр сетевых инцидентов</div><span class="mhead-r"><a id="level-badge" class="level-badge" href="landing.html#level-test" style="display:none"></a><a id="about-link" class="about-link" href="landing.html">О проекте</a></span></div>
-  <div id="menu-tabs" class="mtabs" role="tablist"><button id="tab-theory" class="mtab cur" type="button" role="tab" aria-selected="true" onclick="menuTab('theory')"><span class="mtab-t">Теория</span><span class="mtab-sep"> · </span><span class="mtab-s">квизов 0/25</span></button><button id="tab-practice" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('practice')"><span class="mtab-t">Практика</span><span class="mtab-sep"> · </span><span class="mtab-s">закрыта 0/25</span></button><button id="tab-schemes" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('schemes')"><span class="mtab-t">Схемы</span><span class="mtab-sep"> · </span><span class="mtab-s">топологии</span></button></div>
+  <div id="menu-tabs" class="mtabs" role="tablist"><button id="tab-theory" class="mtab cur" type="button" role="tab" aria-selected="true" onclick="menuTab('theory')"><span class="mtab-t">Теория</span><span class="mtab-sep"> · </span><span class="mtab-s">квизов 0/25</span></button><button id="tab-practice" class="mtab" type="button" role="tab" aria-selected="false" onclick="menuTab('practice')"><span class="mtab-t">Практика</span><span class="mtab-sep"> · </span><span class="mtab-s">закрыта 0/25</span></button></div>
   <div id="migr-msg" class="mmsg"></div>
   <div id="menu-theory">
     <div class="msub">Теория: путь сетевого инженера от Ethernet до L3 и сервисов · <span id="theory-count">квизов: 0/25</span></div>
@@ -4482,10 +4484,15 @@ function applyMenuTab() {
   $('menu-dept').style.display = t === 'practice' ? '' : 'none';
   $('menu-schemes').style.display = t === 'schemes' ? '' : 'none';   // v0.9: «Схемы»
   if (t === 'schemes') renderTopoList();
+  // v0.11.1: the tile block holds only «Теория» and «Практика»; «Схемы» lives in the header group
   ['theory', 'practice', 'schemes'].forEach(x => {
     const b = $('tab-' + x);
-    b.className = 'mtab' + (x === t ? ' cur' : '');
-    b.setAttribute('aria-selected', x === t ? 'true' : 'false');
+    if (b) {
+      b.className = 'mtab' + (x === t ? ' cur' : '');
+      b.setAttribute('aria-selected', x === t ? 'true' : 'false');
+    }
+    const h = $(x + 'btn');
+    if (h) { h.className = 'hbtn hb-main' + (x === t ? ' cur' : ''); if (x === t) h.setAttribute('aria-current', 'page'); else if (h.removeAttribute) h.removeAttribute('aria-current'); }
   });
 }
 // v0.11: menu tab label = title + status line (spans); textContent stays «Теория · квизов n/25»
@@ -4494,7 +4501,6 @@ function setMenuTab(id, title, sub) {
   while (b.firstChild) b.removeChild(b.firstChild);
   [['mtab-t', title], ['mtab-sep', ' · '], ['mtab-s', sub]].forEach(p => { const s = document.createElement('span'); s.className = p[0]; s.textContent = p[1]; b.appendChild(s); });
 }
-function schemesCount() { try { return TOPO.length; } catch (e) { return 0; } }
 // v0.11: header «Практика» / «Схемы» — same behaviour as «Теория» (an open incident is saved and resumes)
 function openMenuTab(name) {
   if (overlay) closeOverlay();
@@ -4502,7 +4508,7 @@ function openMenuTab(name) {
   if (stats.active && scene && !stats.solved) { saveCurrent(); liveOf(scene.id).resume = true; }
   menuTabCur = name;
   showMenu();
-  const b = $('tab-' + name);
+  const b = $('tab-' + name) || $(name + 'btn');   // v0.11.1: «Схемы» has no tile → focus its header button
   if (b && b.focus) b.focus();
 }
 function openPractice() { openMenuTab('practice'); }
@@ -4552,7 +4558,6 @@ function renderMenuStatus() {
   $('practice-state').className = open ? 'mst done' : 'mst block';
   setMenuTab('tab-theory', 'Теория', 'квизов ' + n + '/' + total);
   setMenuTab('tab-practice', 'Практика', open ? (n < total ? 'открыта по тесту' : 'открыта') : 'закрыта ' + n + '/' + total);
-  setMenuTab('tab-schemes', 'Схемы', schemesCount() ? schemesCount() + ' топологий' : 'топологии');
   renderLevelInfo();
   $('migr-msg').textContent = migratedFrom && !open ? 'Обновление v0.6: теория расширена до ' + total + ' уроков в ' + MODULES.length + ' модулях. Пройденные темы сохранены, но практика теперь открывается только после всех квизов теории (' + n + '/' + total + '). Новые уроки отмечены «квиз не пройден».' : '';
   DEPTS.forEach((d, i) => {
